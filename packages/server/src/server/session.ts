@@ -220,6 +220,7 @@ import {
   SpeechModelsSession,
   type SpeechModelsSessionOptions,
 } from "./session/speech/speech-models-session.js";
+import { DocsSession } from "./session/docs/docs-session.js";
 import { WorkspaceFilesSession } from "./session/files/workspace-files-session.js";
 import { AgentConfigSession } from "./session/agent-config/agent-config-session.js";
 import { ProjectConfigSession } from "./session/project-config/project-config-session.js";
@@ -901,6 +902,7 @@ export class Session {
   private readonly providerCatalogSession: ProviderCatalogSession;
   private readonly usageSession: UsageSession;
   private readonly speechModelsSession: SpeechModelsSession;
+  private readonly docsSession: DocsSession;
   private readonly workspaceFilesSession: WorkspaceFilesSession;
   private readonly agentConfigSession: AgentConfigSession;
   private readonly projectConfigSession: ProjectConfigSession;
@@ -1175,6 +1177,11 @@ export class Session {
     this.speechModelsSession = new SpeechModelsSession({
       emit: (msg) => this.emit(msg),
       runtime: speechModels,
+    });
+    this.docsSession = new DocsSession({
+      emit: (msg) => this.emit(msg),
+      paseoHome,
+      person: options.person,
     });
     this.agentConfigSession = new AgentConfigSession({
       host: {
@@ -2780,7 +2787,8 @@ export class Session {
     return (
       this.dispatchTerminalMessage(msg) ??
       this.dispatchScheduleMessage(msg) ??
-      this.speechModelsSession.dispatch(msg)
+      this.speechModelsSession.dispatch(msg) ??
+      this.docsSession.dispatch(msg)
     );
   }
 

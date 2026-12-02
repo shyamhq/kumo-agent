@@ -32,6 +32,8 @@ import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { z } from "zod";
 import type { SessionEventSubscription } from "@getpaseo/protocol/messages";
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+import type { DocsResponsePayload } from "@getpaseo/protocol/docs/rpc-schemas";
+import type { DocCommentOp } from "@getpaseo/protocol/docs/types";
 import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
 import type { AgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
 import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
@@ -6249,6 +6251,26 @@ export class DaemonClient {
         config,
       },
       responseType: "set_daemon_config_response",
+    });
+  }
+
+  async getDoc(docId: string, requestId?: string): Promise<DocsResponsePayload> {
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "docs.get_doc.request", docId },
+      responseType: "docs.get_doc.response",
+    });
+  }
+
+  async commentDoc(
+    docId: string,
+    op: DocCommentOp,
+    requestId?: string,
+  ): Promise<DocsResponsePayload> {
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "docs.comment.request", docId, op },
+      responseType: "docs.comment.response",
     });
   }
 

@@ -59,6 +59,8 @@ $PASEO_HOME/
 │       └── {agentId}.json               # One file per agent
 ├── schedules/
 │   └── {scheduleId}.json                # One file per schedule
+├── docs/
+│   └── {docId}.json                     # One file per published doc (see Published docs)
 ├── projects/
 │   ├── projects.json                    # Project registry
 │   ├── workspaces.json                  # Workspace registry
@@ -317,7 +319,9 @@ This policy controls the catalog presented to an agent. It is not an authorizati
 agents that can access the host through a shell.
 
 `daemon.mcp.injectIntoAgents` is the global override. When it is `false`, no provider receives
-Paseo tools; otherwise the provider policy applies. Provider and global policy are resolved when a
+the orchestration tools; otherwise the provider policy applies. Neither one filters the always-on
+tools, `speak` and `publish_doc` (`ALWAYS_ON_TOOLS` in `agent/paseo-tool-policy.ts`), so the
+`paseo` MCP server reaches every agent while `mcp.enabled` is on. Provider and global policy are resolved when a
 session is created, resumed, imported, or reloaded, so configuration changes affect the next
 session rather than an already-running one.
 
@@ -434,6 +438,16 @@ One file per schedule. ID is 8 hex characters.
 | `agentId`      | `string?` (UUID)                       | Agent used for this run |
 | `output`       | `string?`                              | Agent output text       |
 | `error`        | `string?`                              | Error message if failed |
+
+## Published docs
+
+`publish_doc` writes a doc agents publish for people to read and comment on: plans, reports,
+design notes. One file holds the doc and its comments (`DocSchema` in
+`packages/protocol/src/docs/types.ts`), written by `DocStore` (`packages/server/src/server/docs/store.ts`).
+Republishing with the same id keeps its comments and bumps `version`; old text is not kept, so a
+comment carries the quote it was made on and shows "on an earlier version" when the quote is gone.
+On Kumo the doc opens at `${PUBLIC_URL}/docs/<id>`, behind Kumo's gate; comments take their author
+from the gate's person on the connection.
 
 ---
 

@@ -1005,6 +1005,7 @@ describe("Paseo tool timeline presentation", () => {
         result: { command: "list_tabs", tabs: [] },
       }) as BrowserToolsBroker,
       callerAgentId: "agent-1",
+      paseoHome: tmpdir(),
       logger: createTestLogger(),
     });
     const client = await connectInMemoryMcpClient(server);
@@ -1021,6 +1022,40 @@ describe("Paseo tool timeline presentation", () => {
     } finally {
       await client.close();
       await server.close();
+    }
+  });
+});
+
+describe("publish_doc", () => {
+  it("reaches agents with the Paseo tools policy off, and publishes to the doc store", async () => {
+    const home = await mkdtemp(join(tmpdir(), "mcp-publish-doc-"));
+    const server = await createAgentMcpServer({
+      agentManager: new BoundaryAgentManagerFake() as AgentManager,
+      agentStorage: new BoundaryAgentStorageFake() as AgentStorage,
+      providerSnapshotManager:
+        new BoundaryProviderSnapshotManagerFake() as unknown as ProviderSnapshotManager,
+      paseoToolPolicy: { enabled: false },
+      callerAgentId: "agent-1",
+      paseoHome: home,
+      logger: createTestLogger(),
+    });
+    const client = await connectInMemoryMcpClient(server);
+
+    try {
+      const { tools } = await client.listTools();
+      expect(tools.map((tool) => tool.name)).toEqual(["publish_doc"]);
+      const result = await client.callTool({
+        name: "publish_doc",
+        arguments: { title: "Plan", markdown: "# Plan" },
+      });
+      const { docId, version } = result.structuredContent as { docId: string; version: number };
+      expect(version).toBe(1);
+      const stored = JSON.parse(await readFile(join(home, "docs", `${docId}.json`), "utf8"));
+      expect(stored).toMatchObject({ title: "Plan", agentId: "agent-1" });
+    } finally {
+      await client.close();
+      await server.close();
+      await rm(home, { recursive: true, force: true });
     }
   });
 });
