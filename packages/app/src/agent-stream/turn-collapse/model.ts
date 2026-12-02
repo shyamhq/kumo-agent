@@ -1,3 +1,4 @@
+import { keptDeliverableIds } from "../deliverable";
 import { isTurnBoundary, isTurnTrigger } from "../turn-membership";
 import {
   getStreamItemMessageId,
@@ -42,9 +43,12 @@ const EMPTY_HOSTS: ReadonlyMap<string, string> = new Map();
 function summarizeTurn(
   items: readonly StreamItem[],
   getGroupedCalls: CollapseTurnsInput["getGroupedCalls"],
+  kept: ReadonlySet<string>,
 ): OverviewSummary {
   const calls: (ToolCallItem | ThoughtItem)[] = [];
   for (const item of items) {
+    // A deliverable left in sight is not counted again in the summary above it.
+    if (kept.has(item.id)) continue;
     if ((item.kind === "tool_call" || item.kind === "thought") && !isTurnTrigger(item))
       calls.push(...(getGroupedCalls(item.id) ?? [item]));
   }
@@ -99,10 +103,6 @@ function summaryRow(
   };
 }
 
-function staysVisibleWhenCollapsed(item: StreamItem): boolean {
-  return isTurnTrigger(item) || item.kind === "compaction";
-}
-
 function isAssistantReply(item: StreamItem): boolean {
   return (
     item.kind === "assistant_message" ||
@@ -129,6 +129,8 @@ function findLastReplyIndex(tail: StreamItem[], start: number, end: number): num
 /**
  * Folds each answered turn behind a summary row under its user message: everything the agent
  * did before its last message collapses into that row, and the last message stays in the chat.
+ * What the agent handed the person on the way (`keptDeliverableIds`: a doc, an image) stays in
+ * sight between the row and that message, as triggers and compactions do.
  * A turn folds only once it is complete, its user message is loaded, and it sent messages or
  * called tools before its reply. Reasoning is revealed only when the turn opens.
  */
@@ -155,8 +157,11 @@ export function collapseTurns(input: CollapseTurnsInput): TurnCollapse {
       return;
     }
     const folded = tail.slice(runStart, replyIndex);
-    const tools = summarizeTurn(folded, input.getGroupedCalls);
-    if (!hasWork(tools) && !folded.some(isAssistantReply)) {
+    const kept = keptDeliverableIds(folded);
+    const staysVisible = (item: StreamItem) =>
+      isTurnTrigger(item) || item.kind === "compaction" || kept.has(item.id);
+    const tools = summarizeTurn(folded, input.getGroupedCalls, kept);
+    if (!hasWork(tools) && !folded.some((item) => isAssistantReply(item) && !kept.has(item.id))) {
       output.push(...tail.slice(runStart, runEnd));
       return;
     }
@@ -176,15 +181,12 @@ export function collapseTurns(input: CollapseTurnsInput): TurnCollapse {
         )
       : folded;
     for (const item of revealed) {
-      if (staysVisibleWhenCollapsed(item)) continue;
+      if (staysVisible(item)) continue;
       hostIdByFoldedMessageId.set(getStreamItemMessageId(item), host.id);
       if (expanded) nestedItemIds.add(item.id);
       else hostIdByHiddenRowId.set(item.id, host.id);
     }
-    output.push(
-      summary,
-      ...(expanded ? revealed : folded.filter((item) => staysVisibleWhenCollapsed(item))),
-    );
+    output.push(summary, ...(expanded ? revealed : folded.filter(staysVisible)));
     output.push(...tail.slice(replyIndex, runEnd));
   };
 

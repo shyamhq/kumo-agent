@@ -50,6 +50,38 @@ function shell(id: string): ToolCallItem {
   };
 }
 
+function image(id: string): StreamItem {
+  return {
+    kind: "assistant_message",
+    id,
+    text: `\n\n![Screenshot](/tmp/${id}.png)\n\n`,
+    timestamp: at,
+  };
+}
+
+function publish(id: string, docId: string): ToolCallItem {
+  return {
+    kind: "tool_call",
+    id,
+    timestamp: at,
+    payload: {
+      source: "agent",
+      data: {
+        provider: "claude",
+        callId: id,
+        name: "mcp__paseo__publish_doc",
+        status: "completed",
+        error: null,
+        detail: {
+          type: "unknown",
+          input: { title: "Plan", markdown: "# Plan" },
+          output: { output: { docId, version: 1, url: null } },
+        },
+      },
+    },
+  };
+}
+
 function collapse(tail: StreamItem[], options: Partial<CollapseTurnsInput> = {}) {
   return collapseTurns({
     tail,
@@ -64,6 +96,45 @@ function collapse(tail: StreamItem[], options: Partial<CollapseTurnsInput> = {})
 const ids = (items: StreamItem[]) => items.map((item) => item.id);
 
 describe("collapseTurns", () => {
+  it("keeps what the agent handed the person in sight: each doc's latest publish, the latest image", () => {
+    const items = [
+      user("prompt"),
+      shell("look"),
+      image("shot-1"),
+      publish("v1", "PlanDoc1"),
+      shell("edit"),
+      image("shot-2"),
+      publish("v2", "PlanDoc1"),
+      publish("other", "Notes001"),
+      reply("done"),
+    ];
+    const result = collapse(items);
+    expect(ids(result.tail)).toEqual([
+      "prompt",
+      "turn-summary:prompt",
+      "shot-2",
+      "v2",
+      "other",
+      "done",
+    ]);
+    // The summary counts the work, not the deliverables left in sight below it.
+    const summary = result.summaryRowsByHostId.get("prompt");
+    expect(summary?.tools).toMatchObject({ commandCount: 2 });
+    expect(summary?.tools.paseoActions).not.toHaveProperty("published doc");
+    expect(result.hostIdByHiddenRowId.get("shot-1")).toBe("prompt");
+    expect(result.hostIdByHiddenRowId.get("v1")).toBe("prompt");
+    // Opened, the turn shows every row in order.
+    const expanded = collapse(items, { expandedHostIds: new Set(["prompt"]) });
+    expect(ids(expanded.tail)).toEqual(["prompt", "turn-summary:prompt", ...ids(items.slice(1))]);
+    // A running turn does not fold.
+    expect(ids(collapse(items, { isLatestTurnOpen: true }).tail)).toEqual(ids(items));
+  });
+
+  it("leaves a turn unfolded when all it did before replying was hand something over", () => {
+    const items = [user("prompt"), publish("doc", "PlanDoc1"), reply("done")];
+    expect(ids(collapse(items).tail)).toEqual(["prompt", "doc", "done"]);
+  });
+
   it("keeps every card of the final reply outside the folded turn", () => {
     const items = [
       user("prompt"),

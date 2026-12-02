@@ -1,15 +1,7 @@
+import { readDeliverable } from "@/agent-stream/deliverable";
 import { isTurnTrigger, isTurnBoundary } from "@/agent-stream/turn-membership";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import { readPublishedDoc } from "@getpaseo/protocol/paseo-tool-presentation/index";
+import { describeToolCall } from "./describe";
 import type { StreamItem, ToolCallItem, ThoughtItem } from "@/types/stream";
-
-export interface ToolCallDescriptor {
-  detail: ToolCallDetail;
-  name: string;
-  status: "executing" | "running" | "completed" | "failed" | "canceled";
-  error: unknown;
-  metadata?: Record<string, unknown>;
-}
 
 export type GroupableItem = ToolCallItem | ThoughtItem;
 
@@ -41,46 +33,13 @@ export interface ToolCallGroupLookup<TGroup> {
 
 const EMPTY_GROUPS = new Map<string, never>();
 
-export function describeToolCall(item: ToolCallItem): ToolCallDescriptor {
-  if (item.payload.source === "agent") {
-    const { data } = item.payload;
-    return {
-      detail: data.detail,
-      name: data.name,
-      status: data.status,
-      error: data.error,
-      metadata: data.metadata,
-    };
-  }
-
-  const { data } = item.payload;
-  return {
-    detail: {
-      type: "unknown",
-      input: data.arguments ?? null,
-      output: data.result ?? null,
-    },
-    name: data.toolName,
-    status: data.status,
-    error: data.error,
-  };
-}
-
 export function isGroupableToolCall(
   item: StreamItem,
   autoExpandReasoning = false,
 ): item is GroupableItem {
   if (item.kind === "thought") return !autoExpandReasoning;
-  if (item.kind !== "tool_call" || isTurnTrigger(item)) {
-    return false;
-  }
-  const descriptor = describeToolCall(item);
-  return (
-    descriptor.detail.type !== "plan" &&
-    descriptor.name.trim().toLowerCase() !== "speak" &&
-    // A published doc is a card the user opens, never folded into a run of tool calls.
-    readPublishedDoc(descriptor.name, descriptor.detail) === null
-  );
+  // What the agent hands the person (a doc card, speech, a plan) stands on its own row.
+  return item.kind === "tool_call" && !isTurnTrigger(item) && readDeliverable(item) === null;
 }
 
 function createRun(calls: readonly GroupableItem[], isSealed: boolean): ToolCallRun {

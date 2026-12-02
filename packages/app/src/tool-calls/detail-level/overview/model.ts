@@ -1,7 +1,8 @@
 import { getPaseoToolActionLabel } from "@getpaseo/protocol/paseo-tool-presentation/index";
 import { isTurnTrigger } from "@/agent-stream/turn-membership";
 
-import { describeToolCall, type GroupableItem, type ToolCallRun } from "../grouping";
+import { describeToolCall } from "../describe";
+import type { GroupableItem, ToolCallRun } from "../grouping";
 
 const DIRECT_SEARCH_TOOL_SUFFIX_PATTERN = /(?:^|[_.:/])(?:web_search|llm_context)$/;
 
