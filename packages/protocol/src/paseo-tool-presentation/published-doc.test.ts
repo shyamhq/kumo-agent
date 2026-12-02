@@ -7,7 +7,16 @@ const result = { docId: "AbCd1234", version: 2, url: "https://6868--a.mykumo.xyz
 describe("readPublishedDoc", () => {
   it("reads a finished call in each provider's shape", () => {
     const expected = { docId: "AbCd1234", title: "Rollout plan", version: 2, url: result.url };
-    // Claude: structured content on the MCP result.
+    // Claude: its provider's `{ output }` wrapper, as a real Claude agent's call stored it on a
+    // Kumo computer (kumo.10).
+    expect(
+      readPublishedDoc("mcp__paseo__publish_doc", {
+        type: "unknown",
+        input,
+        output: { output: result },
+      }),
+    ).toEqual(expected);
+    // An MCP result with structured content.
     expect(
       readPublishedDoc("mcp__paseo__publish_doc", {
         type: "unknown",
