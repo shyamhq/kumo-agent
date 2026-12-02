@@ -112,6 +112,7 @@ import {
   createPaseoWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
+import { registerDocTools } from "../../docs/tools.js";
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import {
   PaseoToolInputError,
@@ -1383,6 +1384,10 @@ function createToolCatalog(
 
   if (options.voiceOnly) {
     return toCatalog();
+  }
+
+  if (scope === "agent" && options.paseoHome) {
+    registerDocTools({ registerTool, paseoHome: options.paseoHome, resolveCallerAgent });
   }
 
   if (options.browserToolsEnabled && options.browserToolsBroker) {

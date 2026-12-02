@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 
 import type { AgentPromptInput, AgentStreamEvent } from "../agent/agent-sdk-types.js";
 import { formatAgentMessage, parseAgentMessages } from "../agent/agent-messages/index.js";
+import { DocStore } from "../docs/store.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
@@ -164,6 +165,42 @@ test("a post reaches everyone, starts no turn, and rides the next @kumo ahead of
     await bob.sendMessage(agent.id, "@kumo and now?");
     await bob.waitForFinish(agent.id, 10_000);
     expect(parseAgentMessages(daemon.prompts.at(-1) ?? "")).toHaveLength(1);
+  } finally {
+    await daemon.close();
+  }
+});
+
+test("a doc's Send to agent starts a turn in a shared chat: one line for people, the doc for the agent", async () => {
+  const daemon = await sharedChatDaemon();
+  try {
+    const { alice, bob, agent } = await sharedAgent(daemon);
+    const docs = new DocStore(path.join(daemon.root, "daemon", ".paseo"));
+    const doc = await docs.publish({
+      title: "Plan",
+      markdown: "# Plan",
+      agentId: agent.id,
+      workspaceId: null,
+    });
+    await docs.comment(
+      doc.id,
+      { kind: "add", body: "Why?", quote: null, parentId: null },
+      { id: "u_bob", name: "Bob" },
+    );
+    const turns = daemon.prompts.length;
+
+    expect(await bob.sendDocToAgent(doc.id)).toMatchObject({ agentId: agent.id, error: null });
+    await bob.waitForFinish(agent.id, 10_000);
+    expect(daemon.prompts).toHaveLength(turns + 1);
+    const [sent] = parseAgentMessages(daemon.prompts.at(-1) ?? "") ?? [];
+    expect(sent).toMatchObject({
+      source: { kind: "doc-comments", docId: doc.id },
+      text: 'Check the new comments on "Plan".',
+    });
+    // People see the one line, with no author; the doc it names stays in the envelope.
+    const timeline = await alice.fetchAgentTimeline(agent.id, { direction: "tail", limit: 50 });
+    const asked = timeline.entries.findLast((entry) => entry.item.type === "user_message")?.item;
+    expect(asked).toMatchObject({ text: 'Check the new comments on "Plan".' });
+    expect(asked).not.toHaveProperty("author");
   } finally {
     await daemon.close();
   }

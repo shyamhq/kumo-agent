@@ -1,6 +1,8 @@
 import type { ToolCallDetail } from "../agent-types.js";
 import { getPaseoToolLeafName, isPaseoToolName } from "../tool-name-normalization.js";
 import { getPaseoToolEntry, PASEO_TOOL_CATALOG, type PaseoToolName } from "./catalog.js";
+import { PublishDocResultSchema, type PublishDocResult } from "../docs/types.js";
+import { unwrapMcpResult } from "./detail-sections.js";
 import { toSummaryText } from "./summary-text.js";
 
 export { buildAgentMessageDisplay, type AgentMessageDisplay } from "./agent-message.js";
@@ -55,6 +57,25 @@ export function getPaseoToolTargetAgentId(
 ): string | null {
   if (!detail || !paseoLeafName(toolName)) return null;
   return readString(readToolInput(detail).agentId) ?? null;
+}
+
+export interface PublishedDoc extends PublishDocResult {
+  title: string;
+}
+
+/** The doc a finished publish_doc call published, or null for any other call or one still running. */
+export function readPublishedDoc(
+  toolName: string,
+  detail: ToolCallDetail | undefined,
+): PublishedDoc | null {
+  if (detail?.type !== "unknown") return null;
+  // OMP's native host tools carry the bare name.
+  const leaf = paseoLeafName(toolName) ?? toolName.trim().toLowerCase();
+  if (leaf !== "publish_doc") return null;
+  const result = PublishDocResultSchema.safeParse(unwrapMcpResult(detail.output));
+  if (!result.success) return null;
+  const title = readString(readToolInput(detail).title) ?? result.data.docId;
+  return { ...result.data, title };
 }
 
 function paseoLeafName(toolName: string): string | null {

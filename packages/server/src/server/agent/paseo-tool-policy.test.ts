@@ -25,6 +25,7 @@ describe("Paseo tool policy", () => {
   test("applies the provider gate and sparse disabled tools without filtering speak", () => {
     expect(isPaseoToolEnabled({ enabled: false }, "list_agents")).toBe(false);
     expect(isPaseoToolEnabled({ enabled: false }, "speak")).toBe(true);
+    expect(isPaseoToolEnabled({ enabled: false }, "publish_doc")).toBe(true);
     expect(
       isPaseoToolEnabled({ enabled: true, disabledTools: ["list_agents"] }, "list_agents"),
     ).toBe(false);

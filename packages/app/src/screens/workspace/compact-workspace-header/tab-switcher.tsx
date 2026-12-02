@@ -35,6 +35,7 @@ function getFallbackTabOptionLabel(
     changes: string;
     files: string;
     pullRequest: string;
+    doc: string;
   },
 ): string {
   if (tab.target.kind === "new_tab") {
@@ -67,6 +68,9 @@ function getFallbackTabOptionLabel(
   if (tab.target.kind === "commit_diff") {
     return tab.target.sha.slice(0, 7);
   }
+  if (tab.target.kind === "doc") {
+    return labels.doc;
+  }
   return labels.agent;
 }
 
@@ -82,6 +86,7 @@ function getFallbackTabOptionDescription(
     changes: string;
     files: string;
     pullRequest: string;
+    doc: string;
   },
 ): string {
   if (tab.target.kind === "new_tab") {
@@ -107,6 +112,9 @@ function getFallbackTabOptionDescription(
   }
   if (tab.target.kind === "commit_diff") {
     return tab.target.sha.slice(0, 7);
+  }
+  if (tab.target.kind === "doc") {
+    return labels.doc;
   }
   if (tab.target.kind === "working_diff" || tab.target.kind === "changes_tree") {
     return labels.changes;
@@ -234,6 +242,7 @@ function MobileWorkspaceTabOption({
       changes: t("panels.diff.changesLabel"),
       files: t("panels.files.label"),
       pullRequest: t("panels.pullRequest.label"),
+      doc: t("panels.doc.label"),
     }),
     [t],
   );
@@ -312,6 +321,7 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
       changes: t("panels.diff.changesLabel"),
       files: t("panels.files.label"),
       pullRequest: t("panels.pullRequest.label"),
+      doc: t("panels.doc.label"),
     }),
     [t],
   );

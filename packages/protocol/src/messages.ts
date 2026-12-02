@@ -99,6 +99,14 @@ import {
   SpeechSettingsSchema,
 } from "./speech/rpc-schemas.js";
 import {
+  DocsCommentRequestSchema,
+  DocsCommentResponseSchema,
+  DocsGetDocRequestSchema,
+  DocsGetDocResponseSchema,
+  DocsSendToAgentRequestSchema,
+  DocsSendToAgentResponseSchema,
+} from "./docs/rpc-schemas.js";
+import {
   LoopRunRequestSchema,
   LoopListRequestSchema,
   LoopInspectRequestSchema,
@@ -3798,6 +3806,9 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   SpeechLocalModelsDownloadRequestSchema,
   SpeechLocalModelsDeleteRequestSchema,
   ScheduleInspectRequestSchema,
+  DocsGetDocRequestSchema,
+  DocsCommentRequestSchema,
+  DocsSendToAgentRequestSchema,
   ScheduleLogsRequestSchema,
   SchedulePauseRequestSchema,
   ScheduleResumeRequestSchema,
@@ -7926,6 +7937,9 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   SpeechLocalModelsDownloadResponseSchema,
   SpeechLocalModelsDeleteResponseSchema,
   ScheduleInspectResponseSchema,
+  DocsGetDocResponseSchema,
+  DocsCommentResponseSchema,
+  DocsSendToAgentResponseSchema,
   ScheduleLogsResponseSchema,
   SchedulePauseResponseSchema,
   ScheduleResumeResponseSchema,

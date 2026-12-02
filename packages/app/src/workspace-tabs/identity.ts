@@ -67,6 +67,10 @@ function normalizeSimpleWorkspaceTabTarget(value: WorkspaceTabTarget): Workspace
       const sha = trimNonEmpty(value.sha);
       return sha ? { kind: "commit_diff", sha } : null;
     }
+    case "doc": {
+      const docId = trimNonEmpty(value.docId);
+      return docId ? { kind: "doc", docId } : null;
+    }
     default:
       return null;
   }
@@ -155,6 +159,9 @@ function secondaryWorkspaceTabTargetsEqual(
   if (left.kind === "commit_diff" && right.kind === "commit_diff") {
     return left.sha === right.sha;
   }
+  if (left.kind === "doc" && right.kind === "doc") {
+    return left.docId === right.docId;
+  }
   return false;
 }
 
@@ -215,6 +222,9 @@ export function buildDeterministicWorkspaceTabId(target: WorkspaceTabTarget): st
   }
   if (target.kind === "commit_diff") {
     return `commit_diff_${target.sha}`;
+  }
+  if (target.kind === "doc") {
+    return `doc_${target.docId}`;
   }
   if (target.kind === "working_diff") {
     return "working_diff";

@@ -90,6 +90,7 @@ import {
 } from "./agent/agent-prompt.js";
 import { joinThread, PostAttachmentsError, sendFromPerson } from "./agent/agent-messages/index.js";
 import type { MessageAuthor } from "@getpaseo/protocol/agent-types";
+import type { Doc } from "@getpaseo/protocol/docs/types";
 import {
   resolveCreateAgentTitles,
   resolveFirstAgentPromptTitle,
@@ -220,6 +221,7 @@ import {
   SpeechModelsSession,
   type SpeechModelsSessionOptions,
 } from "./session/speech/speech-models-session.js";
+import { DocsSession } from "./session/docs/docs-session.js";
 import { WorkspaceFilesSession } from "./session/files/workspace-files-session.js";
 import { AgentConfigSession } from "./session/agent-config/agent-config-session.js";
 import { ProjectConfigSession } from "./session/project-config/project-config-session.js";
@@ -901,6 +903,7 @@ export class Session {
   private readonly providerCatalogSession: ProviderCatalogSession;
   private readonly usageSession: UsageSession;
   private readonly speechModelsSession: SpeechModelsSession;
+  private readonly docsSession: DocsSession;
   private readonly workspaceFilesSession: WorkspaceFilesSession;
   private readonly agentConfigSession: AgentConfigSession;
   private readonly projectConfigSession: ProjectConfigSession;
@@ -1175,6 +1178,12 @@ export class Session {
     this.speechModelsSession = new SpeechModelsSession({
       emit: (msg) => this.emit(msg),
       runtime: speechModels,
+    });
+    this.docsSession = new DocsSession({
+      emit: (msg) => this.emit(msg),
+      paseoHome,
+      person: options.person,
+      promptAgent: (doc, text) => this.promptAgentFromDoc(doc, text),
     });
     this.agentConfigSession = new AgentConfigSession({
       host: {
@@ -2780,7 +2789,8 @@ export class Session {
     return (
       this.dispatchTerminalMessage(msg) ??
       this.dispatchScheduleMessage(msg) ??
-      this.speechModelsSession.dispatch(msg)
+      this.speechModelsSession.dispatch(msg) ??
+      this.docsSession.dispatch(msg)
     );
   }
 
@@ -9165,6 +9175,23 @@ export class Session {
     if (!this.supports(CLIENT_CAPS.agentActiveTurnBehaviors))
       return requested === "interrupt" ? "interrupt" : "queue";
     return requested ?? "queue";
+  }
+
+  // A doc's "Send to agent", through the send every surface uses: a closed agent resumes, an
+  // archived one is unarchived, a busy one is interrupted. The doc's id rides in the envelope.
+  private async promptAgentFromDoc(doc: Doc, text: string): Promise<void> {
+    const result = await sendPromptToAgent({
+      agentMessages: this.agentMessages,
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      agentId: doc.agentId,
+      prompt: text,
+      source: { kind: "doc-comments", docId: doc.id },
+      activeTurnBehavior: "interrupt",
+      clearPendingPermissions: true,
+      logger: this.sessionLogger,
+    });
+    if (result.disposition === "turn_started") await result.started;
   }
 
   private async handleSendAgentMessageRequest(

@@ -1,3 +1,4 @@
+import { WorkspaceLayoutPersistedStateSchema } from "./workspace-layout-storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@react-native-async-storage/async-storage", () => {
@@ -3283,6 +3284,23 @@ describe("workspace-layout-store actions", () => {
       { kind: "files" },
       { kind: "changes_tree" },
     ]);
+  });
+
+  it("persists a doc tab in a shape the saved-layout schema reads back", () => {
+    const workspaceKey = createWorkspaceKey();
+    const store = workspaceLayoutStore.getState();
+    store.openTab({ workspaceKey, target: { kind: "doc", docId: "AbCd1234" }, intent: "reveal" });
+
+    const partialize = workspaceLayoutStore.persist.getOptions().partialize;
+    if (!partialize) throw new Error("Workspace layout partialize function is missing");
+    const parsed = WorkspaceLayoutPersistedStateSchema.parse(
+      partialize(workspaceLayoutStore.getState()),
+    );
+    const layout = parsed.layoutByWorkspace[workspaceKey];
+    expect(layout && collectAllTabs(layout.root).map((tab) => tab.target)).toContainEqual({
+      kind: "doc",
+      docId: "AbCd1234",
+    });
   });
 
   it("repairs persisted duplicate ids without losing tabs, pane focus, or unambiguous parents", () => {

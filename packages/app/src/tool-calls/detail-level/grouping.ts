@@ -1,5 +1,6 @@
 import { isTurnTrigger, isTurnBoundary } from "@/agent-stream/turn-membership";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import { readPublishedDoc } from "@getpaseo/protocol/paseo-tool-presentation/index";
 import type { StreamItem, ToolCallItem, ThoughtItem } from "@/types/stream";
 
 export interface ToolCallDescriptor {
@@ -74,7 +75,12 @@ export function isGroupableToolCall(
     return false;
   }
   const descriptor = describeToolCall(item);
-  return descriptor.detail.type !== "plan" && descriptor.name.trim().toLowerCase() !== "speak";
+  return (
+    descriptor.detail.type !== "plan" &&
+    descriptor.name.trim().toLowerCase() !== "speak" &&
+    // A published doc is a card the user opens, never folded into a run of tool calls.
+    readPublishedDoc(descriptor.name, descriptor.detail) === null
+  );
 }
 
 function createRun(calls: readonly GroupableItem[], isSealed: boolean): ToolCallRun {

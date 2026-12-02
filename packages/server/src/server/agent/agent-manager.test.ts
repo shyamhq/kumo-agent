@@ -4343,13 +4343,16 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     { workspaceId: undefined },
   );
 
+  // Policy off still gets a native catalog: built with that policy, it holds only the always-on
+  // tools (publish_doc).
   expect(policyInputs).toEqual([
     { callerAgentId: codexAgent.id, paseoToolPolicy: { disabledTools: ["list_agents"] } },
+    { callerAgentId: claudeAgent.id, paseoToolPolicy: { enabled: false } },
   ]);
   expect(codex.launchContexts[0]?.paseoTools).toBe(paseoTools);
-  expect(claude.launchContexts[0]?.paseoTools).toBeUndefined();
+  expect(claude.launchContexts[0]?.paseoTools).toBe(paseoTools);
   expect(codex.configs[0]?.mcpServers?.paseo).toBeUndefined();
-  expect(claude.configs[0]?.mcpServers).toBeUndefined();
+  expect(claude.configs[0]?.mcpServers?.paseo).toBeUndefined();
   expect(manager.getPaseoToolPolicy(codexAgent.id)).toEqual({
     disabledTools: ["list_agents"],
   });
@@ -4370,6 +4373,7 @@ test("uses each provider's current policy for new sessions and snapshots it by a
   });
   expect(policyInputs).toEqual([
     { callerAgentId: codexAgent.id, paseoToolPolicy: { disabledTools: ["list_agents"] } },
+    { callerAgentId: claudeAgent.id, paseoToolPolicy: { enabled: false } },
     {
       callerAgentId: nextCodexAgent.id,
       paseoToolPolicy: { disabledTools: ["create_agent"] },
@@ -4438,7 +4442,11 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
     { workspaceId: undefined },
   );
 
-  expect(disabledClient.lastConfig?.mcpServers).toBeUndefined();
+  // The MCP server still goes in for the always-on tools; the catalog is not built natively.
+  expect(disabledClient.lastConfig?.mcpServers?.paseo).toEqual({
+    type: "http",
+    url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${disabledAgent.id}`,
+  });
   expect(catalogFactoryCalls).toBe(0);
   expect(disabledManager.getPaseoToolPolicy(disabledAgent.id)).toEqual({ enabled: false });
 

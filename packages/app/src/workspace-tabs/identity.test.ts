@@ -105,6 +105,26 @@ describe("workspace utility panel identity", () => {
   );
 });
 
+describe("doc tab identity", () => {
+  it("keys a doc tab by its doc id and matches the same doc", () => {
+    expect(buildDeterministicWorkspaceTabId({ kind: "doc", docId: "AbCd1234" })).toBe(
+      "doc_AbCd1234",
+    );
+    expect(
+      workspaceTabTargetsEqual(
+        { kind: "doc", docId: "AbCd1234" },
+        { kind: "doc", docId: "AbCd1234" },
+      ),
+    ).toBe(true);
+    expect(
+      workspaceTabTargetsEqual(
+        { kind: "doc", docId: "AbCd1234" },
+        { kind: "doc", docId: "Other123" },
+      ),
+    ).toBe(false);
+  });
+});
+
 describe("commit diff tab identity", () => {
   it("keys a commit diff tab by its sha", () => {
     expect(buildDeterministicWorkspaceTabId({ kind: "commit_diff", sha: "abc123" })).toBe(

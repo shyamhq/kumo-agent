@@ -545,9 +545,33 @@ describe("agent MCP end-to-end (offline)", () => {
         typeof disabledPayload?.agentId === "string" ? disabledPayload.agentId : null;
       expect(disabledAgentId).toBeTruthy();
 
-      expect(disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+      // Orchestration off still injects the server, for the always-on tools (publish_doc).
+      const disabledPaseo = disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.paseo as
+        | { url: string; headers?: Record<string, string> }
+        | undefined;
+      expect(disabledPaseo?.url).toBe(
+        `http://127.0.0.1:${disabledPort}/mcp/agents?callerAgentId=${disabledAgentId!}`,
+      );
       const disabledAgent = disabledDaemon.agentManager.getAgent(disabledAgentId!);
       expect(disabledAgent?.config.mcpServers?.paseo).toBeUndefined();
+
+      const agentScoped = await createMcpClient(
+        disabledPaseo!.url,
+        disabledPaseo!.headers?.Authorization?.replace(/^Bearer /, ""),
+      );
+      try {
+        // Over express's 100 KB default body limit, under the tool's 1M-character cap.
+        const published = await agentScoped.callTool({
+          name: "publish_doc",
+          args: { title: "Big plan", markdown: `# Big plan\n\n${"x".repeat(150_000)}` },
+        });
+        expect(getStructuredContent(published)).toMatchObject({ version: 1 });
+        await expect(agentScoped.callTool({ name: "list_agents", args: {} })).rejects.toThrow(
+          "Tool list_agents not found",
+        );
+      } finally {
+        await agentScoped.close();
+      }
     } finally {
       if (agentId) {
         await client.callTool({ name: "kill_agent", args: { agentId } });
