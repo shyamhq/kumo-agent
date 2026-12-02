@@ -67,4 +67,5 @@ test("stamps the gate's person on a comment, falls back to Owner off the gate, a
 
   const read = await ana.call({ type: "docs.get_doc.request", requestId: "4", docId: doc.id });
   expect(read.doc?.comments).toHaveLength(2);
+  expect(read.viewerId).toBe("user_ana");
 });

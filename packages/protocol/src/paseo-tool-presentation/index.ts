@@ -1,6 +1,7 @@
 import type { ToolCallDetail } from "../agent-types.js";
 import { getPaseoToolLeafName, isPaseoToolName } from "../tool-name-normalization.js";
 import { getPaseoToolEntry, PASEO_TOOL_CATALOG, type PaseoToolName } from "./catalog.js";
+import { unwrapMcpResult } from "./detail-sections.js";
 import { toSummaryText } from "./summary-text.js";
 
 export { buildAgentMessageDisplay, type AgentMessageDisplay } from "./agent-message.js";
@@ -55,6 +56,32 @@ export function getPaseoToolTargetAgentId(
 ): string | null {
   if (!detail || !paseoLeafName(toolName)) return null;
   return readString(readToolInput(detail).agentId) ?? null;
+}
+
+export interface PublishedDoc {
+  docId: string;
+  title: string;
+  version: number;
+  /** Where people open it in a browser; null off Kumo. */
+  url: string | null;
+}
+
+/** The doc a finished publish_doc call published, or null for any other call or one still running. */
+export function readPublishedDoc(
+  toolName: string,
+  detail: ToolCallDetail | undefined,
+): PublishedDoc | null {
+  if (detail?.type !== "unknown" || paseoLeafName(toolName) !== "publish_doc") return null;
+  const output = unwrapMcpResult(detail.output);
+  if (typeof output !== "object" || output === null) return null;
+  const { docId, version, url } = output as Record<string, unknown>;
+  if (typeof docId !== "string" || typeof version !== "number") return null;
+  return {
+    docId,
+    title: readString(readToolInput(detail).title) ?? docId,
+    version,
+    url: typeof url === "string" ? url : null,
+  };
 }
 
 function paseoLeafName(toolName: string): string | null {

@@ -110,6 +110,10 @@ import {
   type WorkspaceFileOpenRequest,
 } from "@/workspace/file-open";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
+import { useQueryClient } from "@tanstack/react-query";
+import { readPublishedDoc } from "@getpaseo/protocol/paseo-tool-presentation/index";
+import { DocCard } from "@/docs/doc-card";
+import { docQueryKey } from "@/docs/use-doc";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useForkAgent } from "@/hooks/use-fork-agent";
 import { isWeb } from "@/constants/platform";
@@ -451,6 +455,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         }
       },
     );
+    const queryClient = useQueryClient();
+    const openDoc = useStableEvent((docId: string) => {
+      if (!context.workspaceId) return;
+      // A republish keeps the id: reload it in case its tab is already open.
+      void queryClient.invalidateQueries({ queryKey: docQueryKey(resolvedServerId, docId) });
+      navigateToWorkspace({
+        serverId: resolvedServerId,
+        workspaceId: context.workspaceId,
+        target: { kind: "doc", docId },
+      });
+    });
     const openInlineDirectory = useStableEvent((directoryPath: string) => {
       void revealDirectory(directoryPath);
       openExplorerSidebarView({
@@ -797,6 +812,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         if (payload.source === "agent") {
           const data = payload.data;
 
+          const publishedDoc = readPublishedDoc(data.name, data.detail);
+          if (publishedDoc) {
+            return (
+              <DocCard doc={publishedDoc} onOpen={context.workspaceId ? openDoc : undefined} />
+            );
+          }
+
           if (
             data.name === "speak" &&
             data.detail.type === "unknown" &&
@@ -844,7 +866,14 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           />
         );
       },
-      [context.cwd, resolvedServerId, setInlineDetailsExpanded, handleToolCallOpenFile],
+      [
+        context.cwd,
+        context.workspaceId,
+        resolvedServerId,
+        setInlineDetailsExpanded,
+        handleToolCallOpenFile,
+        openDoc,
+      ],
     );
 
     // Read through a stable event so live group updates do not change the renderer identity

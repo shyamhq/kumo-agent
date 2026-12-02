@@ -1926,7 +1926,28 @@ export const ar: TranslationResources = {
     archiveFinishedAction: "أرشفة الوكلاء الفرعيين المكتملين",
     archiveFinishedRetry: "إعادة المحاولة ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "جارٍ تحميل المستند…",
+    notFound: "هذا المستند غير موجود.",
+    version: "الإصدار {{version}}",
+    open: "فتح",
+    openInBrowser: "فتح في المتصفح",
+    comments: "التعليقات",
+    comment: "تعليق",
+    commentOnDoc: "علّق على المستند",
+    commentOnSelection: "علّق على النص المحدد",
+    clearSelection: "مسح",
+    reply: "رد",
+    replyPlaceholder: "رد",
+    resolve: "حل",
+    reopen: "إعادة فتح",
+    delete: "حذف",
+    earlierVersion: "في إصدار سابق",
+  },
   panels: {
+    doc: {
+      label: "مستند",
+    },
     draft: {
       newAgent: "وكيل جديد",
       creatingAgent: "وكيل الخلق",

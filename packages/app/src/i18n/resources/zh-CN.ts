@@ -1908,7 +1908,28 @@ export const zhCN: TranslationResources = {
     archiveFinishedAction: "归档已完成的 subagent",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "正在加载文档…",
+    notFound: "此文档不存在。",
+    version: "版本 {{version}}",
+    open: "打开",
+    openInBrowser: "在浏览器中打开",
+    comments: "评论",
+    comment: "评论",
+    commentOnDoc: "评论此文档",
+    commentOnSelection: "评论所选文本",
+    clearSelection: "清除",
+    reply: "回复",
+    replyPlaceholder: "回复",
+    resolve: "解决",
+    reopen: "重新打开",
+    delete: "删除",
+    earlierVersion: "在早期版本中",
+  },
   panels: {
+    doc: {
+      label: "文档",
+    },
     draft: {
       newAgent: "新建 Agent",
       creatingAgent: "正在创建 Agent",

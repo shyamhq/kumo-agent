@@ -28,11 +28,15 @@ export class DocsSession {
         return this.answer("docs.get_doc.response", msg.requestId, () => this.docs.read(msg.docId));
       case "docs.comment.request":
         return this.answer("docs.comment.response", msg.requestId, () =>
-          this.docs.comment(msg.docId, msg.op, this.options.person ?? LOCAL_AUTHOR),
+          this.docs.comment(msg.docId, msg.op, this.author()),
         );
       default:
         return undefined;
     }
+  }
+
+  private author(): MessageAuthor {
+    return this.options.person ?? LOCAL_AUTHOR;
   }
 
   private async answer(
@@ -43,10 +47,16 @@ export class DocsSession {
     try {
       const doc = await load();
       const url = doc ? docUrl(doc.id) : null;
-      this.options.emit({ type, payload: { requestId, doc, url, error: null } });
+      this.options.emit({
+        type,
+        payload: { requestId, doc, url, viewerId: this.author().id, error: null },
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      this.options.emit({ type, payload: { requestId, doc: null, url: null, error: message } });
+      this.options.emit({
+        type,
+        payload: { requestId, doc: null, url: null, viewerId: this.author().id, error: message },
+      });
     }
   }
 }

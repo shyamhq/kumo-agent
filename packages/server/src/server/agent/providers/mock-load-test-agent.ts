@@ -262,6 +262,11 @@ function shouldEmitPlanApprovalPrompt(prompt: AgentPromptInput): boolean {
   return /emit\s+(?:a\s+)?synthetic\s+plan\s+approval/i.test(promptToText(prompt));
 }
 
+// A finished publish_doc call for a doc id, so e2e can open its chat card without a real agent.
+function parsePublishedDocPrompt(prompt: AgentPromptInput): string | null {
+  return /emit\s+synthetic\s+published\s+doc\s+(\S+)/i.exec(promptToText(prompt))?.[1] ?? null;
+}
+
 function shouldEmitTurnFailure(prompt: AgentPromptInput): boolean {
   return /emit\s+(?:a\s+)?synthetic\s+turn\s+failure/i.test(promptToText(prompt));
 }
@@ -907,9 +912,12 @@ export class MockLoadTestAgentSession implements AgentSession {
     const structuredBranchName = parseStructuredBranchNamePrompt(prompt);
     const settledAssistantImageMarkdown = parseSettledAssistantImageMarkdown(prompt);
     const steeringReplayShape = parseSteeringReplayShape(prompt);
+    const publishedDocId = parsePublishedDocPrompt(prompt);
     const scheduleTurn = () => {
       if (shouldEmitTurnFailure(prompt)) {
         this.scheduleFailedTurn(turn);
+      } else if (publishedDocId) {
+        this.schedulePublishedDocTurn(turn, publishedDocId);
       } else if (steeringReplayShape) {
         this.scheduleSteeringReplayTurn(turn, steeringReplayShape);
       } else if (this.streamingAssistantResponse !== null) {
@@ -1272,6 +1280,27 @@ export class MockLoadTestAgentSession implements AgentSession {
   private scheduleStressTurn(turn: ActiveTurn, stress: AgentStreamStressRequest): void {
     turn.timer = setTimeout(() => {
       this.emitStressTurn(turn, stress);
+    }, 0);
+    turn.timer.unref?.();
+  }
+
+  private schedulePublishedDocTurn(turn: ActiveTurn, docId: string): void {
+    turn.timer = setTimeout(() => {
+      this.emitTurnStarted(turn);
+      this.emitTimeline(
+        turn.turnId,
+        createToolCall({
+          callId: `${turn.turnId}-publish-doc`,
+          name: "mcp__paseo__publish_doc",
+          status: "completed",
+          detail: {
+            type: "unknown",
+            input: { title: "Synthetic doc", markdown: "# Synthetic doc" },
+            output: { structuredContent: { docId, version: 1, url: null } },
+          },
+        }),
+      );
+      this.finishTurnWithText(turn, "Published.");
     }, 0);
     turn.timer.unref?.();
   }

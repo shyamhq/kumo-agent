@@ -1955,7 +1955,28 @@ export const en = {
     archiveFinishedAction: "Archive finished subagents",
     archiveFinishedRetry: "Retry ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "Loading the doc…",
+    notFound: "This doc doesn't exist.",
+    version: "Version {{version}}",
+    open: "Open",
+    openInBrowser: "Open in browser",
+    comments: "Comments",
+    comment: "Comment",
+    commentOnDoc: "Comment on the doc",
+    commentOnSelection: "Comment on the selected text",
+    clearSelection: "Clear",
+    reply: "Reply",
+    replyPlaceholder: "Reply",
+    resolve: "Resolve",
+    reopen: "Reopen",
+    delete: "Delete",
+    earlierVersion: "On an earlier version",
+  },
   panels: {
+    doc: {
+      label: "Doc",
+    },
     draft: {
       newAgent: "New Agent",
       creatingAgent: "Creating agent",

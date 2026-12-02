@@ -1974,7 +1974,28 @@ export const es: TranslationResources = {
     archiveFinishedAction: "Archivar subagentes finalizados",
     archiveFinishedRetry: "Reintentar ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "Cargando el documento…",
+    notFound: "Este documento no existe.",
+    version: "Versión {{version}}",
+    open: "Abrir",
+    openInBrowser: "Abrir en el navegador",
+    comments: "Comentarios",
+    comment: "Comentar",
+    commentOnDoc: "Comenta el documento",
+    commentOnSelection: "Comenta el texto seleccionado",
+    clearSelection: "Quitar",
+    reply: "Responder",
+    replyPlaceholder: "Responder",
+    resolve: "Resolver",
+    reopen: "Reabrir",
+    delete: "Eliminar",
+    earlierVersion: "En una versión anterior",
+  },
   panels: {
+    doc: {
+      label: "Documento",
+    },
     draft: {
       newAgent: "Nuevo agente",
       creatingAgent: "Agente creador",

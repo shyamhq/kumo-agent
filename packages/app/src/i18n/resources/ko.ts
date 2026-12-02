@@ -1938,7 +1938,28 @@ export const ko: TranslationResources = {
     archiveFinishedAction: "완료된 하위 에이전트 보관",
     archiveFinishedRetry: "다시 시도 ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "문서를 불러오는 중…",
+    notFound: "이 문서는 존재하지 않습니다.",
+    version: "버전 {{version}}",
+    open: "열기",
+    openInBrowser: "브라우저에서 열기",
+    comments: "댓글",
+    comment: "댓글 달기",
+    commentOnDoc: "문서에 댓글 달기",
+    commentOnSelection: "선택한 텍스트에 댓글 달기",
+    clearSelection: "지우기",
+    reply: "답글",
+    replyPlaceholder: "답글",
+    resolve: "해결",
+    reopen: "다시 열기",
+    delete: "삭제",
+    earlierVersion: "이전 버전",
+  },
   panels: {
+    doc: {
+      label: "문서",
+    },
     draft: {
       newAgent: "새 에이전트",
       creatingAgent: "에이전트 생성 중",

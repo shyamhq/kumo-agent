@@ -79,6 +79,9 @@ How it runs under Kumo:
   author in an envelope, and only `@kumo` asks the agent; the rest are posts, kept on the agent
   record and carried ahead of the next prompt (`agent-messages/thread.ts`). The `kumo` plugin tells
   every stock Claude, Codex and OpenCode agent about shared chats on open.
+- Agents publish docs (plans, reports) with the always-on `publish_doc` tool; the chat shows a
+  card that opens the doc in a tab beside it, and on Kumo each doc also opens at
+  `${PUBLIC_URL}/docs/<id>`, behind the gate, where members comment (storage: `docs/data-model.md`).
 - Kumo itself lives in a separate repo, `shyamhq/kumo-computer`.
 - Push and open PRs against `shyamhq/kumo-agent` only, never `getpaseo/paseo` (`upstream`).
 

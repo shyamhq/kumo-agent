@@ -1971,7 +1971,28 @@ export const fr: TranslationResources = {
     archiveFinishedAction: "Archiver les sous-agents terminés",
     archiveFinishedRetry: "Réessayer ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "Chargement du document…",
+    notFound: "Ce document n'existe pas.",
+    version: "Version {{version}}",
+    open: "Ouvrir",
+    openInBrowser: "Ouvrir dans le navigateur",
+    comments: "Commentaires",
+    comment: "Commenter",
+    commentOnDoc: "Commenter le document",
+    commentOnSelection: "Commenter le texte sélectionné",
+    clearSelection: "Effacer",
+    reply: "Répondre",
+    replyPlaceholder: "Répondre",
+    resolve: "Résoudre",
+    reopen: "Rouvrir",
+    delete: "Supprimer",
+    earlierVersion: "Sur une version précédente",
+  },
   panels: {
+    doc: {
+      label: "Document",
+    },
     draft: {
       newAgent: "Nouvel agent",
       creatingAgent: "Création de l’agent",

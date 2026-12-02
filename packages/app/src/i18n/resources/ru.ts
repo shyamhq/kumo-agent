@@ -1959,7 +1959,28 @@ export const ru: TranslationResources = {
     archiveFinishedAction: "Архивировать завершенные субагенты",
     archiveFinishedRetry: "Повторить ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "Загрузка документа…",
+    notFound: "Такого документа нет.",
+    version: "Версия {{version}}",
+    open: "Открыть",
+    openInBrowser: "Открыть в браузере",
+    comments: "Комментарии",
+    comment: "Комментировать",
+    commentOnDoc: "Комментарий к документу",
+    commentOnSelection: "Комментарий к выделенному тексту",
+    clearSelection: "Сбросить",
+    reply: "Ответить",
+    replyPlaceholder: "Ответить",
+    resolve: "Решить",
+    reopen: "Открыть снова",
+    delete: "Удалить",
+    earlierVersion: "В предыдущей версии",
+  },
   panels: {
+    doc: {
+      label: "Документ",
+    },
     draft: {
       newAgent: "Новый агент",
       creatingAgent: "Создание агента",

@@ -1947,7 +1947,28 @@ export const ja: TranslationResources = {
     archiveFinishedAction: "完了したサブエージェントをアーカイブ",
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "ドキュメントを読み込み中…",
+    notFound: "このドキュメントは存在しません。",
+    version: "バージョン {{version}}",
+    open: "開く",
+    openInBrowser: "ブラウザで開く",
+    comments: "コメント",
+    comment: "コメント",
+    commentOnDoc: "ドキュメントにコメント",
+    commentOnSelection: "選択したテキストにコメント",
+    clearSelection: "解除",
+    reply: "返信",
+    replyPlaceholder: "返信",
+    resolve: "解決",
+    reopen: "再開",
+    delete: "削除",
+    earlierVersion: "以前のバージョン",
+  },
   panels: {
+    doc: {
+      label: "ドキュメント",
+    },
     draft: {
       newAgent: "新しいエージェント",
       creatingAgent: "エージェントを作成中",

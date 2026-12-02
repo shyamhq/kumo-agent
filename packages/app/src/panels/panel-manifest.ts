@@ -158,6 +158,14 @@ const manifests = {
     compactSheet: null,
     resourceKey: (target) => target.sha,
   },
+  doc: {
+    kind: "doc",
+    supportedHosts: ["main", "explorer"],
+    showCloseButton: true,
+    singleton: false,
+    compactSheet: null,
+    resourceKey: (target) => target.docId,
+  },
 } satisfies PanelManifestByKind;
 
 export function getPanelManifest<K extends WorkspaceTabTarget["kind"]>(kind: K): PanelManifest<K> {

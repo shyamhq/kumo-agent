@@ -1959,7 +1959,28 @@ export const ptBR: TranslationResources = {
     archiveFinishedAction: "Arquivar subagentes concluídos",
     archiveFinishedRetry: "Tentar novamente ({{failed}}/{{total}})",
   },
+  docs: {
+    loading: "Carregando o documento…",
+    notFound: "Este documento não existe.",
+    version: "Versão {{version}}",
+    open: "Abrir",
+    openInBrowser: "Abrir no navegador",
+    comments: "Comentários",
+    comment: "Comentar",
+    commentOnDoc: "Comente o documento",
+    commentOnSelection: "Comente o texto selecionado",
+    clearSelection: "Limpar",
+    reply: "Responder",
+    replyPlaceholder: "Responder",
+    resolve: "Resolver",
+    reopen: "Reabrir",
+    delete: "Excluir",
+    earlierVersion: "Em uma versão anterior",
+  },
   panels: {
+    doc: {
+      label: "Documento",
+    },
     draft: {
       newAgent: "Novo Agente",
       creatingAgent: "Criando agente",
