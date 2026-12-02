@@ -135,6 +135,16 @@ describe("collapseTurns", () => {
     expect(ids(collapse(items).tail)).toEqual(["prompt", "turn-summary:prompt", "answer", "shot"]);
   });
 
+  it("folds a turn with no text behind its last image, as its reply", () => {
+    const items = [user("prompt"), shell("look"), image("shot-1"), shell("again"), image("shot-2")];
+    expect(ids(collapse(items).tail)).toEqual([
+      "prompt",
+      "turn-summary:prompt",
+      "shot-1",
+      "shot-2",
+    ]);
+  });
+
   it("leaves a turn unfolded when all it did before replying was hand something over", () => {
     const items = [user("prompt"), publish("doc", "PlanDoc1"), reply("done")];
     expect(ids(collapse(items).tail)).toEqual(["prompt", "doc", "done"]);

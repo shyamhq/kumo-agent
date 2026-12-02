@@ -115,10 +115,21 @@ function isAnswer(item: StreamItem): boolean {
   return isAssistantReply(item) && readDeliverable(item) === null;
 }
 
+/** Its last answer; in a turn with no text at all, its last image stands in as the reply. */
 function findLastReplyIndex(tail: StreamItem[], start: number, end: number): number {
+  const answer = findLastIndex(tail, start, end, isAnswer);
+  return answer >= 0 ? answer : findLastIndex(tail, start, end, isAssistantReply);
+}
+
+function findLastIndex(
+  tail: StreamItem[],
+  start: number,
+  end: number,
+  matches: (item: StreamItem) => boolean,
+): number {
   for (let index = end - 1; index >= start; index -= 1) {
     const item = tail[index]!;
-    if (!isAnswer(item)) continue;
+    if (!matches(item)) continue;
     const messageId = getStreamItemMessageId(item);
     // A transformer can split one reply into several cards; keep the whole reply visible.
     while (index > start) {
