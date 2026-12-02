@@ -1,5 +1,6 @@
 import type { PluginSessionOpenRequest } from "@getpaseo/plugin/server";
 import { readKumoInstructions, readKumoKeys } from "./files.js";
+import { DOC_INSTRUCTIONS } from "./docs.js";
 import { THREAD_INSTRUCTIONS } from "./thread.js";
 
 // The stock agents the worker writes Kumo's MCP servers for, so the instructions' `kumo-chrome`
@@ -22,7 +23,7 @@ export async function withKumo(
   const keys = KEYED_PROVIDERS.has(request.provider) ? await readKumoKeys(home) : {};
   const prompt = request.appendSystemPrompt ?? [];
   const computer = instructions === null ? [] : [instructions];
-  const appendSystemPrompt = [...prompt, ...computer, THREAD_INSTRUCTIONS];
+  const appendSystemPrompt = [...prompt, ...computer, THREAD_INSTRUCTIONS, DOC_INSTRUCTIONS];
   // Env set for this one agent (e.g. `paseo run --env`) wins over Kumo's keys.
   return { ...request, appendSystemPrompt, env: { ...keys, ...request.env } };
 }
