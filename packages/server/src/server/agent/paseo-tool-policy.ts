@@ -13,7 +13,7 @@ export function resolvePaseoToolPolicy(
 
 // Tools every agent gets, whatever the provider's Paseo tools policy or `mcp.injectIntoAgents` say:
 // that policy is about orchestration (agents, workspaces, schedules), and these are not.
-const ALWAYS_ON_TOOLS = new Set(["speak", "publish_doc"]);
+const ALWAYS_ON_TOOLS = new Set(["speak", "publish_doc", "read_doc", "reply_doc_comment"]);
 
 export function isPaseoToolEnabled(
   policy: ProviderPaseoToolsPolicy | undefined,

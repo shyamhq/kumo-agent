@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pLimit from "p-limit";
+import { z } from "zod";
 import type { MessageAuthor } from "@getpaseo/protocol/agent-types";
 import {
   DOC_ID_PATTERN,
@@ -9,6 +10,7 @@ import {
   type Doc,
   type DocComment,
   type DocCommentOp,
+  type DocPerson,
 } from "@getpaseo/protocol/docs/types";
 import { writeJsonFileAtomic } from "../atomic-file.js";
 import { readKumoComputer } from "../kumo-computer.js";
@@ -20,6 +22,8 @@ export interface PublishInput {
   agentId: string;
   workspaceId: string | null;
 }
+
+const PeopleSchema = z.record(z.string(), z.string());
 
 // Every DocStore in the daemon shares this queue, so each read-change-write of a doc file runs alone.
 // ponytail: one queue for all docs; per-doc queues if writes ever pile up.
@@ -71,6 +75,40 @@ export class DocStore {
       await this.save(next);
       return next;
     });
+  }
+
+  /** Everyone who opened a doc here (`people.json`, id → latest name), noting `person` first. */
+  meet(person: DocPerson | undefined): Promise<DocPerson[]> {
+    return write(async () => {
+      const people = await this.people();
+      if (person && people[person.id] !== person.name) {
+        people[person.id] = person.name;
+        await writeJsonFileAtomic(this.peoplePath(), people);
+      }
+      return Object.entries(people).map(([id, name]) => ({ id, name }));
+    });
+  }
+
+  // A file it can't read as people (hand-edited, torn) starts the list again rather than
+  // failing every docs response.
+  private async people(): Promise<Record<string, string>> {
+    let text: string;
+    try {
+      text = await readFile(this.peoplePath(), "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+      throw error;
+    }
+    try {
+      return PeopleSchema.parse(JSON.parse(text));
+    } catch {
+      return {};
+    }
+  }
+
+  // Not a doc path: doc ids are 8 characters (`DOC_ID_PATTERN`).
+  private peoplePath(): string {
+    return join(this.dir, "people.json");
   }
 
   private save(doc: Doc): Promise<void> {

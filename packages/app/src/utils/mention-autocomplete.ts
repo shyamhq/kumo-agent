@@ -1,23 +1,25 @@
-export interface FileMentionRange {
+/** The `@query` being typed: where it starts, where the cursor is, and the text after `@`. */
+export interface MentionRange {
   start: number;
   end: number;
   query: string;
 }
 
-interface FindActiveFileMentionInput {
+interface FindActiveMentionInput {
   text: string;
   cursorIndex: number;
 }
 
-interface ApplyFileMentionReplacementInput {
+interface ReplaceMentionInput {
   text: string;
-  mention: FileMentionRange;
-  relativePath: string;
+  mention: MentionRange;
+  replacement: string;
 }
 
 const INVALID_MENTION_QUERY_CHARS = /[\s\n\r\t"'<>]/;
 
-export function findActiveFileMention(input: FindActiveFileMentionInput): FileMentionRange | null {
+/** The `@` mention the cursor is in, for files in the composer and people in doc comments. */
+export function findActiveMention(input: FindActiveMentionInput): MentionRange | null {
   const clampedCursor = Math.max(0, Math.min(input.cursorIndex, input.text.length));
   const beforeCursor = input.text.slice(0, clampedCursor);
 
@@ -50,8 +52,9 @@ export function formatQuotedFileMentionPath(relativePath: string): string {
   return `"${safePath}"`;
 }
 
-export function applyFileMentionReplacement(input: ApplyFileMentionReplacementInput): string {
+/** The text with the mention, `@` included, replaced. */
+export function replaceMention(input: ReplaceMentionInput): string {
   const before = input.text.slice(0, input.mention.start);
   const after = input.text.slice(input.mention.end);
-  return `${before}${formatQuotedFileMentionPath(input.relativePath)}${after}`;
+  return `${before}${input.replacement}${after}`;
 }

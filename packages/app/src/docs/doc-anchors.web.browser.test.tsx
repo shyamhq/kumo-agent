@@ -49,28 +49,72 @@ async function until(check: () => boolean) {
   expect(check()).toBe(true);
 }
 
-it("quotes a selection in the rendered doc, highlights open quotes, and marks missing ones", async () => {
+function pointerUp(target: Element, x = 0, y = 0) {
+  act(() => {
+    target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: x, clientY: y }));
+  });
+}
+
+it("highlights open quotes in doc order, marks missing ones, and follows the pointer", async () => {
   const quotes = [
     { id: "kept", quote: "feature today" },
     { id: "gone", quote: "a sentence a later version removed" },
+    { id: "first", quote: "Plan" },
   ];
   const container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
   act(() => root?.render(<Harness quotes={quotes} onAnchors={recordAnchors} />));
 
   await until(() => anchors?.orphanIds.has("gone") === true && !anchors.orphanIds.has("kept"));
-  expect(CSS.highlights.get("kumo-doc-comment")?.size).toBe(1);
+  expect(anchors?.order).toEqual(["first", "kept"]);
+  expect(CSS.highlights.get("kumo-doc-comment")?.size).toBe(2);
 
-  // Selecting rendered text becomes the quote to comment on.
+  // Selecting rendered text opens a new comment on it.
   const bold = [...container.querySelectorAll("*")].find((el) => el.textContent === "docs");
   if (!bold) throw new Error("no 'docs' element");
   const range = document.createRange();
   range.selectNodeContents(bold);
-  act(() => {
-    window.getSelection()?.removeAllRanges();
-    window.getSelection()?.addRange(range);
-  });
-  await until(() => anchors?.selection === "docs");
+  window.getSelection()?.removeAllRanges();
+  window.getSelection()?.addRange(range);
+  pointerUp(bold);
+  expect(anchors?.compose?.quote).toBe("docs");
+
+  // Clicking a highlight makes its thread active and paints it deeper; plain text clears it.
+  window.getSelection()?.removeAllRanges();
+  const kept = [...(CSS.highlights.get("kumo-doc-comment") ?? [])].find(
+    (r) => (r as Range).toString() === "feature today",
+  ) as Range;
+  const rect = kept.getBoundingClientRect();
+  pointerUp(bold, rect.left + 2, rect.top + rect.height / 2);
+  expect(anchors?.compose).toBeNull();
+  expect(anchors?.activeId).toBe("kept");
+  expect(CSS.highlights.get("kumo-doc-comment-active")?.size).toBe(1);
+  pointerUp(bold, -100, -100);
+  expect(anchors?.activeId).toBeNull();
+  expect(CSS.highlights.get("kumo-doc-comment-active")?.size).toBe(0);
+
+  // A card in the rail activates its thread the same way.
+  act(() => anchors?.activate("first"));
+  expect(anchors?.activeId).toBe("first");
+  expect(CSS.highlights.get("kumo-doc-comment-active")?.size).toBe(1);
+});
+
+it("quotes only the doc part of a selection that runs past it, into the rail", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  root = createRoot(container);
+  act(() => root?.render(<Harness quotes={[]} onAnchors={recordAnchors} />));
+  await until(() => anchors !== null);
+  const bold = [...container.querySelectorAll("*")].find((el) => el.textContent === "docs");
+  if (!bold) throw new Error("no 'docs' element");
+  const rail = document.body.appendChild(document.createElement("p"));
+  rail.textContent = "Rail text";
+  const range = document.createRange();
+  range.setStart(bold.firstChild ?? bold, 0);
+  range.setEnd(rail.firstChild ?? rail, 4);
+  window.getSelection()?.removeAllRanges();
+  window.getSelection()?.addRange(range);
+  pointerUp(rail);
+  expect(anchors?.compose?.quote).toBe("docs feature today.");
 });
 
 const PLAN_QUOTES = [{ id: "a", quote: "Plan" }];

@@ -227,6 +227,12 @@ export const PASEO_TOOL_CATALOG = {
     completedLabel: "Published doc",
     context: field("title"),
   },
+  read_doc: { label: "Read doc", completedLabel: "Read doc" },
+  reply_doc_comment: {
+    label: "Reply to comment",
+    completedLabel: "Replied to comment",
+    context: field("body"),
+  },
   list_workspaces: { label: "List workspaces", completedLabel: "Listed workspaces" },
   rename_workspace: {
     label: "Rename workspace",

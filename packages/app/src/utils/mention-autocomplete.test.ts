@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyFileMentionReplacement,
-  findActiveFileMention,
+  replaceMention,
+  findActiveMention,
   formatQuotedFileMentionPath,
-} from "./file-mention-autocomplete";
+} from "./mention-autocomplete";
 
-describe("findActiveFileMention", () => {
+describe("findActiveMention", () => {
   it("detects mentions at the start of input", () => {
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text: "@src/components",
       cursorIndex: "@src/components".length,
     });
@@ -21,7 +21,7 @@ describe("findActiveFileMention", () => {
   it("detects mentions in the middle of input using cursor position", () => {
     const text = 'read "@src/com" before merging';
     const cursorIndex = text.indexOf('"') + 9;
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex,
     });
@@ -34,7 +34,7 @@ describe("findActiveFileMention", () => {
 
   it("returns null when cursor is outside the mention token", () => {
     const text = "please review @src/components now";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -42,7 +42,7 @@ describe("findActiveFileMention", () => {
   });
 
   it("returns null when @ at start is followed by a delimiter", () => {
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text: "@ ",
       cursorIndex: 2,
     });
@@ -51,7 +51,7 @@ describe("findActiveFileMention", () => {
 
   it("returns null for the issue #1364 angle-bracket email example", () => {
     const text = "user <12345+user@noreply.example.com>";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -60,7 +60,7 @@ describe("findActiveFileMention", () => {
 
   it("returns null for email addresses (word char before @)", () => {
     const text = "alice@example.com";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -70,7 +70,7 @@ describe("findActiveFileMention", () => {
   it("returns null for email addresses (+ immediately before @)", () => {
     // Local part ends with + so the character at index-1 is '+', not a word char.
     const text = "noreply+@example.com";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -79,7 +79,7 @@ describe("findActiveFileMention", () => {
 
   it("returns null for plus-tagged email local parts", () => {
     const text = "noreply+tag@example.com";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -88,7 +88,7 @@ describe("findActiveFileMention", () => {
 
   it("returns null when query contains angle brackets", () => {
     const text = "check @foo<bar> end";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.indexOf(" end"),
     });
@@ -97,7 +97,7 @@ describe("findActiveFileMention", () => {
 
   it("returns null when query ends with a closing angle bracket", () => {
     const text = "check @foo>";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -106,7 +106,7 @@ describe("findActiveFileMention", () => {
 
   it("still detects a file mention after an email in the same input", () => {
     const text = "user <12345+user@noreply.example.com> and also @file";
-    const mention = findActiveFileMention({
+    const mention = findActiveMention({
       text,
       cursorIndex: text.length,
     });
@@ -126,23 +126,23 @@ describe("formatQuotedFileMentionPath", () => {
   });
 });
 
-describe("applyFileMentionReplacement", () => {
+describe("replaceMention", () => {
   it("replaces only the active @query segment with a quoted relative path", () => {
     const text = "open @src/com next";
-    const next = applyFileMentionReplacement({
+    const next = replaceMention({
       text,
       mention: { start: 5, end: 13, query: "src/com" },
-      relativePath: "src/components/chat.tsx",
+      replacement: formatQuotedFileMentionPath("src/components/chat.tsx"),
     });
     expect(next).toBe('open "src/components/chat.tsx" next');
   });
 
   it("escapes double quotes in replacement path", () => {
     const text = "@foo";
-    const next = applyFileMentionReplacement({
+    const next = replaceMention({
       text,
       mention: { start: 0, end: 4, query: "foo" },
-      relativePath: 'src/"quoted".ts',
+      replacement: formatQuotedFileMentionPath('src/"quoted".ts'),
     });
     expect(next).toBe('"src/\\"quoted\\".ts"');
   });

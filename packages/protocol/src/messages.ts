@@ -103,6 +103,8 @@ import {
   DocsCommentResponseSchema,
   DocsGetDocRequestSchema,
   DocsGetDocResponseSchema,
+  DocsSendToAgentRequestSchema,
+  DocsSendToAgentResponseSchema,
 } from "./docs/rpc-schemas.js";
 import {
   LoopRunRequestSchema,
@@ -3806,6 +3808,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ScheduleInspectRequestSchema,
   DocsGetDocRequestSchema,
   DocsCommentRequestSchema,
+  DocsSendToAgentRequestSchema,
   ScheduleLogsRequestSchema,
   SchedulePauseRequestSchema,
   ScheduleResumeRequestSchema,
@@ -7936,6 +7939,7 @@ export const SessionOutboundMessageSchema = z.discriminatedUnion("type", [
   ScheduleInspectResponseSchema,
   DocsGetDocResponseSchema,
   DocsCommentResponseSchema,
+  DocsSendToAgentResponseSchema,
   ScheduleLogsResponseSchema,
   SchedulePauseResponseSchema,
   ScheduleResumeResponseSchema,

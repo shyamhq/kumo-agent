@@ -7,11 +7,15 @@ export const MAX_DOC_COMMENT_CHARS = 10_000;
 
 export const DocIdSchema = z.string().regex(DOC_ID_PATTERN, "Not a doc id");
 
+/** Someone who comments on docs: Kumo's gate id and display name. */
+export const DocPersonSchema = z.object({ id: z.string(), name: z.string() });
+export type DocPerson = z.infer<typeof DocPersonSchema>;
+
 export const DocCommentSchema = z.object({
   id: z.string(),
   // A reply's root comment; null for a root. Replies are one level deep.
   parentId: z.string().nullable(),
-  author: z.object({ id: z.string(), name: z.string() }),
+  author: DocPersonSchema,
   body: z.string(),
   // The exact text the comment is about; null for a comment on the whole doc.
   quote: z.string().nullable(),
@@ -19,6 +23,22 @@ export const DocCommentSchema = z.object({
   resolvedAt: z.string().nullable(),
 });
 export type DocComment = z.infer<typeof DocCommentSchema>;
+
+/** An agent's replies are signed `agent:<agentId>`, an id no person has. */
+export const AGENT_AUTHOR_PREFIX = "agent:";
+
+/**
+ * Open threads whose last word is a person's: the ones waiting on the agent. An agent's reply
+ * takes a thread off the list and a person's next reply puts it back, so nothing records what an
+ * agent has seen.
+ */
+export function threadsNeedingReply(comments: readonly DocComment[]): DocComment[] {
+  return comments.filter((root) => {
+    if (root.parentId !== null || root.resolvedAt !== null) return false;
+    const last = comments.findLast((c) => c.id === root.id || c.parentId === root.id);
+    return !last?.author.id.startsWith(AGENT_AUTHOR_PREFIX);
+  });
+}
 
 export const DocSchema = z.object({
   id: DocIdSchema,

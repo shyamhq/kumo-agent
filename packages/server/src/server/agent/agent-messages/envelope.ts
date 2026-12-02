@@ -24,6 +24,8 @@ const sourceSchema = z.discriminatedUnion("kind", [
   // to the agent, or (a post) to the people in the chat, carried ahead of the next prompt.
   z.object({ kind: z.literal("person-message"), author: messageAuthorSchema }),
   z.object({ kind: z.literal("person-post"), author: messageAuthorSchema }),
+  // A doc's "Send to agent": comments wait on the doc this agent published.
+  z.object({ kind: z.literal("doc-comments"), docId: z.string().min(1) }),
   z.object({
     kind: z.literal("agent-notification"),
     agentId: agentIdSchema,
@@ -80,6 +82,9 @@ export function formatAgentMessage(message: AgentMessage): string {
   if (source?.kind === "change-request-update") {
     return `<paseo-system version="1" kind="change-request-update" source-url="${escapeXml(source.url)}" message-id="${escapeXml(message.id)}">\n${escapeXml(message.text)}\n</paseo-system>`;
   }
+  if (source?.kind === "doc-comments") {
+    return `<paseo-system version="1" kind="doc-comments" doc-id="${escapeXml(source.docId)}" message-id="${escapeXml(message.id)}">\n${escapeXml(message.text)}\n</paseo-system>`;
+  }
   if (source?.kind === "person-message" || source?.kind === "person-post") {
     return `<paseo-system version="1" kind="${source.kind}" author-id="${escapeXml(source.author.id)}" author-name="${escapeXml(source.author.name)}" message-id="${escapeXml(message.id)}">\n${escapeXml(message.text)}\n</paseo-system>`;
   }
@@ -118,6 +123,7 @@ export function parseAgentMessage(text: string): AgentMessage | null {
     event: attributes.get("event"),
     title: attributes.get("source-agent-title"),
     url: attributes.get("source-url"),
+    docId: attributes.get("doc-id"),
     author: { id: attributes.get("author-id"), name: attributes.get("author-name") },
   });
   if (!source.success) return null;
@@ -224,6 +230,10 @@ function projectAgentMessage(item: AgentTimelineItem): AgentTimelineItem | null 
   }
   if (source.kind === "person-message" || source.kind === "person-post") {
     return { ...item, text: message.text, clientMessageId: message.id, author: source.author };
+  }
+  // People see the one line; the doc it names stays in the envelope, for the agent.
+  if (source.kind === "doc-comments") {
+    return { ...item, text: message.text, clientMessageId: message.id };
   }
   if (source.kind === "change-request-update") {
     return {

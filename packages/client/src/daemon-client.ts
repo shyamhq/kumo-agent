@@ -32,7 +32,10 @@ import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { z } from "zod";
 import type { SessionEventSubscription } from "@getpaseo/protocol/messages";
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
-import type { DocsResponsePayload } from "@getpaseo/protocol/docs/rpc-schemas";
+import type {
+  DocsResponsePayload,
+  DocsSendToAgentPayload,
+} from "@getpaseo/protocol/docs/rpc-schemas";
 import type { DocCommentOp } from "@getpaseo/protocol/docs/types";
 import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
 import type { AgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
@@ -6271,6 +6274,14 @@ export class DaemonClient {
       requestId,
       message: { type: "docs.comment.request", docId, op },
       responseType: "docs.comment.response",
+    });
+  }
+
+  async sendDocToAgent(docId: string, requestId?: string): Promise<DocsSendToAgentPayload> {
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "docs.send_to_agent.request", docId },
+      responseType: "docs.send_to_agent.response",
     });
   }
 

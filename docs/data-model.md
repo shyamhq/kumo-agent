@@ -60,7 +60,8 @@ $PASEO_HOME/
 ├── schedules/
 │   └── {scheduleId}.json                # One file per schedule
 ├── docs/
-│   └── {docId}.json                     # One file per published doc (see Published docs)
+│   ├── {docId}.json                     # One file per published doc (see Published docs)
+│   └── people.json                      # Who has opened a doc here: id → name, for @ mentions
 ├── projects/
 │   ├── projects.json                    # Project registry
 │   ├── workspaces.json                  # Workspace registry
@@ -320,8 +321,8 @@ agents that can access the host through a shell.
 
 `daemon.mcp.injectIntoAgents` is the global override. When it is `false`, no provider receives
 the orchestration tools; otherwise the provider policy applies. Neither one filters the always-on
-tools, `speak` and `publish_doc` (`ALWAYS_ON_TOOLS` in `agent/paseo-tool-policy.ts`): while
-`mcp.enabled` is on, every agent gets them, over the `paseo` MCP server or, for providers with
+tools, `speak` and the doc tools `publish_doc`, `read_doc` and `reply_doc_comment`
+(`ALWAYS_ON_TOOLS` in `agent/paseo-tool-policy.ts`): while `mcp.enabled` is on, every agent gets them, over the `paseo` MCP server or, for providers with
 native Paseo tools (OpenCode, OMP), natively. That keeps OpenCode agents on one shared server. Provider and global policy are resolved when a
 session is created, resumed, imported, or reloaded, so configuration changes affect the next
 session rather than an already-running one.
@@ -449,6 +450,22 @@ Republishing with the same id keeps its comments and bumps `version`; old text i
 comment carries the quote it was made on and shows "on an earlier version" when the quote is gone.
 On Kumo the doc opens at `${PUBLIC_URL}/docs/<id>`, behind Kumo's gate; comments take their author
 from the gate's person on the connection.
+
+`people.json` records everyone who has opened a doc on this computer (gate id → latest name);
+every docs response carries the list, and it is who `@` offers in a comment. A mention is plain
+text, `@` and the name, drawn as a mention when the name is on the list. Mentions notify no one yet.
+An agent replies in a thread with `reply_doc_comment`, as `agent:<agentId>` named for its provider
+("Claude"); `read_doc` gives it the Markdown and every thread. An open doc polls every 5 s, so replies
+arrive without a reload.
+
+A thread waits on the agent while it is open and its last comment is a person's
+(`threadsNeedingReply`, protocol `docs/types.ts`); nothing records what an agent has seen. While
+any thread waits, the doc shows "Send to agent": `docs.send_to_agent` sends the doc's agent (the one
+that last published it) the line `Check the new comments on "<title>".` through `sendPromptToAgent`,
+so a closed agent resumes, an archived one is unarchived and a busy one is interrupted. The doc's id
+rides in the `<paseo-system kind="doc-comments">` envelope, for the agent only; how to answer lives
+in the doc tools' descriptions. Any agent reaches a doc by its id; one that publishes a revision
+becomes the doc's agent.
 
 ---
 

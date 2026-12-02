@@ -82,6 +82,7 @@ How it runs under Kumo:
 - Agents publish docs (plans, reports) with the always-on `publish_doc` tool; the chat shows a
   card that opens the doc in a tab beside it, and on Kumo each doc also opens at
   `${PUBLIC_URL}/docs/<id>`, behind the gate, where members comment (storage: `docs/data-model.md`).
+  Agents read those comments with `read_doc` and answer in a thread with `reply_doc_comment`.
 - Kumo itself lives in a separate repo, `shyamhq/kumo-computer`.
 - Push and open PRs against `shyamhq/kumo-agent` only, never `getpaseo/paseo` (`upstream`).
 

@@ -28,10 +28,11 @@ import {
   type SlashCommandRange,
 } from "@/utils/agent-command-autocomplete";
 import {
-  applyFileMentionReplacement,
-  findActiveFileMention,
-  type FileMentionRange,
-} from "@/utils/file-mention-autocomplete";
+  findActiveMention,
+  formatQuotedFileMentionPath,
+  replaceMention,
+  type MentionRange,
+} from "@/utils/mention-autocomplete";
 
 interface UseAgentAutocompleteInput {
   userInput: string;
@@ -67,7 +68,7 @@ type AgentAutocompleteOption =
   | (AutocompleteOption & {
       type: "workspace_entry";
       entryPath: string;
-      mention: FileMentionRange;
+      mention: MentionRange;
     });
 
 interface AgentAutocompleteResult {
@@ -83,7 +84,7 @@ interface AgentAutocompleteResult {
 interface AgentAutocompleteSnapshot {
   text: string;
   slashCommand: SlashCommandRange | null;
-  fileMention: FileMentionRange | null;
+  fileMention: MentionRange | null;
 }
 
 function resolveAgentAutocompleteSnapshot(input: {
@@ -91,7 +92,7 @@ function resolveAgentAutocompleteSnapshot(input: {
   userInput: string;
   cursorIndex: number;
   activeSlashCommand: SlashCommandRange | null;
-  activeFileMention: FileMentionRange | null;
+  activeFileMention: MentionRange | null;
 }): AgentAutocompleteSnapshot {
   if (!input.input) {
     return {
@@ -106,7 +107,7 @@ function resolveAgentAutocompleteSnapshot(input: {
   return {
     text,
     slashCommand: findActiveSlashCommand({ text, cursorIndex }),
-    fileMention: findActiveFileMention({ text, cursorIndex }),
+    fileMention: findActiveMention({ text, cursorIndex }),
   };
 }
 
@@ -234,7 +235,7 @@ interface BuildAutocompleteOptionsInput {
   isDraftContext: boolean;
   commandFilterQuery: string;
   activeSlashCommand: SlashCommandRange | null;
-  activeFileMention: FileMentionRange | null;
+  activeFileMention: MentionRange | null;
   fileSuggestions: DirectorySuggestionEntry[];
   t: TFunction;
 }
@@ -520,7 +521,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
 
   const activeFileMention = useMemo(
     () =>
-      findActiveFileMention({
+      findActiveMention({
         text: userInput,
         cursorIndex,
       }),
@@ -729,10 +730,10 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
       }
 
       if (!current.fileMention) return;
-      const nextInput = applyFileMentionReplacement({
+      const nextInput = replaceMention({
         text: current.text,
         mention: current.fileMention,
-        relativePath: selected.entryPath,
+        replacement: formatQuotedFileMentionPath(selected.entryPath),
       });
       setUserInput(nextInput);
       onAutocompleteApplied?.();

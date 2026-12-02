@@ -90,6 +90,7 @@ import {
 } from "./agent/agent-prompt.js";
 import { joinThread, PostAttachmentsError, sendFromPerson } from "./agent/agent-messages/index.js";
 import type { MessageAuthor } from "@getpaseo/protocol/agent-types";
+import type { Doc } from "@getpaseo/protocol/docs/types";
 import {
   resolveCreateAgentTitles,
   resolveFirstAgentPromptTitle,
@@ -1182,6 +1183,7 @@ export class Session {
       emit: (msg) => this.emit(msg),
       paseoHome,
       person: options.person,
+      promptAgent: (doc, text) => this.promptAgentFromDoc(doc, text),
     });
     this.agentConfigSession = new AgentConfigSession({
       host: {
@@ -9173,6 +9175,23 @@ export class Session {
     if (!this.supports(CLIENT_CAPS.agentActiveTurnBehaviors))
       return requested === "interrupt" ? "interrupt" : "queue";
     return requested ?? "queue";
+  }
+
+  // A doc's "Send to agent", through the send every surface uses: a closed agent resumes, an
+  // archived one is unarchived, a busy one is interrupted. The doc's id rides in the envelope.
+  private async promptAgentFromDoc(doc: Doc, text: string): Promise<void> {
+    const result = await sendPromptToAgent({
+      agentMessages: this.agentMessages,
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      agentId: doc.agentId,
+      prompt: text,
+      source: { kind: "doc-comments", docId: doc.id },
+      activeTurnBehavior: "interrupt",
+      clearPendingPermissions: true,
+      logger: this.sessionLogger,
+    });
+    if (result.disposition === "turn_started") await result.started;
   }
 
   private async handleSendAgentMessageRequest(

@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { z } from "zod";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
+import { DocStore } from "../docs/store.js";
 import { createAgentMcpServer as createAgentMcpServerWithDependencies } from "./mcp-server.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { ensureAgentLoaded } from "./agent-loading.js";
@@ -1026,8 +1027,8 @@ describe("Paseo tool timeline presentation", () => {
   });
 });
 
-describe("publish_doc", () => {
-  it("reaches agents with the Paseo tools policy off, and publishes to the doc store", async () => {
+describe("doc tools", () => {
+  it("reach agents with the Paseo tools policy off: publish, read the comments, reply", async () => {
     const home = await mkdtemp(join(tmpdir(), "mcp-publish-doc-"));
     const server = await createAgentMcpServer({
       agentManager: new BoundaryAgentManagerFake() as AgentManager,
@@ -1043,7 +1044,11 @@ describe("publish_doc", () => {
 
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((tool) => tool.name)).toEqual(["publish_doc"]);
+      expect(tools.map((tool) => tool.name)).toEqual([
+        "publish_doc",
+        "read_doc",
+        "reply_doc_comment",
+      ]);
       const result = await client.callTool({
         name: "publish_doc",
         arguments: { title: "Plan", markdown: "# Plan" },
@@ -1052,6 +1057,31 @@ describe("publish_doc", () => {
       expect(version).toBe(1);
       const stored = JSON.parse(await readFile(join(home, "docs", `${docId}.json`), "utf8"));
       expect(stored).toMatchObject({ title: "Plan", agentId: "agent-1" });
+
+      // A person comments; the agent reads the thread and replies in it, signed with its name.
+      const person = { id: "user_ana", name: "Ana" };
+      await new DocStore(home).comment(
+        docId,
+        { kind: "add", body: "Why now?", quote: "Plan", parentId: null },
+        person,
+      );
+      const read = await client.callTool({ name: "read_doc", arguments: { docId } });
+      const { threads, markdown } = read.structuredContent as {
+        markdown: string;
+        threads: { threadId: string; quote: string; comments: { author: string }[] }[];
+      };
+      expect(markdown).toBe("# Plan");
+      expect(threads[0]).toMatchObject({ quote: "Plan", comments: [{ author: "Ana" }] });
+      await client.callTool({
+        name: "reply_doc_comment",
+        arguments: { docId, threadId: threads[0]?.threadId, body: "Because the gate is ready." },
+      });
+      const after = await new DocStore(home).read(docId);
+      expect(after?.comments.at(-1)).toMatchObject({
+        parentId: threads[0]?.threadId,
+        author: { id: "agent:agent-1", name: "Claude" },
+        body: "Because the gate is ready.",
+      });
     } finally {
       await client.close();
       await server.close();
