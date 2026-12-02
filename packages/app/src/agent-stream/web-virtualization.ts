@@ -65,8 +65,10 @@ export function estimateStreamItemHeight({
     case "tool_call":
       return COLLAPSED_TOOL_SEQUENCE_ROW_HEIGHT_ESTIMATE;
     case "thought":
-    case "turn_summary":
       return COLLAPSED_TOOL_SEQUENCE_ROW_HEIGHT_ESTIMATE;
+    case "turn_summary":
+      // Its thumbnails: a 48 px image, its frame and the gap above it.
+      return COLLAPSED_TOOL_SEQUENCE_ROW_HEIGHT_ESTIMATE + (item.images && !item.expanded ? 58 : 0);
     case "todo_list":
       return 144;
     case "notification":

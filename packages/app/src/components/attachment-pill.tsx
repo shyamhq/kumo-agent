@@ -134,7 +134,11 @@ export function AttachmentLabel({ icon, title, subtitle }: AttachmentLabelProps)
 /** Square image preview pill body. */
 export function AttachmentThumbnail({ metadata }: { metadata: AttachmentMetadata }) {
   const preview = useAttachmentPreviewUrl(metadata);
-  const uri = preview.status === "ready" ? preview.url : null;
+  return <ThumbnailImage uri={preview.status === "ready" ? preview.url : null} />;
+}
+
+/** The square pill body for an image already at a URL; a placeholder until there is one. */
+export function ThumbnailImage({ uri }: { uri: string | null }) {
   const source = useMemo(() => (uri ? { uri } : null), [uri]);
   if (!source) {
     return <View style={styles.thumbnailPlaceholder} />;

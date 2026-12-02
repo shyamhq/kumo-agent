@@ -94,9 +94,10 @@ function collapse(tail: StreamItem[], options: Partial<CollapseTurnsInput> = {})
 }
 
 const ids = (items: StreamItem[]) => items.map((item) => item.id);
+const markdownOf = (item: StreamItem) => (item.kind === "assistant_message" ? item.text : "");
 
 describe("collapseTurns", () => {
-  it("keeps what the agent handed the person in sight: each doc's latest publish, the latest image", () => {
+  it("keeps what the agent handed the person in sight: each doc's latest publish, several images as thumbnails", () => {
     const items = [
       user("prompt"),
       shell("look"),
@@ -109,18 +110,12 @@ describe("collapseTurns", () => {
       reply("done"),
     ];
     const result = collapse(items);
-    expect(ids(result.tail)).toEqual([
-      "prompt",
-      "turn-summary:prompt",
-      "shot-2",
-      "v2",
-      "other",
-      "done",
-    ]);
+    expect(ids(result.tail)).toEqual(["prompt", "turn-summary:prompt", "v2", "other", "done"]);
     // The summary counts the work, not the deliverables left in sight below it.
     const summary = result.summaryRowsByHostId.get("prompt");
     expect(summary?.tools).toMatchObject({ commandCount: 2 });
     expect(summary?.tools.paseoActions).not.toHaveProperty("published doc");
+    expect(summary?.images).toEqual([image("shot-1"), image("shot-2")].map(markdownOf));
     expect(result.hostIdByHiddenRowId.get("shot-1")).toBe("prompt");
     expect(result.hostIdByHiddenRowId.get("v1")).toBe("prompt");
     // Opened, the turn shows every row in order.
@@ -128,6 +123,13 @@ describe("collapseTurns", () => {
     expect(ids(expanded.tail)).toEqual(["prompt", "turn-summary:prompt", ...ids(items.slice(1))]);
     // A running turn does not fold.
     expect(ids(collapse(items, { isLatestTurnOpen: true }).tail)).toEqual(ids(items));
+  });
+
+  it("keeps a single folded image in sight, full size", () => {
+    const items = [user("prompt"), shell("look"), image("shot"), reply("done")];
+    const result = collapse(items);
+    expect(ids(result.tail)).toEqual(["prompt", "turn-summary:prompt", "shot", "done"]);
+    expect(result.summaryRowsByHostId.get("prompt")?.images).toBeUndefined();
   });
 
   it("keeps the text answer when the agent ends on a screenshot", () => {
@@ -143,6 +145,11 @@ describe("collapseTurns", () => {
       "shot-1",
       "shot-2",
     ]);
+    // Several images, and no text: thumbnails above the last one.
+    const more = [user("prompt"), image("a"), shell("look"), image("b"), image("c")];
+    const result = collapse(more);
+    expect(ids(result.tail)).toEqual(["prompt", "turn-summary:prompt", "c"]);
+    expect(result.summaryRowsByHostId.get("prompt")?.images).toHaveLength(2);
   });
 
   it("leaves a turn unfolded when all it did before replying was hand something over", () => {
