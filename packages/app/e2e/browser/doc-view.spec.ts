@@ -53,6 +53,7 @@ test("a published doc opens beside the chat, takes a comment, and keeps it at it
     await doc.getByRole("textbox", { name: "Comment on the doc" }).fill("Which gate?");
     await doc.getByRole("button", { name: "Comment", exact: true }).click();
     await expect(doc.getByTestId("doc-thread")).toContainText("Which gate?");
+    await expect(doc.getByRole("textbox", { name: "Comment on the doc" })).toHaveValue("");
 
     const thread = doc.getByTestId("doc-thread");
     await thread.getByRole("button", { name: "Reply", exact: true }).click();

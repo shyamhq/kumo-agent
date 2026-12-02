@@ -10,6 +10,10 @@ import { formatMessageTimestamp } from "@/utils/time";
 import type { DocAnchors } from "./doc-anchors";
 import { useDocComment } from "./use-doc";
 
+// Static, so a plain object: FormTextInput rebuilds its style from enumerable keys, and a
+// StyleSheet style on web keeps its values non-enumerable, so they would not arrive.
+const INPUT_STYLE = { alignSelf: "stretch", minHeight: 72, textAlignVertical: "top" } as const;
+
 /** Sends one change; resolves to the error to show where it was made, or null once the daemon took it. */
 type SendOp = (op: DocCommentOp) => Promise<string | null>;
 
@@ -179,6 +183,7 @@ function Comment({
       title: t("docs.deleteTitle"),
       message: t("docs.deleteMessage"),
       confirmLabel: t("docs.delete"),
+      cancelLabel: t("common.actions.cancel"),
       destructive: true,
     });
     if (confirmed) await run({ kind: "delete", commentId: comment.id });
@@ -235,7 +240,7 @@ function CommentBox({
         placeholder={placeholder}
         initialValue=""
         onChangeText={setBody}
-        style={styles.input}
+        style={INPUT_STYLE}
       />
       <Button disabled={pending || body.trim() === ""} onPress={submit}>
         {submitLabel}
@@ -270,11 +275,6 @@ const styles = StyleSheet.create((theme) => ({
   box: {
     gap: theme.spacing[2],
     alignItems: "flex-end",
-  },
-  input: {
-    alignSelf: "stretch",
-    minHeight: 72,
-    textAlignVertical: "top",
   },
   thread: {
     gap: theme.spacing[3],
