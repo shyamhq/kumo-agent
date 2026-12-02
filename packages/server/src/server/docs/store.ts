@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pLimit from "p-limit";
 import type { MessageAuthor } from "@getpaseo/protocol/agent-types";
@@ -73,9 +73,8 @@ export class DocStore {
     });
   }
 
-  private async save(doc: Doc): Promise<void> {
-    await mkdir(this.dir, { recursive: true });
-    await writeJsonFileAtomic(this.path(doc.id), doc);
+  private save(doc: Doc): Promise<void> {
+    return writeJsonFileAtomic(this.path(doc.id), doc);
   }
 
   private path(docId: string): string {
@@ -91,8 +90,8 @@ export function applyCommentOp(
   comments: readonly DocComment[],
   op: DocCommentOp,
   author: MessageAuthor,
-  now = new Date().toISOString(),
 ): DocComment[] {
+  const now = new Date().toISOString();
   if (op.kind === "add") {
     if (op.parentId !== null && !isRoot(comments, op.parentId)) {
       throw new Error("A reply needs a root comment to reply to");
@@ -109,7 +108,7 @@ export function applyCommentOp(
     return [...comments, comment];
   }
   if (op.kind === "resolve") {
-    if (!isRoot(comments, op.commentId)) throw new Error("Only a root comment can be resolved");
+    if (!isRoot(comments, op.commentId)) throw new Error("No such thread to resolve");
     return comments.map((c) =>
       c.id === op.commentId ? { ...c, resolvedAt: op.resolved ? now : null } : c,
     );
@@ -127,5 +126,5 @@ function isRoot(comments: readonly DocComment[], id: string): boolean {
 /** Where people open a doc: the daemon's own Kumo address, or null off Kumo (no address to share). */
 export function docUrl(docId: string, publicUrl = process.env.PUBLIC_URL): string | null {
   if (!publicUrl || !readKumoComputer(publicUrl)) return null;
-  return `${publicUrl.replace(/\/$/, "")}/docs/${docId}`;
+  return new URL(`/docs/${docId}`, publicUrl).href;
 }

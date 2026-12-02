@@ -865,7 +865,8 @@ export async function createPaseoDaemon(
     }),
   );
 
-  app.use(express.json());
+  // Above the 100 KB default: a publish_doc call carries a whole doc (up to 1M characters).
+  app.use(express.json({ limit: "4mb" }));
 
   // Serve static files from public directory
   app.use("/public", express.static(staticDir));
@@ -1676,14 +1677,17 @@ export async function createPaseoDaemon(
   });
   const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
     createPaseoToolCatalog(createAgentToolHostDependencies(runtime));
-  const setAgentProviderToolsEnabled = (enabled: boolean) => {
+  // The tools a shared provider server (OpenCode) declares to every session it runs: with
+  // orchestration off, only the always-on tools.
+  const setAgentProviderTools = (mcpOn: boolean, injectOn: boolean) => {
+    const policy = injectOn ? {} : { paseoToolPolicy: { enabled: false } };
     agentProviderRuntime.setPaseoToolCatalog(
-      enabled ? createPaseoAgentToolManifest(createAgentToolHostDependencies({})) : null,
+      mcpOn ? createPaseoAgentToolManifest(createAgentToolHostDependencies(policy)) : null,
     );
   };
   agentManager.setPaseoToolCatalogFactory(createAgentToolCatalog);
   agentManager.setPaseoToolsEnabled(config.mcpInjectIntoAgents !== false);
-  setAgentProviderToolsEnabled(config.mcpEnabled !== false && config.mcpInjectIntoAgents !== false);
+  setAgentProviderTools(config.mcpEnabled !== false, config.mcpInjectIntoAgents !== false);
 
   let mcpEnabled = config.mcpEnabled ?? true;
   let agentMcpBaseUrl: string | null = null;
@@ -1849,11 +1853,11 @@ export async function createPaseoDaemon(
               const inject = daemonConfigStore.get().mcp.injectIntoAgents !== false;
               agentManager.setMcpBaseUrl(mcpEnabled ? mcpBaseUrl : null);
               agentManager.setPaseoToolsEnabled(mcpEnabled && inject);
-              setAgentProviderToolsEnabled(mcpEnabled && inject);
+              setAgentProviderTools(mcpEnabled, inject);
             });
             daemonConfigStore.onFieldChange("mcp.injectIntoAgents", (value) => {
               agentManager.setPaseoToolsEnabled(mcpEnabled && value !== false);
-              setAgentProviderToolsEnabled(mcpEnabled && value !== false);
+              setAgentProviderTools(mcpEnabled, value !== false);
             });
             daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
               agentManager.setAppendSystemPrompt(typeof value === "string" ? value : "");

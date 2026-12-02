@@ -320,8 +320,9 @@ agents that can access the host through a shell.
 
 `daemon.mcp.injectIntoAgents` is the global override. When it is `false`, no provider receives
 the orchestration tools; otherwise the provider policy applies. Neither one filters the always-on
-tools, `speak` and `publish_doc` (`ALWAYS_ON_TOOLS` in `agent/paseo-tool-policy.ts`), so the
-`paseo` MCP server reaches every agent while `mcp.enabled` is on. Provider and global policy are resolved when a
+tools, `speak` and `publish_doc` (`ALWAYS_ON_TOOLS` in `agent/paseo-tool-policy.ts`): while
+`mcp.enabled` is on, every agent gets them, over the `paseo` MCP server or, for providers with
+native Paseo tools (OpenCode), its bridge. That keeps OpenCode agents on one shared server. Provider and global policy are resolved when a
 session is created, resumed, imported, or reloaded, so configuration changes affect the next
 session rather than an already-running one.
 
