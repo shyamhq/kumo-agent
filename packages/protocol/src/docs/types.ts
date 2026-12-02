@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const DOC_ID_PATTERN = /^[A-Za-z0-9_-]{8}$/;
-export const MAX_DOC_MARKDOWN_CHARS = 1_000_000;
+// Fits the OpenCode bridge's 1 MiB request cap even as 3-byte characters (bridge.ts MAX_REQUEST_BYTES).
+export const MAX_DOC_MARKDOWN_CHARS = 300_000;
 export const MAX_DOC_COMMENT_CHARS = 10_000;
 
 export const DocIdSchema = z.string().regex(DOC_ID_PATTERN, "Not a doc id");

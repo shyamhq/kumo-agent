@@ -865,8 +865,8 @@ export async function createPaseoDaemon(
     }),
   );
 
-  // Above the 100 KB default: a publish_doc call carries a whole doc (up to 1M characters).
-  app.use(express.json({ limit: "4mb" }));
+  // Above the 100 KB default: a publish_doc call carries a whole doc (MAX_DOC_MARKDOWN_CHARS).
+  app.use(express.json({ limit: "2mb" }));
 
   // Serve static files from public directory
   app.use("/public", express.static(staticDir));
