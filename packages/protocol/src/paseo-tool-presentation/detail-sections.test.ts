@@ -51,6 +51,23 @@ describe("Paseo tool-call detail presentation", () => {
     },
   );
 
+  it("reads Claude's `{ output }` wrapper as the result", () => {
+    // How Claude's provider stores a Paseo tool's result (claude/agent.ts, buildToolOutput).
+    const sections = buildPaseoToolDetailSections(
+      "mcp__paseo__create_agent",
+      { title: "Greeter" },
+      { output: { agentId: "agt_123", status: "idle" } },
+    );
+    expect(sections?.at(-1)).toEqual({
+      kind: "fields",
+      title: "Result",
+      fields: [
+        { label: "Agent", value: "agt_123" },
+        { label: "Status", value: "idle" },
+      ],
+    });
+  });
+
   it("formats schedule cadence and nested settings without JSON syntax", () => {
     const sections = buildPaseoToolDetailSections(
       "mcp__paseo__create_schedule",
