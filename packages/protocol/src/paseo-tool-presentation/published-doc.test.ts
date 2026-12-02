@@ -27,6 +27,10 @@ describe("readPublishedDoc", () => {
     expect(
       readPublishedDoc("paseo_publish_doc", { type: "unknown", input, output: result }),
     ).toEqual(expected);
+    // OMP's native host tools: the bare name.
+    expect(readPublishedDoc("publish_doc", { type: "unknown", input, output: result })).toEqual(
+      expected,
+    );
   });
 
   it("is null for a running call or another tool", () => {

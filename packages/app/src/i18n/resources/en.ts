@@ -1956,7 +1956,6 @@ export const en = {
     archiveFinishedRetry: "Retry ({{failed}}/{{total}})",
   },
   docs: {
-    loading: "Loading the doc…",
     notFound: "This doc doesn't exist.",
     version: "Version {{version}}",
     open: "Open",
@@ -1967,11 +1966,12 @@ export const en = {
     commentOnSelection: "Comment on the selected text",
     clearSelection: "Clear",
     reply: "Reply",
-    replyPlaceholder: "Reply",
     resolve: "Resolve",
     reopen: "Reopen",
     delete: "Delete",
     earlierVersion: "On an earlier version",
+    deleteTitle: "Delete this comment?",
+    deleteMessage: "Replies to it are deleted too.",
   },
   panels: {
     doc: {

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { DocIdSchema, MAX_DOC_MARKDOWN_CHARS } from "@getpaseo/protocol/docs/types";
+import {
+  DocIdSchema,
+  MAX_DOC_MARKDOWN_CHARS,
+  PublishDocResultSchema,
+  type PublishDocResult,
+} from "@getpaseo/protocol/docs/types";
 import {
   PaseoToolInputError,
   type PaseoToolConfig,
@@ -39,11 +44,7 @@ export function registerDocTools({
         markdown: z.string().min(1).max(MAX_DOC_MARKDOWN_CHARS),
         docId: DocIdSchema.optional().describe("A docId from an earlier publish_doc call."),
       },
-      outputSchema: {
-        docId: z.string(),
-        version: z.number(),
-        url: z.string().nullable(),
-      },
+      outputSchema: PublishDocResultSchema.shape,
     },
     async (args: { title: string; markdown: string; docId?: string }) => {
       const caller = resolveCallerAgent();
@@ -53,7 +54,11 @@ export function registerDocTools({
         agentId: caller.id,
         workspaceId: caller.workspaceId ?? null,
       });
-      const result = { docId: doc.id, version: doc.version, url: docUrl(doc.id) };
+      const result: PublishDocResult = {
+        docId: doc.id,
+        version: doc.version,
+        url: docUrl(doc.id),
+      };
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
         structuredContent: ensureValidJson(result),

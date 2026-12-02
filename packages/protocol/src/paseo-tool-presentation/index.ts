@@ -1,6 +1,7 @@
 import type { ToolCallDetail } from "../agent-types.js";
 import { getPaseoToolLeafName, isPaseoToolName } from "../tool-name-normalization.js";
 import { getPaseoToolEntry, PASEO_TOOL_CATALOG, type PaseoToolName } from "./catalog.js";
+import { PublishDocResultSchema, type PublishDocResult } from "../docs/types.js";
 import { unwrapMcpResult } from "./detail-sections.js";
 import { toSummaryText } from "./summary-text.js";
 
@@ -58,12 +59,8 @@ export function getPaseoToolTargetAgentId(
   return readString(readToolInput(detail).agentId) ?? null;
 }
 
-export interface PublishedDoc {
-  docId: string;
+export interface PublishedDoc extends PublishDocResult {
   title: string;
-  version: number;
-  /** Where people open it in a browser; null off Kumo. */
-  url: string | null;
 }
 
 /** The doc a finished publish_doc call published, or null for any other call or one still running. */
@@ -71,17 +68,14 @@ export function readPublishedDoc(
   toolName: string,
   detail: ToolCallDetail | undefined,
 ): PublishedDoc | null {
-  if (detail?.type !== "unknown" || paseoLeafName(toolName) !== "publish_doc") return null;
-  const output = unwrapMcpResult(detail.output);
-  if (typeof output !== "object" || output === null) return null;
-  const { docId, version, url } = output as Record<string, unknown>;
-  if (typeof docId !== "string" || typeof version !== "number") return null;
-  return {
-    docId,
-    title: readString(readToolInput(detail).title) ?? docId,
-    version,
-    url: typeof url === "string" ? url : null,
-  };
+  if (detail?.type !== "unknown") return null;
+  // OMP's native host tools carry the bare name.
+  const leaf = paseoLeafName(toolName) ?? toolName.trim().toLowerCase();
+  if (leaf !== "publish_doc") return null;
+  const result = PublishDocResultSchema.safeParse(unwrapMcpResult(detail.output));
+  if (!result.success) return null;
+  const title = readString(readToolInput(detail).title) ?? result.data.docId;
+  return { ...result.data, title };
 }
 
 function paseoLeafName(toolName: string): string | null {

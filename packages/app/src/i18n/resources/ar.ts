@@ -1927,7 +1927,6 @@ export const ar: TranslationResources = {
     archiveFinishedRetry: "إعادة المحاولة ({{failed}}/{{total}})",
   },
   docs: {
-    loading: "جارٍ تحميل المستند…",
     notFound: "هذا المستند غير موجود.",
     version: "الإصدار {{version}}",
     open: "فتح",
@@ -1938,11 +1937,12 @@ export const ar: TranslationResources = {
     commentOnSelection: "علّق على النص المحدد",
     clearSelection: "مسح",
     reply: "رد",
-    replyPlaceholder: "رد",
     resolve: "حل",
     reopen: "إعادة فتح",
     delete: "حذف",
     earlierVersion: "في إصدار سابق",
+    deleteTitle: "حذف هذا التعليق؟",
+    deleteMessage: "تُحذف الردود عليه أيضًا.",
   },
   panels: {
     doc: {

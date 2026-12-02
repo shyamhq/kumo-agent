@@ -34,6 +34,15 @@ export const DocSchema = z.object({
 });
 export type Doc = z.infer<typeof DocSchema>;
 
+/** What publish_doc returns: the server's output schema and what the chat card reads. */
+export const PublishDocResultSchema = z.object({
+  docId: DocIdSchema,
+  version: z.number().int().positive(),
+  // Where people open it in a browser; null off Kumo.
+  url: z.string().nullable(),
+});
+export type PublishDocResult = z.infer<typeof PublishDocResultSchema>;
+
 export const DocCommentOpSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("add"),

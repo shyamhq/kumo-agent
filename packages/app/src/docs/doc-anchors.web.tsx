@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 import type { View } from "react-native";
-import type { DocAnchors, DocQuote } from "./use-doc-anchors";
+import { StyleSheet } from "react-native-unistyles";
+import type { DocAnchors, DocQuote } from "./doc-anchors";
 
 const HIGHLIGHT = "kumo-doc-comment";
-// Amber at low alpha reads on light and dark themes alike. A ::highlight rule can't follow the theme
-// through StyleSheet, so it is a constant.
-const HIGHLIGHT_COLOR = "rgba(202, 138, 4, 0.28)";
+
+/** Paints the comment highlight in the theme's colour, as chat Find does for its matches. */
+export function DocHighlightStyle() {
+  return (
+    <style>{`::highlight(${HIGHLIGHT}) { background-color: ${styles.highlight.backgroundColor}; }`}</style>
+  );
+}
 
 /**
  * Comments anchor to the exact text they quote. A new selection inside the doc becomes the quote
@@ -38,16 +43,23 @@ export function useDocAnchors(
   useEffect(() => {
     const container = containerRef.current as unknown as HTMLElement | null;
     if (!container || typeof CSS === "undefined" || !("highlights" in CSS)) return;
-    installHighlightStyle();
+    // One highlight for the page: each mounted doc view (another tab, a split pane) adds and
+    // removes only its own ranges.
+    const highlight = sharedHighlight();
+    let painted: Range[] = [];
     const anchor = () => {
+      const nodes = textNodes(container);
+      const text = nodes.map((n) => n.data).join("");
       const ranges: Range[] = [];
       const orphans = new Set<string>();
       for (const { id, quote } of quotes) {
-        const range = findText(container, quote);
+        const range = findText(nodes, text, quote);
         if (range) ranges.push(range);
         else orphans.add(id);
       }
-      CSS.highlights.set(HIGHLIGHT, new Highlight(...ranges));
+      for (const range of painted) highlight.delete(range);
+      for (const range of ranges) highlight.add(range);
+      painted = ranges;
       setOrphanIds((previous) => (sameSet(previous, orphans) ? previous : orphans));
     };
     anchor();
@@ -56,7 +68,7 @@ export function useDocAnchors(
     observer.observe(container, { childList: true, subtree: true, characterData: true });
     return () => {
       observer.disconnect();
-      CSS.highlights.delete(HIGHLIGHT);
+      for (const range of painted) highlight.delete(range);
     };
   }, [containerRef, quotes]);
 
@@ -64,15 +76,16 @@ export function useDocAnchors(
   return { selection, orphanIds, clearSelection };
 }
 
-/** A Range over the first occurrence of `text` in the container's text, or null. */
-function findText(container: HTMLElement, text: string): Range | null {
+function textNodes(container: HTMLElement): Text[] {
   const nodes: Text[] = [];
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node as Text);
-  const start = nodes
-    .map((n) => n.data)
-    .join("")
-    .indexOf(text);
+  return nodes;
+}
+
+/** A Range over the first occurrence of `text` in `all`, the joined data of `nodes`, or null. */
+function findText(nodes: readonly Text[], all: string, text: string): Range | null {
+  const start = all.indexOf(text);
   if (start < 0) return null;
   const range = document.createRange();
   let offset = 0;
@@ -88,14 +101,18 @@ function findText(container: HTMLElement, text: string): Range | null {
   return null;
 }
 
-function installHighlightStyle() {
-  const id = `${HIGHLIGHT}-style`;
-  const style =
-    document.getElementById(id) ?? document.head.appendChild(document.createElement("style"));
-  style.id = id;
-  style.textContent = `::highlight(${HIGHLIGHT}) { background-color: ${HIGHLIGHT_COLOR}; }`;
+function sharedHighlight(): Highlight {
+  const existing = CSS.highlights.get(HIGHLIGHT);
+  if (existing) return existing;
+  const highlight = new Highlight();
+  CSS.highlights.set(HIGHLIGHT, highlight);
+  return highlight;
 }
 
 function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
   return a.size === b.size && [...a].every((id) => b.has(id));
 }
+
+const styles = StyleSheet.create((theme) => ({
+  highlight: { backgroundColor: theme.colors.statusWarningTint },
+}));

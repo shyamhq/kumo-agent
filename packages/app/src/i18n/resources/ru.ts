@@ -1960,7 +1960,6 @@ export const ru: TranslationResources = {
     archiveFinishedRetry: "Повторить ({{failed}}/{{total}})",
   },
   docs: {
-    loading: "Загрузка документа…",
     notFound: "Такого документа нет.",
     version: "Версия {{version}}",
     open: "Открыть",
@@ -1971,11 +1970,12 @@ export const ru: TranslationResources = {
     commentOnSelection: "Комментарий к выделенному тексту",
     clearSelection: "Сбросить",
     reply: "Ответить",
-    replyPlaceholder: "Ответить",
     resolve: "Решить",
     reopen: "Открыть снова",
     delete: "Удалить",
     earlierVersion: "В предыдущей версии",
+    deleteTitle: "Удалить этот комментарий?",
+    deleteMessage: "Ответы на него тоже удалятся.",
   },
   panels: {
     doc: {

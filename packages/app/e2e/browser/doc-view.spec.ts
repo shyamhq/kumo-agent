@@ -1,16 +1,20 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "../support/fixtures";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
 const DOC_ID = "E2eDoc01";
 
-async function seedDoc() {
+function docPath() {
   const home = process.env.E2E_PASEO_HOME;
   if (!home) throw new Error("Missing isolated E2E home");
-  await mkdir(path.join(home, "docs"), { recursive: true });
+  return path.join(home, "docs", `${DOC_ID}.json`);
+}
+
+async function seedDoc() {
+  await mkdir(path.dirname(docPath()), { recursive: true });
   await writeFile(
-    path.join(home, "docs", `${DOC_ID}.json`),
+    docPath(),
     JSON.stringify({
       id: DOC_ID,
       title: "Rollout plan",
@@ -50,8 +54,31 @@ test("a published doc opens beside the chat, takes a comment, and keeps it at it
     await doc.getByRole("button", { name: "Comment", exact: true }).click();
     await expect(doc.getByTestId("doc-thread")).toContainText("Which gate?");
 
+    const thread = doc.getByTestId("doc-thread");
+    await thread.getByRole("button", { name: "Reply", exact: true }).click();
+    await thread.getByRole("textbox", { name: "Reply" }).fill("Staging first.");
+    await thread.getByRole("button", { name: "Reply", exact: true }).last().click();
+    await expect(thread).toContainText("Staging first.");
+    await thread.getByRole("button", { name: "Resolve", exact: true }).click();
+    await expect(thread.getByRole("button", { name: "Reopen", exact: true })).toBeVisible();
+
     await page.goto(`/docs/${DOC_ID}`);
-    await expect(page.getByTestId("doc-thread")).toContainText("Which gate?");
+    const linked = page.getByTestId("doc-thread");
+    await expect(linked).toContainText("Which gate?");
+    await expect(linked).toContainText("Staging first.");
+
+    // Deleting asks first, and the thread's replies go with it.
+    page.once("dialog", (dialog) => void dialog.accept());
+    await linked.getByRole("button", { name: "Delete", exact: true }).first().click();
+    await expect(page.getByTestId("doc-thread")).toHaveCount(0);
+
+    // A comment the daemon refuses keeps its text and says why, where it was written.
+    await rm(docPath());
+    const box = page.getByRole("textbox", { name: "Comment on the doc" });
+    await box.fill("Lost?");
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    await expect(page.getByTestId("doc-comments")).toContainText(`No doc ${DOC_ID}`);
+    await expect(box).toHaveValue("Lost?");
   } finally {
     await session.cleanup();
   }

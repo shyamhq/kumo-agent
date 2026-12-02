@@ -2,8 +2,8 @@ import React, { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Text, View } from "react-native";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { DocAnchors, DocQuote } from "./use-doc-anchors";
-import { useDocAnchors } from "./use-doc-anchors.web";
+import type { DocAnchors, DocQuote } from "./doc-anchors";
+import { useDocAnchors } from "./doc-anchors.web";
 
 // App sources compile against the classic JSX runtime, which expects React on the global.
 beforeEach(() => vi.stubGlobal("React", React));
@@ -71,4 +71,23 @@ it("quotes a selection in the rendered doc, highlights open quotes, and marks mi
     window.getSelection()?.addRange(range);
   });
   await until(() => anchors?.selection === "docs");
+});
+
+const PLAN_QUOTES = [{ id: "a", quote: "Plan" }];
+const TODAY_QUOTES = [{ id: "b", quote: "today" }];
+const ignoreAnchors = () => {};
+
+it("keeps each mounted doc view's highlights when another mounts or unmounts", async () => {
+  const highlightSize = () => CSS.highlights.get("kumo-doc-comment")?.size ?? 0;
+  const first = createRoot(document.body.appendChild(document.createElement("div")));
+  root = first;
+  act(() => first.render(<Harness quotes={PLAN_QUOTES} onAnchors={ignoreAnchors} />));
+  await until(() => highlightSize() === 1);
+
+  const second = createRoot(document.body.appendChild(document.createElement("div")));
+  act(() => second.render(<Harness quotes={TODAY_QUOTES} onAnchors={ignoreAnchors} />));
+  await until(() => highlightSize() === 2);
+
+  act(() => second.unmount());
+  expect(highlightSize()).toBe(1);
 });

@@ -1909,7 +1909,6 @@ export const zhCN: TranslationResources = {
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
   },
   docs: {
-    loading: "正在加载文档…",
     notFound: "此文档不存在。",
     version: "版本 {{version}}",
     open: "打开",
@@ -1920,11 +1919,12 @@ export const zhCN: TranslationResources = {
     commentOnSelection: "评论所选文本",
     clearSelection: "清除",
     reply: "回复",
-    replyPlaceholder: "回复",
     resolve: "解决",
     reopen: "重新打开",
     delete: "删除",
     earlierVersion: "在早期版本中",
+    deleteTitle: "删除这条评论？",
+    deleteMessage: "对它的回复也会被删除。",
   },
   panels: {
     doc: {

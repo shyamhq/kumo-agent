@@ -1,19 +1,17 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { StyleSheet } from "react-native-unistyles";
 import type { DocComment, DocCommentOp } from "@getpaseo/protocol/docs/types";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import { confirmDialog } from "@/utils/confirm-dialog";
+import { formatMessageTimestamp } from "@/utils/time";
+import type { DocAnchors } from "./doc-anchors";
 import { useDocComment } from "./use-doc";
-import type { DocAnchors } from "./use-doc-anchors";
 
-const ThemedTextInput = withUnistyles(EditingTextInput, (theme) => ({
-  placeholderTextColor: theme.colors.foregroundMuted,
-}));
-
-/** Resolves true once the daemon took the change; a failure stays on screen as the error. */
-type SendOp = (op: DocCommentOp) => Promise<boolean>;
+/** Sends one change; resolves to the error to show where it was made, or null once the daemon took it. */
+type SendOp = (op: DocCommentOp) => Promise<string | null>;
 
 interface DocCommentsProps {
   serverId: string;
@@ -26,22 +24,24 @@ interface DocCommentsProps {
 /** Threads on a doc, open ones first, and a box for a new comment on the selection or the doc. */
 export function DocComments({ serverId, docId, comments, viewerId, anchors }: DocCommentsProps) {
   const { t } = useTranslation();
-  const mutation = useDocComment(serverId, docId);
-  const { mutateAsync } = mutation;
+  const { mutateAsync, isPending } = useDocComment(serverId, docId);
   const send = useCallback<SendOp>(
     (op) =>
       mutateAsync(op).then(
-        () => true,
-        () => false,
+        () => null,
+        (error: Error) => error.message,
       ),
     [mutateAsync],
   );
+  const [error, setError] = useState<string | null>(null);
   const { selection, clearSelection } = anchors;
   const addComment = useCallback(
     async (body: string) => {
-      const sent = await send({ kind: "add", body, quote: selection, parentId: null });
-      if (sent) clearSelection();
-      return sent;
+      const failure = await send({ kind: "add", body, quote: selection, parentId: null });
+      setError(failure);
+      if (failure) return false;
+      clearSelection();
+      return true;
     },
     [send, selection, clearSelection],
   );
@@ -64,10 +64,10 @@ export function DocComments({ serverId, docId, comments, viewerId, anchors }: Do
       <CommentBox
         placeholder={selection ? t("docs.commentOnSelection") : t("docs.commentOnDoc")}
         submitLabel={t("docs.comment")}
-        pending={mutation.isPending}
+        pending={isPending}
         onSubmit={addComment}
       />
-      {mutation.error ? <Text style={styles.error}>{mutation.error.message}</Text> : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {ordered.map((root) => (
         <Thread
           key={root.id}
@@ -76,7 +76,7 @@ export function DocComments({ serverId, docId, comments, viewerId, anchors }: Do
           viewerId={viewerId}
           earlierVersion={anchors.orphanIds.has(root.id)}
           send={send}
-          pending={mutation.isPending}
+          pending={isPending}
         />
       ))}
     </View>
@@ -100,19 +100,29 @@ function Thread({
 }) {
   const { t } = useTranslation();
   const [replying, setReplying] = useState(false);
+  // Shown in the thread whose reply, resolve or delete failed.
+  const [error, setError] = useState<string | null>(null);
   const resolved = root.resolvedAt !== null;
+  const run = useCallback(
+    async (op: DocCommentOp) => {
+      const failure = await send(op);
+      setError(failure);
+      return failure === null;
+    },
+    [send],
+  );
   const toggleReply = useCallback(() => setReplying((open) => !open), []);
   const toggleResolved = useCallback(
-    () => void send({ kind: "resolve", commentId: root.id, resolved: !resolved }),
-    [send, root.id, resolved],
+    () => void run({ kind: "resolve", commentId: root.id, resolved: !resolved }),
+    [run, root.id, resolved],
   );
   const reply = useCallback(
     async (body: string) => {
-      const sent = await send({ kind: "add", body, quote: null, parentId: root.id });
+      const sent = await run({ kind: "add", body, quote: null, parentId: root.id });
       if (sent) setReplying(false);
       return sent;
     },
-    [send, root.id],
+    [run, root.id],
   );
   return (
     <View style={[styles.thread, resolved && styles.resolved]} testID="doc-thread">
@@ -126,7 +136,7 @@ function Thread({
           key={comment.id}
           comment={comment}
           canDelete={comment.author.id === viewerId}
-          send={send}
+          run={run}
           pending={pending}
         />
       ))}
@@ -140,12 +150,13 @@ function Thread({
       </View>
       {replying ? (
         <CommentBox
-          placeholder={t("docs.replyPlaceholder")}
+          placeholder={t("docs.reply")}
           submitLabel={t("docs.reply")}
           pending={pending}
           onSubmit={reply}
         />
       ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -153,24 +164,30 @@ function Thread({
 function Comment({
   comment,
   canDelete,
-  send,
+  run,
   pending,
 }: {
   comment: DocComment;
   canDelete: boolean;
-  send: SendOp;
+  run: (op: DocCommentOp) => Promise<boolean>;
   pending: boolean;
 }) {
   const { t } = useTranslation();
-  const remove = useCallback(
-    () => void send({ kind: "delete", commentId: comment.id }),
-    [send, comment.id],
-  );
+  const remove = useCallback(async () => {
+    // Deleting a thread's first comment deletes every reply in it, whoever wrote them.
+    const confirmed = await confirmDialog({
+      title: t("docs.deleteTitle"),
+      message: t("docs.deleteMessage"),
+      confirmLabel: t("docs.delete"),
+      destructive: true,
+    });
+    if (confirmed) await run({ kind: "delete", commentId: comment.id });
+  }, [run, comment.id, t]);
   return (
     <View style={styles.comment}>
       <Text style={styles.author}>
         {comment.author.name}
-        <Text style={styles.meta}> · {new Date(comment.createdAt).toLocaleString()}</Text>
+        <Text style={styles.meta}> · {formatMessageTimestamp(new Date(comment.createdAt))}</Text>
       </Text>
       <Text style={styles.body} selectable>
         {comment.body}
@@ -202,23 +219,22 @@ function CommentBox({
   onSubmit: (body: string) => Promise<boolean>;
 }) {
   const [body, setBody] = useState("");
-  // The input owns its text (initialValue); a new key clears it once a comment is sent, so a
-  // failed send keeps what was typed.
-  const [generation, setGeneration] = useState(0);
+  // The input owns its text; a new reset key clears it once sent, so a failed send keeps it.
+  const [sent, setSent] = useState(0);
   const submit = useCallback(async () => {
     if (!(await onSubmit(body.trim()))) return;
     setBody("");
-    setGeneration((g) => g + 1);
+    setSent((n) => n + 1);
   }, [onSubmit, body]);
   return (
     <View style={styles.box}>
-      <ThemedTextInput
-        key={generation}
-        accessibilityLabel={placeholder}
+      <FormTextInput
         multiline
+        resetKey={sent}
+        accessibilityLabel={placeholder}
+        placeholder={placeholder}
         initialValue=""
         onChangeText={setBody}
-        placeholder={placeholder}
         style={styles.input}
       />
       <Button disabled={pending || body.trim() === ""} onPress={submit}>
@@ -258,12 +274,6 @@ const styles = StyleSheet.create((theme) => ({
   input: {
     alignSelf: "stretch",
     minHeight: 72,
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing[3],
     textAlignVertical: "top",
   },
   thread: {
@@ -289,7 +299,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   body: {
     color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
+    fontSize: theme.fontSize.content,
   },
   inlineAction: {
     alignSelf: "flex-start",
@@ -299,7 +309,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
   },
   error: {
-    color: theme.colors.statusDanger,
+    color: theme.colors.palette.red[300],
     fontSize: theme.fontSize.sm,
   },
 }));

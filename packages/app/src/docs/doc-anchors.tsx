@@ -16,10 +16,15 @@ export interface DocAnchors {
 
 const NONE: DocAnchors = { selection: null, orphanIds: new Set(), clearSelection: () => {} };
 
-/** Native has no text-anchored comments yet (web: use-doc-anchors.web.ts); threads show their quote. */
+/** Native has no text-anchored comments yet (web: doc-anchors.web.tsx); threads show their quote. */
 export function useDocAnchors(
   _containerRef: RefObject<View | null>,
   _quotes: readonly DocQuote[],
 ): DocAnchors {
   return NONE;
+}
+
+/** The highlight's colour rule; web only. */
+export function DocHighlightStyle() {
+  return null;
 }

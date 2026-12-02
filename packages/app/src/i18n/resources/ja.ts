@@ -1948,7 +1948,6 @@ export const ja: TranslationResources = {
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
   },
   docs: {
-    loading: "ドキュメントを読み込み中…",
     notFound: "このドキュメントは存在しません。",
     version: "バージョン {{version}}",
     open: "開く",
@@ -1959,11 +1958,12 @@ export const ja: TranslationResources = {
     commentOnSelection: "選択したテキストにコメント",
     clearSelection: "解除",
     reply: "返信",
-    replyPlaceholder: "返信",
     resolve: "解決",
     reopen: "再開",
     delete: "削除",
     earlierVersion: "以前のバージョン",
+    deleteTitle: "このコメントを削除しますか？",
+    deleteMessage: "返信も削除されます。",
   },
   panels: {
     doc: {

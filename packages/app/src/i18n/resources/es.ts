@@ -1975,7 +1975,6 @@ export const es: TranslationResources = {
     archiveFinishedRetry: "Reintentar ({{failed}}/{{total}})",
   },
   docs: {
-    loading: "Cargando el documento…",
     notFound: "Este documento no existe.",
     version: "Versión {{version}}",
     open: "Abrir",
@@ -1986,11 +1985,12 @@ export const es: TranslationResources = {
     commentOnSelection: "Comenta el texto seleccionado",
     clearSelection: "Quitar",
     reply: "Responder",
-    replyPlaceholder: "Responder",
     resolve: "Resolver",
     reopen: "Reabrir",
     delete: "Eliminar",
     earlierVersion: "En una versión anterior",
+    deleteTitle: "¿Eliminar este comentario?",
+    deleteMessage: "También se eliminan sus respuestas.",
   },
   panels: {
     doc: {

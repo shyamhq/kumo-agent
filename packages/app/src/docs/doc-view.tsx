@@ -1,14 +1,19 @@
 import { useCallback, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { DocComments } from "./doc-comments";
 import { useDoc } from "./use-doc";
-import { useDocAnchors } from "./use-doc-anchors";
+import { DocHighlightStyle, useDocAnchors } from "./doc-anchors";
+
+const ThemedSpinner = withUnistyles(LoadingSpinner, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
 
 /** A published doc and its comments; the same view in a workspace tab and on `/docs/<id>`. */
 export function DocView({ serverId, docId }: { serverId: string; docId: string }) {
@@ -29,11 +34,15 @@ export function DocView({ serverId, docId }: { serverId: string; docId: string }
     if (url) void openExternalUrl(url);
   }, [url]);
 
-  if (query.error) {
-    return <Text style={styles.state}>{query.error.message}</Text>;
-  }
+  // A failed refetch keeps the doc already on screen; only a first load shows its error.
   if (!query.data) {
-    return <Text style={styles.state}>{t("docs.loading")}</Text>;
+    return query.error ? (
+      <Text style={styles.state}>{query.error.message}</Text>
+    ) : (
+      <View style={styles.centered}>
+        <ThemedSpinner />
+      </View>
+    );
   }
   if (!doc) {
     return <Text style={styles.state}>{t("docs.notFound")}</Text>;
@@ -42,6 +51,7 @@ export function DocView({ serverId, docId }: { serverId: string; docId: string }
     <ScrollView style={styles.scroll} testID="doc-view">
       {/* Unistyles applies `style`, not `contentContainerStyle`: the page is an inner View. The
           title is the doc's own heading, so the header carries only its version and link. */}
+      <DocHighlightStyle />
       <View style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.meta}>{t("docs.version", { version: doc.version })}</Text>
@@ -72,7 +82,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   page: {
     width: "100%",
-    maxWidth: 820,
+    maxWidth: 720,
     alignSelf: "center",
     padding: theme.spacing[6],
     gap: theme.spacing[6],
@@ -86,6 +96,11 @@ const styles = StyleSheet.create((theme) => ({
   meta: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
+  },
+  centered: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   state: {
     color: theme.colors.foregroundMuted,
