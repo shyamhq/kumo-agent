@@ -1,7 +1,7 @@
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
 import type { ToolCallItem } from "@/types/stream";
 
-export interface ToolCallDescriptor {
+interface ToolCallDescriptor {
   detail: ToolCallDetail;
   name: string;
   status: "executing" | "running" | "completed" | "failed" | "canceled";

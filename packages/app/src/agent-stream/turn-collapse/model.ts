@@ -1,4 +1,4 @@
-import { keptDeliverableIds } from "../deliverable";
+import { keptDeliverableIds, readDeliverable } from "../deliverable";
 import { isTurnBoundary, isTurnTrigger } from "../turn-membership";
 import {
   getStreamItemMessageId,
@@ -110,10 +110,15 @@ function isAssistantReply(item: StreamItem): boolean {
   );
 }
 
+/** The agent's answer: a screenshot it ends on is something it handed over, not the answer. */
+function isAnswer(item: StreamItem): boolean {
+  return isAssistantReply(item) && readDeliverable(item) === null;
+}
+
 function findLastReplyIndex(tail: StreamItem[], start: number, end: number): number {
   for (let index = end - 1; index >= start; index -= 1) {
     const item = tail[index]!;
-    if (!isAssistantReply(item)) continue;
+    if (!isAnswer(item)) continue;
     const messageId = getStreamItemMessageId(item);
     // A transformer can split one reply into several cards; keep the whole reply visible.
     while (index > start) {

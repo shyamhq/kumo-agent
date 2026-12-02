@@ -38,8 +38,7 @@ export function readDeliverable(item: StreamItem): Deliverable | null {
 export function keptDeliverableIds(items: readonly StreamItem[]): ReadonlySet<string> {
   const seen = new Set<string>();
   const kept = new Set<string>();
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    const item = items[index]!;
+  for (const item of items.toReversed()) {
     const deliverable = readDeliverable(item);
     if (!deliverable) continue;
     const key = deliverable.kind === "doc" ? `doc:${deliverable.docId}` : deliverable.kind;

@@ -130,6 +130,11 @@ describe("collapseTurns", () => {
     expect(ids(collapse(items, { isLatestTurnOpen: true }).tail)).toEqual(ids(items));
   });
 
+  it("keeps the text answer when the agent ends on a screenshot", () => {
+    const items = [user("prompt"), shell("look"), reply("answer"), image("shot")];
+    expect(ids(collapse(items).tail)).toEqual(["prompt", "turn-summary:prompt", "answer", "shot"]);
+  });
+
   it("leaves a turn unfolded when all it did before replying was hand something over", () => {
     const items = [user("prompt"), publish("doc", "PlanDoc1"), reply("done")];
     expect(ids(collapse(items).tail)).toEqual(["prompt", "doc", "done"]);
