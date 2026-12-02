@@ -165,6 +165,13 @@ export function unwrapMcpResult(output: unknown): unknown {
     }
   }
 
+  // Claude's provider hands any tool result it has no parser for over as `{ output: <JSON> }`
+  // (`claude/agent.ts`, the fallback after `buildStructuredToolResult`).
+  const keys = Object.keys(output);
+  if (keys.length === 1 && keys[0] === "output") {
+    return output.output;
+  }
+
   return output;
 }
 
