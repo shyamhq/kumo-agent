@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Summary } from "lucide-react-native";
@@ -45,11 +45,13 @@ export const TurnSummaryLine = memo(function TurnSummaryLine({
       />
       {/* Opened, the turn shows the images themselves. */}
       {item.images && !item.expanded ? (
-        <ScrollView horizontal contentContainerStyle={styles.strip} testID="turn-images">
-          {item.images.map((markdown) => (
-            <Thumbnails key={markdown} markdown={markdown} onOpen={setImage} />
+        <View style={styles.strip} testID="turn-images">
+          {item.images.map((markdown, index) => (
+            // The same screenshot twice is the same Markdown; the list never reorders.
+            // oxlint-disable-next-line react/no-array-index-key
+            <Thumbnails key={index} markdown={markdown} onOpen={setImage} />
           ))}
-        </ScrollView>
+        </View>
       ) : null}
       {image ? <AttachmentLightbox source={image} onClose={closeImage} /> : null}
     </View>
@@ -64,29 +66,41 @@ function Thumbnails({
   markdown: string;
   onOpen: (source: ImageLightboxSource) => void;
 }) {
+  const { t } = useTranslation();
+  const label = t("composer.attachments.openImage");
   const { client, workspaceRoot, serverId } = useAssistantFileLinkEnvironment();
-  const { imageSources } = useMarkdownSource(markdown, {
+  const { imageUrls } = useMarkdownSource(markdown, {
     client: client?.readFile ? { readFile: client.readFile.bind(client) } : undefined,
     workspaceRoot,
     serverId,
   });
-  // Keyed by the URL each image resolved to; none yet while they load.
-  const uris = Object.keys(imageSources);
-  if (uris.length === 0) return <ThumbnailImage uri={null} />;
-  return uris.map((uri) => <Thumbnail key={uri} uri={uri} onOpen={onOpen} />);
+  // ponytail: an image that fails to load stays a placeholder; the opened turn says why.
+  if (imageUrls.length === 0) {
+    return (
+      <AttachmentFrame>
+        <ThumbnailImage uri={null} />
+      </AttachmentFrame>
+    );
+  }
+  return imageUrls.map((uri, index) => (
+    // One row can hold the same screenshot twice; the list never reorders.
+    // oxlint-disable-next-line react/no-array-index-key
+    <Thumbnail key={index} uri={uri} onOpen={onOpen} label={label} />
+  ));
 }
 
 function Thumbnail({
   uri,
+  label,
   onOpen,
 }: {
   uri: string;
+  label: string;
   onOpen: (source: ImageLightboxSource) => void;
 }) {
-  const { t } = useTranslation();
   const open = useCallback(() => onOpen({ type: "uri", uri }), [onOpen, uri]);
   return (
-    <AttachmentFrame onPress={open} accessibilityLabel={t("composer.attachments.openImage")}>
+    <AttachmentFrame onPress={open} accessibilityLabel={label}>
       <ThumbnailImage uri={uri} />
     </AttachmentFrame>
   );
@@ -94,6 +108,8 @@ function Thumbnail({
 
 const styles = StyleSheet.create((theme) => ({
   strip: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: theme.spacing[2],
     paddingTop: theme.spacing[2],
   },

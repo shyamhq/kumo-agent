@@ -147,5 +147,7 @@ export function useMarkdownSource(
     linkRecognition: prepared.linkRecognition,
     linkSource: prepared.linkSource,
     imageSources: Object.fromEntries([...resolved].map(([source, url]) => [url, source])),
+    /** Each image's URL once it can show, in order: read from the host, or given directly. */
+    imageUrls: displayUrls.filter((url) => url !== undefined),
   };
 }
