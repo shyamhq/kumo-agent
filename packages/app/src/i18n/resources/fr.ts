@@ -3032,13 +3032,13 @@ export const fr: TranslationResources = {
         savedToast: "Projet mis à jour",
       },
       readFailures: {
-        invalidTitle: "Impossible d’analyser paseo.json",
+        invalidTitle: "Impossible d’analyser la configuration du projet",
         invalidDescription: "Corrigez le fichier sur le disque, puis rechargez.",
         missingTitle: "Ce projet n’existe pas sur cet hôte",
         missingSingleHost: "L’hôte sélectionné n’a aucune trace de ce projet.",
-        transportTitle: "Impossible de charger paseo.json",
+        transportTitle: "Impossible de charger la configuration du projet",
         transportFallback: "L’hôte n’a pas répondu.",
-        failedTitle: "Impossible de charger paseo.json",
+        failedTitle: "Impossible de charger la configuration du projet",
         failedDescription: "Rechargez pour réessayer.",
       },
       worktree: {
@@ -3049,7 +3049,7 @@ export const fr: TranslationResources = {
           "Consultez la documentation pour plus de détails et la liste des variables d’environnement disponibles pour ces commandes",
         setup: "Configuration",
         setupAccessibility: "Commandes de configuration du worktree",
-        uncommittedTitle: "Commitez les modifications de paseo.json",
+        uncommittedTitle: "Commitez les modifications de la configuration du projet",
         uncommittedDescription:
           "Les nouveaux worktrees utilisent le script de configuration de la branche de base sélectionnée.",
         teardown: "Démontage",
@@ -3096,8 +3096,8 @@ export const fr: TranslationResources = {
       writeFailures: {
         staleTitle: "Configuration modifiée sur le disque",
         staleDescription:
-          "Rechargez pour récupérer la dernière version de paseo.json avant d’enregistrer.",
-        failedTitle: "Impossible d’enregistrer paseo.json",
+          "Rechargez pour récupérer la dernière version de la configuration du projet avant d’enregistrer.",
+        failedTitle: "Impossible d’enregistrer la configuration du projet",
         failedDescription: "Réessayez ou rechargez la dernière version depuis le disque.",
       },
       actions: {
