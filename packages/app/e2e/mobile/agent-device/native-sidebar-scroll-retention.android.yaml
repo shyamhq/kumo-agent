@@ -1,4 +1,4 @@
-appId: sh.paseo.debug
+appId: computer.kumo.agent.dev
 ---
 - launchApp
 - runFlow: ../../../maestro/sidebar-scroll-retention.yaml

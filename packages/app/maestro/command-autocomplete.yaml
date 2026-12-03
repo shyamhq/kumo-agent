@@ -1,4 +1,4 @@
-appId: sh.paseo
+appId: computer.kumo.agent
 ---
 - launchApp:
     clearState: false
