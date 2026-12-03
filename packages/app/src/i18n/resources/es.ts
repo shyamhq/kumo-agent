@@ -1795,10 +1795,10 @@ export const es: TranslationResources = {
       deleteHint: "Elimina tus computadoras, todo lo que contienen y el crédito restante",
       deleteTitle: "¿Eliminar tu cuenta de Kumo?",
       deleteMessage:
-        "Se eliminan tus computadoras y todo lo que contienen, y el crédito restante. Para pedir un reembolso, escribe a {{email}} antes de eliminarla. No se puede deshacer.",
+        "Se eliminan tus computadoras y todo lo que contienen, también para las personas con quienes las compartiste, y el crédito restante. Para pedir un reembolso, escribe a {{email}} antes de eliminarla. No se puede deshacer.",
       deleted: "Tu cuenta de Kumo se eliminó.",
       signInToDelete:
-        "Tu sesión de Kumo terminó. Inicia sesión de nuevo y luego elimina tu cuenta.",
+        "Tu sesión de Kumo terminó. Si acabas de eliminar tu cuenta, ya no existe. Si no, inicia sesión de nuevo y elimínala.",
     },
   },
   onboarding: {

@@ -1759,9 +1759,10 @@ export const ko: TranslationResources = {
       deleteHint: "컴퓨터와 그 안의 모든 것, 남은 크레딧이 삭제됩니다",
       deleteTitle: "Kumo 계정을 삭제할까요?",
       deleteMessage:
-        "컴퓨터와 그 안의 모든 것, 남은 크레딧이 함께 삭제됩니다. 환불을 원하면 삭제하기 전에 {{email}}로 문의하세요. 되돌릴 수 없습니다.",
+        "컴퓨터와 그 안의 모든 것이 공유한 사람들에게서도 삭제되며, 남은 크레딧도 함께 삭제됩니다. 환불을 원하면 삭제하기 전에 {{email}}로 문의하세요. 되돌릴 수 없습니다.",
       deleted: "Kumo 계정이 삭제되었습니다.",
-      signInToDelete: "Kumo 세션이 만료되었습니다. 다시 로그인한 후 계정을 삭제하세요.",
+      signInToDelete:
+        "Kumo 세션이 만료되었습니다. 방금 계정을 삭제했다면 이미 삭제된 것입니다. 그렇지 않다면 다시 로그인한 후 삭제하세요.",
     },
   },
   onboarding: {

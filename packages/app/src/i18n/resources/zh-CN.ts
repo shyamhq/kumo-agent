@@ -1730,9 +1730,10 @@ export const zhCN: TranslationResources = {
       deleteHint: "删除你的电脑、其中的所有内容以及剩余额度",
       deleteTitle: "删除你的 Kumo 账户？",
       deleteMessage:
-        "你的电脑及其中的所有内容会一并删除，剩余额度也会清空。如需退款，请在删除前联系 {{email}}。此操作无法撤销。",
+        "你的电脑及其中的所有内容会一并删除（与你共享的人也将失去它们），剩余额度也会清空。如需退款，请在删除前联系 {{email}}。此操作无法撤销。",
       deleted: "你的 Kumo 账户已删除。",
-      signInToDelete: "你的 Kumo 会话已结束。请重新登录，然后删除账户。",
+      signInToDelete:
+        "你的 Kumo 会话已结束。如果你刚刚删除了账户，它已不存在；否则请重新登录后再删除。",
     },
   },
   onboarding: {
