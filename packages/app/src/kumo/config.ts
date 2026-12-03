@@ -19,6 +19,7 @@ export const kumo = {
     terms: "https://kumo.computer/terms",
     support: "https://kumo.computer/support",
   },
+  supportEmail: "support@kumo.computer",
   /** The port Kumo's apps catalogue runs kumo-agent on. */
   port: 6868,
 } as const;

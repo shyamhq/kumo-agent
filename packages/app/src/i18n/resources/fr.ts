@@ -1783,18 +1783,17 @@ export const fr: TranslationResources = {
       generic: "Impossible de joindre Kumo. Réessayez.",
     },
     account: {
-      legal: "Mentions légales",
-      privacy: "Confidentialité",
-      terms: "Conditions",
+      privacy: "Politique de confidentialité",
+      terms: "Conditions d'utilisation",
       support: "Assistance",
-      supportHint: "support@kumo.computer",
-      getHelp: "Obtenir de l'aide",
       delete: "Supprimer le compte",
       deleteButton: "Supprimer",
       deleteHint: "Supprime vos ordinateurs, tout leur contenu et le crédit restant",
       deleteTitle: "Supprimer votre compte Kumo ?",
       deleteMessage:
-        "Vos ordinateurs et tout leur contenu sont supprimés, ainsi que le crédit restant. Pour un remboursement, écrivez à support@kumo.computer avant de supprimer. Cette action est irréversible.",
+        "Vos ordinateurs et tout leur contenu sont supprimés, ainsi que le crédit restant. Pour un remboursement, écrivez à {{email}} avant de supprimer. Cette action est irréversible.",
+      deleted: "Votre compte Kumo est supprimé.",
+      signInToDelete: "Votre session Kumo a expiré. Reconnectez-vous, puis supprimez votre compte.",
     },
   },
   onboarding: {

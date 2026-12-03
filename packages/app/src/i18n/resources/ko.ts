@@ -1751,18 +1751,17 @@ export const ko: TranslationResources = {
       generic: "Kumo에 연결할 수 없습니다. 다시 시도하세요.",
     },
     account: {
-      legal: "법적 고지",
       privacy: "개인정보처리방침",
-      terms: "이용약관",
+      terms: "서비스 이용약관",
       support: "지원",
-      supportHint: "support@kumo.computer",
-      getHelp: "도움 받기",
       delete: "계정 삭제",
       deleteButton: "삭제",
       deleteHint: "컴퓨터와 그 안의 모든 것, 남은 크레딧이 삭제됩니다",
       deleteTitle: "Kumo 계정을 삭제할까요?",
       deleteMessage:
-        "컴퓨터와 그 안의 모든 것, 남은 크레딧이 함께 삭제됩니다. 환불을 원하면 삭제하기 전에 support@kumo.computer로 문의하세요. 되돌릴 수 없습니다.",
+        "컴퓨터와 그 안의 모든 것, 남은 크레딧이 함께 삭제됩니다. 환불을 원하면 삭제하기 전에 {{email}}로 문의하세요. 되돌릴 수 없습니다.",
+      deleted: "Kumo 계정이 삭제되었습니다.",
+      signInToDelete: "Kumo 세션이 만료되었습니다. 다시 로그인한 후 계정을 삭제하세요.",
     },
   },
   onboarding: {

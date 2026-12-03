@@ -1,12 +1,13 @@
 import { type Query, useMutation } from "@tanstack/react-query";
-import { LogIn, LogOut, Play, Trash2 } from "lucide-react-native";
+import { LogIn, LogOut, Play } from "lucide-react-native";
 import { useCallback, useEffect, useMemo } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { AppState, Text, View } from "react-native";
+import { Alert, AppState, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { SettingsCard, SettingsDetailRow, SettingsRow } from "@/components/settings";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
-import { ExternalLink } from "@/components/ui/external-link";
 import { useFetchQuery } from "@/data/query";
 import { queryClient } from "@/data/query-client";
 import {
@@ -15,8 +16,8 @@ import {
   useHostRuntimeConnectionStatuses,
   useHosts,
 } from "@/runtime/host-runtime";
-import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { openExternalUrl } from "@/utils/open-external-url";
 import {
   computersQuery,
   deleteAccount,
@@ -76,13 +77,18 @@ export function KumoSync() {
   return null;
 }
 
-function FailureText({ error }: { error: Error | null }) {
-  const { t } = useTranslation();
+/** What to tell the person about a failed call, or null when there is nothing to say. */
+function failureSentence(error: Error | null, t: TFunction): string | null {
   // Signed out isn't a failure: the section turns into Sign in.
   if (!error || error instanceof KumoSignedOutError) return null;
   // Kumo writes its refusals for the person reading them; anything else gets ours.
-  const sentence = error instanceof KumoRefusedError ? error.message : t("kumo.errors.generic");
-  return <Text style={styles.error}>{sentence}</Text>;
+  return error instanceof KumoRefusedError ? error.message : t("kumo.errors.generic");
+}
+
+function FailureText({ error }: { error: Error | null }) {
+  const { t } = useTranslation();
+  const sentence = failureSentence(error, t);
+  return sentence ? <Text style={styles.error}>{sentence}</Text> : null;
 }
 
 // `ready` has a row only while its host fails to connect (`computersNeedingRows`).
@@ -198,12 +204,20 @@ export function KumoSection() {
 
 function DeleteAccountRow() {
   const { t } = useTranslation();
-  const remove = useMutation({ mutationFn: deleteAccount });
+  // Alerts, not row text: once the session is gone the row unmounts, and a success and an
+  // expired session would both leave nothing behind to read.
+  const remove = useMutation({
+    mutationFn: deleteAccount,
+    onSuccess: () => Alert.alert(t("kumo.account.deleted")),
+    onError: (error) => {
+      if (error instanceof KumoSignedOutError) Alert.alert(t("kumo.account.signInToDelete"));
+    },
+  });
   const { mutate } = remove;
   const handleDelete = useCallback(async () => {
     const confirmed = await confirmDialog({
       title: t("kumo.account.deleteTitle"),
-      message: t("kumo.account.deleteMessage"),
+      message: t("kumo.account.deleteMessage", { email: kumo.supportEmail }),
       confirmLabel: t("kumo.account.delete"),
       cancelLabel: t("common.actions.cancel"),
       destructive: true,
@@ -212,25 +226,29 @@ function DeleteAccountRow() {
   }, [mutate, t]);
 
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{t("kumo.account.delete")}</Text>
-        <Text style={settingsStyles.rowHint}>{t("kumo.account.deleteHint")}</Text>
-        <FailureText error={remove.error} />
-      </View>
+    <SettingsRow
+      label={t("kumo.account.delete")}
+      hint={t("kumo.account.deleteHint")}
+      error={failureSentence(remove.error, t) ?? undefined}
+      testID="kumo-delete-account-row"
+    >
       <Button
-        variant="destructive"
+        variant="outline"
         size="sm"
-        leftIcon={Trash2}
         loading={remove.isPending}
         onPress={handleDelete}
         testID="kumo-delete-account"
       >
         {t("kumo.account.deleteButton")}
       </Button>
-    </View>
+    </SettingsRow>
   );
 }
+
+const openPage = (url: string) => () => void openExternalUrl(url).catch(console.error);
+const openPrivacy = openPage(kumo.pages.privacy);
+const openTerms = openPage(kumo.pages.terms);
+const openSupport = openPage(kumo.pages.support);
 
 /**
  * Kumo's pages the App Store asks for inside the app, and deleting the Kumo account, for the
@@ -241,33 +259,23 @@ export function KumoAccountSection() {
   const signedIn = useFetchQuery(signedInQuery).data;
 
   return (
-    <SettingsSection title={t("kumo.title")} testID="kumo-account-section">
-      <View style={settingsStyles.card}>
-        <View style={settingsStyles.row}>
-          <Text style={settingsStyles.rowTitle}>{t("kumo.account.legal")}</Text>
-          <View style={styles.links}>
-            <ExternalLink href={kumo.pages.privacy} label={t("kumo.account.privacy")} />
-            <ExternalLink href={kumo.pages.terms} label={t("kumo.account.terms")} />
-          </View>
-        </View>
-        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-          <View style={settingsStyles.rowContent}>
-            <Text style={settingsStyles.rowTitle}>{t("kumo.account.support")}</Text>
-            <Text style={settingsStyles.rowHint}>{t("kumo.account.supportHint")}</Text>
-          </View>
-          <ExternalLink href={kumo.pages.support} label={t("kumo.account.getHelp")} />
-        </View>
+    <SettingsSection title={t("kumo.title")}>
+      <SettingsCard testID="kumo-account-section">
+        <SettingsDetailRow label={t("kumo.account.privacy")} onPress={openPrivacy} external />
+        <SettingsDetailRow label={t("kumo.account.terms")} onPress={openTerms} external />
+        <SettingsDetailRow
+          label={t("kumo.account.support")}
+          summary={kumo.supportEmail}
+          onPress={openSupport}
+          external
+        />
         {signedIn ? <DeleteAccountRow /> : null}
-      </View>
+      </SettingsCard>
     </SettingsSection>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  links: {
-    flexDirection: "row",
-    gap: theme.spacing[4],
-  },
   section: {
     gap: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],

@@ -1768,18 +1768,17 @@ export const en = {
       generic: "Couldn't reach Kumo. Try again.",
     },
     account: {
-      legal: "Legal",
-      privacy: "Privacy",
-      terms: "Terms",
+      privacy: "Privacy Policy",
+      terms: "Terms of Service",
       support: "Support",
-      supportHint: "support@kumo.computer",
-      getHelp: "Get help",
       delete: "Delete account",
       deleteButton: "Delete",
       deleteHint: "Deletes your computers, everything on them and any credit left",
       deleteTitle: "Delete your Kumo account?",
       deleteMessage:
-        "Your computers and everything on them go with it, and any credit left. To get a refund, ask support@kumo.computer before you delete. This cannot be undone.",
+        "Your computers and everything on them go with it, and any credit left. To get a refund, ask {{email}} before you delete. This cannot be undone.",
+      deleted: "Your Kumo account is deleted.",
+      signInToDelete: "Your Kumo session ended. Sign in again, then delete your account.",
     },
   },
   onboarding: {

@@ -35,10 +35,12 @@ export class KumoSignedOutError extends Error {
   }
 }
 
-async function refusal(response: Response): Promise<KumoRefusedError> {
+/** Kumo's own sentence when it wrote one; otherwise a plain error, which the app words itself. */
+async function refusal(response: Response): Promise<Error> {
   const parsed = refusalSchema.safeParse(await response.json().catch(() => null));
-  const message = parsed.success ? parsed.data.message : `Kumo answered ${response.status}`;
-  return new KumoRefusedError(response.status, message);
+  return parsed.success
+    ? new KumoRefusedError(response.status, parsed.data.message)
+    : new Error(`Kumo answered ${response.status}`);
 }
 
 /** Ends the session here. The person's computer list goes with it: nothing may read it after. */

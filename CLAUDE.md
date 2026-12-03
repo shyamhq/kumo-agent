@@ -71,7 +71,9 @@ How it runs under Kumo:
   `kumo:` placeholder id that becomes the daemon's own id when kumo-agent first answers. It is
   reached through Kumo's gate with a fresh port grant on every connection attempt (the client's
   `connectHeaders`), only over TLS. A computer that is stopped, starting, or whose kumo-agent doesn't
-  answer is a row in a Kumo section, with Start for a stopped one.
+  answer is a row in a Kumo section, with Start for a stopped one. Settings › About holds Kumo's
+  Privacy Policy, Terms and Support links and Delete account (`KumoAccountSection`): App Store
+  guideline 5.1.1 requires them inside the app, so an upstream port must keep them.
 - Several people can share a computer. Kumo's gate names the visitor on every request with
   `X-Kumo-User` and a percent-encoded `X-Kumo-Name`; the daemon keeps that person on the
   connection (`packages/server/src/server/kumo-person.ts`), with no peer check because only the gate
