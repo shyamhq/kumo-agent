@@ -94,6 +94,18 @@ it("waits for the host's client before reading a workspace image", async () => {
   expect(files.reads).toEqual([{ cwd: "/repo", path: "chart.png" }]);
 });
 
+it("lists each image's URL once it can show: read from the host, or given directly", async () => {
+  const { result } = renderMarkdownSource("![A](chart.png) ![B](https://example.com/b.png)", {
+    serverId: "srv_test",
+    workspaceRoot: "/repo",
+    client: createHostFiles(),
+  });
+
+  await waitFor(() =>
+    expect(result.current.imageUrls).toEqual(["blob:chart", "https://example.com/b.png"]),
+  );
+});
+
 it("shows the alt text of a file image in Markdown that belongs to no host", async () => {
   const { result } = renderMarkdownSource("![Chart](/tmp/chart.png)", {});
 

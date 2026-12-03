@@ -2,6 +2,7 @@ import { keptDeliverableIds, readDeliverable } from "../deliverable";
 import { isTurnBoundary, isTurnTrigger } from "../turn-membership";
 import {
   getStreamItemMessageId,
+  type AssistantMessageItem,
   type StreamItem,
   type ThoughtItem,
   type TimelinePosition,
@@ -79,12 +80,14 @@ function summaryRow(
   host: StreamItem,
   expanded: boolean,
   tools: OverviewSummary,
+  images: readonly string[] | undefined,
   previous: TurnSummaryItem | undefined,
 ): TurnSummaryItem {
   if (
     previous &&
     previous.expanded === expanded &&
     hasSameWork(previous.tools, tools) &&
+    previous.images?.join() === images?.join() &&
     hasSamePosition(previous.timelineCursor, host.timelineCursor)
   ) {
     return previous;
@@ -100,6 +103,7 @@ function summaryRow(
     hostId: host.id,
     expanded,
     tools,
+    ...(images ? { images } : {}),
   };
 }
 
@@ -146,7 +150,8 @@ function findLastIndex(
  * Folds each answered turn behind a summary row under its user message: everything the agent
  * did before its last message collapses into that row, and the last message stays in the chat.
  * What the agent handed the person on the way (`keptDeliverableIds`: a doc, an image) stays in
- * sight between the row and that message, as triggers and compactions do.
+ * sight between the row and that message, as triggers and compactions do; several images show
+ * as thumbnails on the row instead.
  * A turn folds only once it is complete, its user message is loaded, and it sent messages or
  * called tools before its reply. Reasoning is revealed only when the turn opens.
  */
@@ -173,7 +178,13 @@ export function collapseTurns(input: CollapseTurnsInput): TurnCollapse {
       return;
     }
     const folded = tail.slice(runStart, replyIndex);
-    const kept = keptDeliverableIds(folded);
+    const kept = new Set(keptDeliverableIds(folded));
+    // Two or more screenshots fold into thumbnails on the summary row; one stays full size.
+    const images = folded.filter(
+      (item): item is AssistantMessageItem => readDeliverable(item)?.kind === "image",
+    );
+    const strip = images.length > 1 ? images.map((image) => image.text) : undefined;
+    if (strip) for (const image of images) kept.delete(image.id);
     const staysVisible = (item: StreamItem) =>
       isTurnTrigger(item) || item.kind === "compaction" || kept.has(item.id);
     const tools = summarizeTurn(folded, input.getGroupedCalls, kept);
@@ -186,6 +197,7 @@ export function collapseTurns(input: CollapseTurnsInput): TurnCollapse {
       host,
       expanded,
       tools,
+      strip,
       input.previousSummaryRowsByHostId.get(host.id),
     );
     summaryRowsByHostId.set(host.id, summary);

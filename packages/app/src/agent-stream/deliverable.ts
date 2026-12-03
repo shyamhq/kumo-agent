@@ -33,7 +33,8 @@ export function readDeliverable(item: StreamItem): Deliverable | null {
 
 /**
  * Of a folded turn's rows, the deliverables that stay in sight: each doc's latest publish, and
- * the latest image, speech and plan. Earlier ones are one tap away, in the opened turn.
+ * the latest image, speech and plan. Earlier ones are one tap away, in the opened turn; a turn
+ * with several images shows them all as thumbnails instead (`collapseTurns`).
  */
 export function keptDeliverableIds(items: readonly StreamItem[]): ReadonlySet<string> {
   const seen = new Set<string>();

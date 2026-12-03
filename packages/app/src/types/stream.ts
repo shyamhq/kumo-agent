@@ -874,6 +874,8 @@ export interface TurnSummaryItem {
   hostId: string;
   expanded: boolean;
   tools: OverviewSummary;
+  /** The images the turn folds, as their Markdown, when there are two or more. */
+  images?: readonly string[];
 }
 
 export interface TodoEntry {
