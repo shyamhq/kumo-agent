@@ -3071,7 +3071,7 @@ export const ptBR: TranslationResources = {
       writeFailures: {
         staleTitle: "Configuração alterada no disco",
         staleDescription:
-          "Recarregue para buscar a configuração do projeto mais recente antes de salvar.",
+          "Recarregue para buscar a versão mais recente da configuração do projeto antes de salvar.",
         failedTitle: "Não foi possível salvar a configuração do projeto",
         failedDescription: "Tente novamente ou recarregue a versão mais recente do disco.",
       },

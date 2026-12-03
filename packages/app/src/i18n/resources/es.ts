@@ -3028,7 +3028,7 @@ export const es: TranslationResources = {
       },
       readFailures: {
         invalidTitle: "La configuración del proyecto no se pudo analizar",
-        invalidDescription: "Fije el archivo en el disco y luego vuelva a cargarlo.",
+        invalidDescription: "Corrija el archivo en el disco y luego vuelva a cargarlo.",
         missingTitle: "Este anfitrión no tiene este proyecto",
         missingSingleHost: "El anfitrión seleccionado no tiene registro de este proyecto.",
         transportTitle: "No se pudo cargar la configuración del proyecto",
