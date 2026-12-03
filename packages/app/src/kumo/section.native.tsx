@@ -1,10 +1,12 @@
 import { type Query, useMutation } from "@tanstack/react-query";
-import { LogIn, LogOut, Play } from "lucide-react-native";
+import { LogIn, LogOut, Play, Trash2 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AppState, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
+import { ExternalLink } from "@/components/ui/external-link";
 import { useFetchQuery } from "@/data/query";
 import { queryClient } from "@/data/query-client";
 import {
@@ -13,8 +15,11 @@ import {
   useHostRuntimeConnectionStatuses,
   useHosts,
 } from "@/runtime/host-runtime";
+import { settingsStyles } from "@/styles/settings";
+import { confirmDialog } from "@/utils/confirm-dialog";
 import {
   computersQuery,
+  deleteAccount,
   KumoRefusedError,
   KumoSignedOutError,
   signIn,
@@ -22,6 +27,7 @@ import {
   signedInQuery,
   startComputer,
 } from "./api";
+import { kumo } from "./config";
 import { syncComputers } from "./sync";
 import { type Computer, computersNeedingRows, kumoHostsByHandle } from "./plan";
 
@@ -190,7 +196,78 @@ export function KumoSection() {
   return signedIn ? <SignedIn /> : <SignedOut />;
 }
 
+function DeleteAccountRow() {
+  const { t } = useTranslation();
+  const remove = useMutation({ mutationFn: deleteAccount });
+  const { mutate } = remove;
+  const handleDelete = useCallback(async () => {
+    const confirmed = await confirmDialog({
+      title: t("kumo.account.deleteTitle"),
+      message: t("kumo.account.deleteMessage"),
+      confirmLabel: t("kumo.account.delete"),
+      cancelLabel: t("common.actions.cancel"),
+      destructive: true,
+    });
+    if (confirmed) mutate();
+  }, [mutate, t]);
+
+  return (
+    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("kumo.account.delete")}</Text>
+        <Text style={settingsStyles.rowHint}>{t("kumo.account.deleteHint")}</Text>
+        <FailureText error={remove.error} />
+      </View>
+      <Button
+        variant="destructive"
+        size="sm"
+        leftIcon={Trash2}
+        loading={remove.isPending}
+        onPress={handleDelete}
+        testID="kumo-delete-account"
+      >
+        {t("kumo.account.deleteButton")}
+      </Button>
+    </View>
+  );
+}
+
+/**
+ * Kumo's pages the App Store asks for inside the app, and deleting the Kumo account, for the
+ * About settings. Signed out, there is no account to delete.
+ */
+export function KumoAccountSection() {
+  const { t } = useTranslation();
+  const signedIn = useFetchQuery(signedInQuery).data;
+
+  return (
+    <SettingsSection title={t("kumo.title")} testID="kumo-account-section">
+      <View style={settingsStyles.card}>
+        <View style={settingsStyles.row}>
+          <Text style={settingsStyles.rowTitle}>{t("kumo.account.legal")}</Text>
+          <View style={styles.links}>
+            <ExternalLink href={kumo.pages.privacy} label={t("kumo.account.privacy")} />
+            <ExternalLink href={kumo.pages.terms} label={t("kumo.account.terms")} />
+          </View>
+        </View>
+        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+          <View style={settingsStyles.rowContent}>
+            <Text style={settingsStyles.rowTitle}>{t("kumo.account.support")}</Text>
+            <Text style={settingsStyles.rowHint}>{t("kumo.account.supportHint")}</Text>
+          </View>
+          <ExternalLink href={kumo.pages.support} label={t("kumo.account.getHelp")} />
+        </View>
+        {signedIn ? <DeleteAccountRow /> : null}
+      </View>
+    </SettingsSection>
+  );
+}
+
 const styles = StyleSheet.create((theme) => ({
+  links: {
+    flexDirection: "row",
+    gap: theme.spacing[4],
+  },
   section: {
     gap: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],

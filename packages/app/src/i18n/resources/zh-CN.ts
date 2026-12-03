@@ -1721,6 +1721,20 @@ export const zhCN: TranslationResources = {
     errors: {
       generic: "无法连接 Kumo，请重试。",
     },
+    account: {
+      legal: "法律信息",
+      privacy: "隐私政策",
+      terms: "服务条款",
+      support: "支持",
+      supportHint: "support@kumo.computer",
+      getHelp: "获取帮助",
+      delete: "删除账户",
+      deleteButton: "删除",
+      deleteHint: "删除你的电脑、其中的所有内容以及剩余额度",
+      deleteTitle: "删除你的 Kumo 账户？",
+      deleteMessage:
+        "你的电脑及其中的所有内容会一并删除，剩余额度也会清空。如需退款，请在删除前联系 support@kumo.computer。此操作无法撤销。",
+    },
   },
   onboarding: {
     setup: {

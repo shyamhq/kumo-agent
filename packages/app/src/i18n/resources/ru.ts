@@ -1770,6 +1770,20 @@ export const ru: TranslationResources = {
     errors: {
       generic: "Не удалось связаться с Kumo. Попробуйте ещё раз.",
     },
+    account: {
+      legal: "Правовая информация",
+      privacy: "Конфиденциальность",
+      terms: "Условия",
+      support: "Поддержка",
+      supportHint: "support@kumo.computer",
+      getHelp: "Получить помощь",
+      delete: "Удалить аккаунт",
+      deleteButton: "Удалить",
+      deleteHint: "Удаляет ваши компьютеры, всё на них и оставшийся баланс",
+      deleteTitle: "Удалить аккаунт Kumo?",
+      deleteMessage:
+        "Ваши компьютеры и всё на них будут удалены вместе с оставшимся балансом. Чтобы получить возврат, напишите на support@kumo.computer до удаления. Это действие нельзя отменить.",
+    },
   },
   onboarding: {
     setup: {

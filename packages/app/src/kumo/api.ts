@@ -100,10 +100,19 @@ export async function signOut(): Promise<void> {
   }).catch(() => undefined);
 }
 
+/**
+ * Deletes the person's Kumo account, their computers and everything Kumo holds for them, then
+ * forgets the session Kumo already ended. A failure keeps it, so deleting again finishes the job.
+ */
+export async function deleteAccount(): Promise<void> {
+  await kumoFetch("/me", { method: "DELETE" });
+  await forgetSession();
+}
+
 /** A control-plane call as the signed-in person. A 401 means the session is over: sign in again. */
 export async function kumoFetch(
   path: string,
-  { method = "GET" }: { method?: "GET" | "POST" } = {},
+  { method = "GET" }: { method?: "GET" | "POST" | "DELETE" } = {},
 ): Promise<Response> {
   const token = await SecureStore.getItemAsync(TOKEN_KEY);
   if (!token) throw new KumoSignedOutError();

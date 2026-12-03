@@ -1750,6 +1750,20 @@ export const ko: TranslationResources = {
     errors: {
       generic: "Kumo에 연결할 수 없습니다. 다시 시도하세요.",
     },
+    account: {
+      legal: "법적 고지",
+      privacy: "개인정보처리방침",
+      terms: "이용약관",
+      support: "지원",
+      supportHint: "support@kumo.computer",
+      getHelp: "도움 받기",
+      delete: "계정 삭제",
+      deleteButton: "삭제",
+      deleteHint: "컴퓨터와 그 안의 모든 것, 남은 크레딧이 삭제됩니다",
+      deleteTitle: "Kumo 계정을 삭제할까요?",
+      deleteMessage:
+        "컴퓨터와 그 안의 모든 것, 남은 크레딧이 함께 삭제됩니다. 환불을 원하면 삭제하기 전에 support@kumo.computer로 문의하세요. 되돌릴 수 없습니다.",
+    },
   },
   onboarding: {
     setup: {

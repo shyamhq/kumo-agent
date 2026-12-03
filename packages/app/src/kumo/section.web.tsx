@@ -6,3 +6,7 @@ export function KumoSync() {
 export function KumoSection() {
   return null;
 }
+
+export function KumoAccountSection() {
+  return null;
+}

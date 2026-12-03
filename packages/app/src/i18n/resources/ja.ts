@@ -1757,6 +1757,20 @@ export const ja: TranslationResources = {
     errors: {
       generic: "Kumo に接続できませんでした。もう一度お試しください。",
     },
+    account: {
+      legal: "法的情報",
+      privacy: "プライバシー",
+      terms: "利用規約",
+      support: "サポート",
+      supportHint: "support@kumo.computer",
+      getHelp: "ヘルプを見る",
+      delete: "アカウントを削除",
+      deleteButton: "削除",
+      deleteHint: "コンピューター、その中のすべて、残りのクレジットを削除します",
+      deleteTitle: "Kumo アカウントを削除しますか？",
+      deleteMessage:
+        "コンピューターとその中のすべて、残りのクレジットが削除されます。返金を希望する場合は、削除する前に support@kumo.computer にご連絡ください。この操作は取り消せません。",
+    },
   },
   onboarding: {
     setup: {

@@ -1738,6 +1738,20 @@ export const ar: TranslationResources = {
     errors: {
       generic: "تعذّر الوصول إلى Kumo. حاول مرة أخرى.",
     },
+    account: {
+      legal: "المعلومات القانونية",
+      privacy: "الخصوصية",
+      terms: "الشروط",
+      support: "الدعم",
+      supportHint: "support@kumo.computer",
+      getHelp: "احصل على مساعدة",
+      delete: "حذف الحساب",
+      deleteButton: "حذف",
+      deleteHint: "يحذف أجهزتك وكل ما عليها وأي رصيد متبقٍ",
+      deleteTitle: "حذف حسابك في Kumo؟",
+      deleteMessage:
+        "ستُحذف أجهزتك وكل ما عليها، وأي رصيد متبقٍ. لاسترداد المبلغ، راسل support@kumo.computer قبل الحذف. لا يمكن التراجع عن ذلك.",
+    },
   },
   onboarding: {
     setup: {
