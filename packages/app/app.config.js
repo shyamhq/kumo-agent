@@ -71,6 +71,8 @@ export default {
       supportsTablet: true,
       infoPlist: {
         NSMicrophoneUsageDescription: "This app needs access to the microphone for voice commands.",
+        NSLocalNetworkUsageDescription:
+          "Kumo Agent connects to the agents running on your computers, including ones on your local network.",
         ITSAppUsesNonExemptEncryption: false,
       },
       bundleIdentifier: variant.packageId,
