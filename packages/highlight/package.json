@@ -1,6 +1,6 @@
 {
   "name": "@getpaseo/highlight",
-  "version": "0.17.4-kumo.12",
+  "version": "0.17.4-kumo.13",
   "license": "Apache-2.0",
   "files": [
     "dist",
