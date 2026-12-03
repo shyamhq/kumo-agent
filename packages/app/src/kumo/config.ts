@@ -13,6 +13,13 @@ export const kumo = {
   issuer: "https://clerk.kumo.computer",
   clientId: "VWdIHyJpYlKSrD2M",
   redirectUri: "kumo-agent://oauth",
+  /** Kumo's own pages the app links to: the App Store asks for each inside the app. */
+  pages: {
+    privacy: "https://kumo.computer/privacy",
+    terms: "https://kumo.computer/terms",
+    support: "https://kumo.computer/support",
+  },
+  supportEmail: "support@kumo.computer",
   /** The port Kumo's apps catalogue runs kumo-agent on. */
   port: 6868,
 } as const;

@@ -35,10 +35,12 @@ export class KumoSignedOutError extends Error {
   }
 }
 
-async function refusal(response: Response): Promise<KumoRefusedError> {
+/** Kumo's own sentence when it wrote one; otherwise a plain error, which the app words itself. */
+async function refusal(response: Response): Promise<Error> {
   const parsed = refusalSchema.safeParse(await response.json().catch(() => null));
-  const message = parsed.success ? parsed.data.message : `Kumo answered ${response.status}`;
-  return new KumoRefusedError(response.status, message);
+  return parsed.success
+    ? new KumoRefusedError(response.status, parsed.data.message)
+    : new Error(`Kumo answered ${response.status}`);
 }
 
 /** Ends the session here. The person's computer list goes with it: nothing may read it after. */
@@ -100,10 +102,19 @@ export async function signOut(): Promise<void> {
   }).catch(() => undefined);
 }
 
+/**
+ * Deletes the person's Kumo account, their computers and everything Kumo holds for them, then
+ * forgets the session Kumo already ended. A failure keeps it, so deleting again finishes the job.
+ */
+export async function deleteAccount(): Promise<void> {
+  await kumoFetch("/me", { method: "DELETE" });
+  await forgetSession();
+}
+
 /** A control-plane call as the signed-in person. A 401 means the session is over: sign in again. */
 export async function kumoFetch(
   path: string,
-  { method = "GET" }: { method?: "GET" | "POST" } = {},
+  { method = "GET" }: { method?: "GET" | "POST" | "DELETE" } = {},
 ): Promise<Response> {
   const token = await SecureStore.getItemAsync(TOKEN_KEY);
   if (!token) throw new KumoSignedOutError();

@@ -1767,6 +1767,20 @@ export const en = {
     errors: {
       generic: "Couldn't reach Kumo. Try again.",
     },
+    account: {
+      privacy: "Privacy Policy",
+      terms: "Terms of Service",
+      support: "Support",
+      delete: "Delete account",
+      deleteButton: "Delete",
+      deleteHint: "Deletes your computers, everything on them and any credit left",
+      deleteTitle: "Delete your Kumo account?",
+      deleteMessage:
+        "Your computers and everything on them go with it, also for the people you shared them with, and any credit left. To get a refund, ask {{email}} before you delete. This cannot be undone.",
+      deleted: "Your Kumo account is deleted.",
+      signInToDelete:
+        "Your Kumo session ended. If you just deleted your account, it is gone. If not, sign in again and delete it.",
+    },
   },
   onboarding: {
     setup: {

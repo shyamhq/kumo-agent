@@ -1786,6 +1786,20 @@ export const es: TranslationResources = {
     errors: {
       generic: "No se pudo conectar con Kumo. Inténtalo de nuevo.",
     },
+    account: {
+      privacy: "Política de privacidad",
+      terms: "Términos del servicio",
+      support: "Soporte",
+      delete: "Eliminar cuenta",
+      deleteButton: "Eliminar",
+      deleteHint: "Elimina tus computadoras, todo lo que contienen y el crédito restante",
+      deleteTitle: "¿Eliminar tu cuenta de Kumo?",
+      deleteMessage:
+        "Se eliminan tus computadoras y todo lo que contienen, también para las personas con quienes las compartiste, y el crédito restante. Para pedir un reembolso, escribe a {{email}} antes de eliminarla. No se puede deshacer.",
+      deleted: "Tu cuenta de Kumo se eliminó.",
+      signInToDelete:
+        "Tu sesión de Kumo terminó. Si acabas de eliminar tu cuenta, ya no existe. Si no, inicia sesión de nuevo y elimínala.",
+    },
   },
   onboarding: {
     setup: {

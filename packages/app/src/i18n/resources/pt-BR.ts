@@ -1771,6 +1771,20 @@ export const ptBR: TranslationResources = {
     errors: {
       generic: "Não foi possível conectar ao Kumo. Tente novamente.",
     },
+    account: {
+      privacy: "Política de Privacidade",
+      terms: "Termos de Serviço",
+      support: "Suporte",
+      delete: "Excluir conta",
+      deleteButton: "Excluir",
+      deleteHint: "Exclui seus computadores, tudo o que há neles e o crédito restante",
+      deleteTitle: "Excluir sua conta Kumo?",
+      deleteMessage:
+        "Seus computadores e tudo o que há neles são excluídos, também para as pessoas com quem você os compartilhou, além do crédito restante. Para pedir reembolso, escreva para {{email}} antes de excluir. Não é possível desfazer.",
+      deleted: "Sua conta Kumo foi excluída.",
+      signInToDelete:
+        "Sua sessão do Kumo terminou. Se você acabou de excluir sua conta, ela não existe mais. Se não, entre de novo e exclua-a.",
+    },
   },
   onboarding: {
     setup: {
