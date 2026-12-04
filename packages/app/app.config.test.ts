@@ -71,7 +71,8 @@ it("asks iOS only for what Kumo Agent uses", async () => {
   expect(plist.UIBackgroundModes ?? []).not.toContain("audio");
 }, 30_000);
 
-it("allows all orientations on iPhone and iPad", async () => {
+// Kumo Agent ships for iPhone only, so there is no iPad orientation list.
+it("allows all orientations on iPhone", async () => {
   const plist = await resolveIosInfoPlist();
   const orientations = [
     "UIInterfaceOrientationPortrait",
@@ -80,7 +81,7 @@ it("allows all orientations on iPhone and iPad", async () => {
     "UIInterfaceOrientationLandscapeRight",
   ];
   expect(plist.UISupportedInterfaceOrientations).toEqual(orientations);
-  expect(plist["UISupportedInterfaceOrientations~ipad"]).toEqual(orientations);
+  expect(plist["UISupportedInterfaceOrientations~ipad"]).toBeUndefined();
 }, 30_000);
 
 // Scene startup is the integration boundary for the iOS keyboard window.
