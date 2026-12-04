@@ -24,6 +24,25 @@ async function resolveAndroidManifest() {
   return exp._internal.modResults.android.manifest.manifest;
 }
 
+async function resolveIosInfoPlist() {
+  const { mkdtemp, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const root = await mkdtemp(join(tmpdir(), "paseo-ios-config-"));
+  try {
+    const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
+    await compileModsAsync(exp, {
+      projectRoot: root,
+      introspect: true,
+      platforms: ["ios"],
+      assertMissingModProviders: false,
+    });
+    return exp._internal.modResults.ios.infoPlist;
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
 // Pairing by QR code is gone (#14), so the app must not ask for the camera.
 it("asks for no camera on Android", async () => {
   const manifest = await resolveAndroidManifest();
@@ -42,36 +61,26 @@ it("follows system rotation on Android", async () => {
   expect(activity.$["android:screenOrientation"]).toBe("unspecified");
 }, 30_000);
 
-it("allows all orientations on iPhone and iPad", async () => {
-  const { mkdtemp, rm } = await import("node:fs/promises");
-  const { tmpdir } = await import("node:os");
-  const { join } = await import("node:path");
-  const root = await mkdtemp(join(tmpdir(), "paseo-ios-config-"));
-  try {
-    const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
-    await compileModsAsync(exp, {
-      projectRoot: root,
-      introspect: true,
-      platforms: ["ios"],
-      assertMissingModProviders: false,
-    });
-    const plist = exp._internal.modResults.ios.infoPlist;
-    const orientations = [
-      "UIInterfaceOrientationPortrait",
-      "UIInterfaceOrientationPortraitUpsideDown",
-      "UIInterfaceOrientationLandscapeLeft",
-      "UIInterfaceOrientationLandscapeRight",
-    ];
-    expect(plist.UISupportedInterfaceOrientations).toEqual(orientations);
-    expect(plist["UISupportedInterfaceOrientations~ipad"]).toEqual(orientations);
-    // App Review reads every purpose string: none for the camera, and none of Expo's generic ones.
-    expect(plist.NSCameraUsageDescription).toBeUndefined();
-    for (const [key, value] of Object.entries(plist)) {
-      if (key.endsWith("UsageDescription")) expect(value).toMatch(/^Kumo Agent /);
-    }
-  } finally {
-    await rm(root, { recursive: true, force: true });
+// App Review reads every purpose string and background mode against what the app does.
+it("asks iOS only for what Kumo Agent uses", async () => {
+  const plist = await resolveIosInfoPlist();
+  expect(plist.NSCameraUsageDescription).toBeUndefined();
+  for (const [key, value] of Object.entries(plist)) {
+    if (key.endsWith("UsageDescription")) expect(value).toMatch(/^Kumo Agent /);
   }
+  expect(plist.UIBackgroundModes ?? []).not.toContain("audio");
+}, 30_000);
+
+it("allows all orientations on iPhone and iPad", async () => {
+  const plist = await resolveIosInfoPlist();
+  const orientations = [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationPortraitUpsideDown",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight",
+  ];
+  expect(plist.UISupportedInterfaceOrientations).toEqual(orientations);
+  expect(plist["UISupportedInterfaceOrientations~ipad"]).toEqual(orientations);
 }, 30_000);
 
 // Scene startup is the integration boundary for the iOS keyboard window.

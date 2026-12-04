@@ -96,8 +96,6 @@ export default {
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
       ],
-      // expo-image-picker adds CAMERA even with cameraPermission: false.
-      blockedPermissions: ["android.permission.CAMERA"],
       package: variant.packageId,
       versionCode: nativeReleaseVersion.androidVersionCode,
       ...(variant.googleServicesFile ? { googleServicesFile: variant.googleServicesFile } : {}),
@@ -135,7 +133,8 @@ export default {
           color: "#C2562F",
         },
       ],
-      "expo-audio",
+      // Nothing plays while the app is in the background, and App Review rejects unused modes.
+      ["expo-audio", { enableBackgroundPlayback: false }],
       // Photos are only picked from the library, so the camera is never asked for.
       [
         "expo-image-picker",
