@@ -1,6 +1,6 @@
 {
   "name": "paseo",
-  "version": "0.17.4-kumo.15",
+  "version": "0.17.4-kumo.16",
   "private": true,
   "description": "Kumo Agent: run Claude Code, Codex and other coding agents on your Kumo computer and follow them from your phone or browser",
   "keywords": [
