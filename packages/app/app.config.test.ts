@@ -24,23 +24,15 @@ async function resolveAndroidManifest() {
   return exp._internal.modResults.android.manifest.manifest;
 }
 
-describe("Android app config", () => {
-  it("installs on devices without a camera", async () => {
-    const manifest = await resolveAndroidManifest();
-    const permissions = (manifest["uses-permission"] ?? []).map(
-      (entry: ManifestEntry) => entry.$["android:name"],
-    );
-    const features = (manifest["uses-feature"] ?? []).map((entry: ManifestEntry) => entry.$);
-
-    expect(permissions).toContain("android.permission.CAMERA");
-    expect(features).toEqual(
-      expect.arrayContaining([
-        { "android:name": "android.hardware.camera", "android:required": "false" },
-        { "android:name": "android.hardware.camera.autofocus", "android:required": "false" },
-      ]),
-    );
-  }, 30_000);
-});
+// Pairing by QR code is gone (#14), so the app must not ask for the camera.
+it("asks for no camera on Android", async () => {
+  const manifest = await resolveAndroidManifest();
+  const camera = (manifest["uses-permission"] ?? []).filter(
+    (entry: ManifestEntry) => entry.$["android:name"] === "android.permission.CAMERA",
+  );
+  // A library's own CAMERA is merged in at build time unless it is marked for removal.
+  expect(camera.map((entry: ManifestEntry) => entry.$["tools:node"])).toEqual(["remove"]);
+}, 30_000);
 
 it("follows system rotation on Android", async () => {
   const manifest = await resolveAndroidManifest();
@@ -72,6 +64,11 @@ it("allows all orientations on iPhone and iPad", async () => {
     ];
     expect(plist.UISupportedInterfaceOrientations).toEqual(orientations);
     expect(plist["UISupportedInterfaceOrientations~ipad"]).toEqual(orientations);
+    // App Review reads every purpose string: none for the camera, and none of Expo's generic ones.
+    expect(plist.NSCameraUsageDescription).toBeUndefined();
+    for (const [key, value] of Object.entries(plist)) {
+      if (key.endsWith("UsageDescription")) expect(value).toMatch(/^Kumo Agent /);
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }
