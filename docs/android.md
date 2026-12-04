@@ -227,7 +227,7 @@ adb exec-out screencap -p > screenshot.png
 ## Cloud builds (EAS)
 
 The EAS build profiles in `packages/app/eas.json` build the app on Expo's servers. Kumo Agent ships
-to the App Store only, iPhone first; upstream's Play Store and APK releases are removed. How a
+to the App Store, iPhone only for now; upstream's Play Store and APK releases are removed. How a
 release reaches phones: [docs/release.md](release.md) step 5.
 
 ```bash

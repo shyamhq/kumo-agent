@@ -9,4 +9,12 @@ module.exports = {
   // Pod install writes the markdown grammars here on the build machine only, so a fingerprint
   // computed locally for `eas update` would never match the build's.
   ignorePaths: ["../react-native-enriched-markdown/cpp/highlight/vendor/generated-*/**/*"],
+  // The markdown podspec reads this block to decide which grammars it compiles in.
+  extraSources: [
+    {
+      type: "contents",
+      id: "enriched-markdown",
+      contents: JSON.stringify(require("./package.json")["enriched-markdown"]),
+    },
+  ],
 };

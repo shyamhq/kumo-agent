@@ -62,7 +62,7 @@ upstream code. Natively it numbers like a beta of `X.Y.Z` (`packages/app/native-
      start.
 
      ```bash
-     npm run build:app-deps   # from the repo root
+     npm --prefix ../.. run build:app-deps
      npx eas-cli update --channel production --environment production --platform ios --message "X.Y.Z-kumo.N"
      ```
 
