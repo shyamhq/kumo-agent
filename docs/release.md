@@ -1,8 +1,8 @@
 # Release
 
-kumo-agent ships as a GitHub Release that Kumo's app catalogue installs. Nothing is published to
-npm, app stores or a website, and there are no release workflows: a release is four steps, run by
-hand from `main`.
+kumo-agent ships two ways: a GitHub Release that Kumo's app catalogue installs on computers, and
+the Kumo Agent iPhone app. Nothing is published to npm or a website, and there are no release
+workflows: a release is five steps, run by hand from `main`.
 
 ## Version
 
@@ -47,8 +47,44 @@ upstream code. Natively it numbers like a beta of `X.Y.Z` (`packages/app/native-
    all seven tarballs from the release in one `npm install`. A computer picks the new version up
    when its owner presses Update in the Apps window.
 
+5. **Phones.** Every release gets the computer packages above. Phones get it in one of two ways.
+   From `packages/app`, compare this checkout with the build the App Store serves now (its EAS
+   build ID is in `npx eas-cli build:list --platform ios`, matched by build number to App Store
+   Connect; not a newer build still in review):
+
+   ```bash
+   npx eas-cli fingerprint:compare --build-id <live build id> --environment production
+   ```
+
+   - **The fingerprints match: only JavaScript changed.** Rebuild the workspace packages the app
+     bundles from (an EAS build does this itself; a local update doesn't), then publish an
+     over-the-air update. Installed apps download it at launch and run it from their next cold
+     start.
+
+     ```bash
+     npm --prefix ../.. run build:app-deps
+     npx eas-cli update --channel production --environment production --platform ios --message "X.Y.Z-kumo.N"
+     ```
+
+   - **They differ: native code changed** (a permission, a native module, an Expo SDK upgrade, a
+     config plugin). An update would reach no phone, because no installed app has that
+     fingerprint. Build and submit, then send the build for App Review in App Store Connect:
+
+     ```bash
+     npx eas-cli build -p ios --profile production
+     npx eas-cli submit -p ios --latest
+     ```
+
+   `npx eas-cli update:rollback` undoes a bad update. An update may fix bugs and polish what is
+   there. A new feature, or anything that changes what the app is for, ships as a build through
+   review (App Review Guidelines 2.5.2; Apple Developer Program License Agreement 3.3.1(B)).
+
 ## Mobile
 
-Upstream's app-store release (EAS workflows, Fastlane, store screenshots) is removed: it shipped
-Paseo's app, and a Kumo mobile app will have its own. The EAS build profiles in
-`packages/app/eas.json` stay for development builds.
+The app's runtime version is a fingerprint of its native code (`runtimeVersion` in
+`packages/app/app.config.js`). `packages/app/fingerprint.config.js` keeps the version, build
+number and package scripts out of it, so a release's bump alone never strands installed apps, and
+leaves out the grammars pod install generates only on the build machine, so a local `eas update`
+computes the same runtime version as the build. Phones and computers
+update on their own schedules, so a new app must work with an older kumo-agent server and the
+other way round.

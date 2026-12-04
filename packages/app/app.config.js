@@ -10,6 +10,7 @@ const { getNativeReleaseVersion } = require("./native-release-version");
 const appVariant = process.env.APP_VARIANT ?? "production";
 const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
 const isProfileBuild = process.env.PASEO_PROFILE_BUILD === "1";
+const easProjectId = "147fd3ff-2e75-45f8-b699-d72f20cf2bc6";
 
 function resolveSecretFile(params) {
   const fromEnv = process.env[params.envKey];
@@ -60,6 +61,11 @@ export default {
     name: variant.name,
     slug: "kumo-agent",
     version: nativeReleaseVersion.appVersion,
+    // Over-the-air JS updates (EAS Update). An update reaches only builds whose native code hashes
+    // the same: appVersion would not do, because it stays X.Y.Z across kumo.N builds whose native
+    // code differs. docs/release.md says when a change needs a build instead.
+    runtimeVersion: { policy: "fingerprint" },
+    updates: { url: `https://u.expo.dev/${easProjectId}` },
     orientation: "default",
     icon: "./assets/images/icon.png",
     // Kumo sign-in returns here (kumo-agent://oauth), registered with Kumo's Clerk client.
@@ -178,7 +184,7 @@ export default {
       diagnosticBuildTime: process.env.PASEO_DIAGNOSTIC_BUILD_TIME,
       router: {},
       eas: {
-        projectId: "147fd3ff-2e75-45f8-b699-d72f20cf2bc6",
+        projectId: easProjectId,
       },
     },
     owner: "gmeher",
