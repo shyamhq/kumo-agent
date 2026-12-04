@@ -2,7 +2,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const pkg = require("./package.json");
 const withAndroidAsyncStorageSize = require("./plugins/with-android-async-storage-size");
-const withAndroidOptionalCamera = require("./plugins/with-android-optional-camera");
 const withAndroidProfileable = require("./plugins/with-android-profileable");
 const withPasteInput = require("./plugins/with-paste-input");
 const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
@@ -70,7 +69,8 @@ export default {
     ios: {
       supportsTablet: true,
       infoPlist: {
-        NSMicrophoneUsageDescription: "This app needs access to the microphone for voice commands.",
+        NSMicrophoneUsageDescription:
+          "Kumo Agent uses the microphone when you speak a message to your agents instead of typing it.",
         NSLocalNetworkUsageDescription:
           "Kumo Agent connects to the agents running on your computers, including ones on your local network.",
         ITSAppUsesNonExemptEncryption: false,
@@ -95,8 +95,6 @@ export default {
         "RECORD_AUDIO",
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
-        "CAMERA",
-        "android.permission.CAMERA",
       ],
       package: variant.packageId,
       versionCode: nativeReleaseVersion.androidVersionCode,
@@ -117,13 +115,6 @@ export default {
       withAndroidDisplayMetrics,
       [withAndroidAsyncStorageSize, 64],
       [
-        "expo-camera",
-        {
-          cameraPermission: "Allow $(PRODUCT_NAME) to access your camera to scan pairing QR codes.",
-        },
-      ],
-      withAndroidOptionalCamera,
-      [
         "expo-splash-screen",
         {
           image: "./assets/images/splash-icon.png",
@@ -142,7 +133,16 @@ export default {
           color: "#C2562F",
         },
       ],
-      "expo-audio",
+      // Nothing plays while the app is in the background, and App Review rejects unused modes.
+      ["expo-audio", { enableBackgroundPlayback: false }],
+      // Photos are only picked from the library, so the camera is never asked for.
+      [
+        "expo-image-picker",
+        {
+          photosPermission: "Kumo Agent opens your photos so you can attach images to a message.",
+          cameraPermission: false,
+        },
+      ],
       // Only the Kumo session is kept there, with no biometric prompt.
       ["expo-secure-store", { faceIDPermission: false }],
       [

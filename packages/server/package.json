@@ -1,7 +1,7 @@
 {
   "name": "@getpaseo/server",
   "version": "0.17.4-kumo.14",
-  "description": "Paseo backend server",
+  "description": "Kumo Agent backend server",
   "license": "Apache-2.0",
   "files": [
     "dist/server",

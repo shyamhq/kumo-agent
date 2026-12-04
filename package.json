@@ -2,7 +2,7 @@
   "name": "paseo",
   "version": "0.17.4-kumo.14",
   "private": true,
-  "description": "Paseo: voice-controlled development environment for local AI coding agents",
+  "description": "Kumo Agent: run Claude Code, Codex and other coding agents on your Kumo computer and follow them from your phone or browser",
   "keywords": [
     "development",
     "mcp",
@@ -10,7 +10,7 @@
     "voice",
     "voice-assistant"
   ],
-  "homepage": "https://paseo.sh",
+  "homepage": "https://kumo.computer",
   "license": "Apache-2.0",
   "author": {
     "name": "Mohamed Boudra",
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/getpaseo/paseo.git"
+    "url": "https://github.com/shyamhq/kumo-agent.git"
   },
   "workspaces": [
     "plugins",

@@ -24,33 +24,7 @@ async function resolveAndroidManifest() {
   return exp._internal.modResults.android.manifest.manifest;
 }
 
-describe("Android app config", () => {
-  it("installs on devices without a camera", async () => {
-    const manifest = await resolveAndroidManifest();
-    const permissions = (manifest["uses-permission"] ?? []).map(
-      (entry: ManifestEntry) => entry.$["android:name"],
-    );
-    const features = (manifest["uses-feature"] ?? []).map((entry: ManifestEntry) => entry.$);
-
-    expect(permissions).toContain("android.permission.CAMERA");
-    expect(features).toEqual(
-      expect.arrayContaining([
-        { "android:name": "android.hardware.camera", "android:required": "false" },
-        { "android:name": "android.hardware.camera.autofocus", "android:required": "false" },
-      ]),
-    );
-  }, 30_000);
-});
-
-it("follows system rotation on Android", async () => {
-  const manifest = await resolveAndroidManifest();
-  const activity = manifest.application[0].activity.find(
-    (entry: ManifestEntry) => entry.$["android:name"] === ".MainActivity",
-  );
-  expect(activity.$["android:screenOrientation"]).toBe("unspecified");
-}, 30_000);
-
-it("allows all orientations on iPhone and iPad", async () => {
+async function resolveIosInfoPlist() {
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -63,18 +37,50 @@ it("allows all orientations on iPhone and iPad", async () => {
       platforms: ["ios"],
       assertMissingModProviders: false,
     });
-    const plist = exp._internal.modResults.ios.infoPlist;
-    const orientations = [
-      "UIInterfaceOrientationPortrait",
-      "UIInterfaceOrientationPortraitUpsideDown",
-      "UIInterfaceOrientationLandscapeLeft",
-      "UIInterfaceOrientationLandscapeRight",
-    ];
-    expect(plist.UISupportedInterfaceOrientations).toEqual(orientations);
-    expect(plist["UISupportedInterfaceOrientations~ipad"]).toEqual(orientations);
+    return exp._internal.modResults.ios.infoPlist;
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+// Pairing by QR code is gone (#14), so the app must not ask for the camera.
+it("asks for no camera on Android", async () => {
+  const manifest = await resolveAndroidManifest();
+  const camera = (manifest["uses-permission"] ?? []).filter(
+    (entry: ManifestEntry) => entry.$["android:name"] === "android.permission.CAMERA",
+  );
+  // A library's own CAMERA is merged in at build time unless it is marked for removal.
+  expect(camera.map((entry: ManifestEntry) => entry.$["tools:node"])).toEqual(["remove"]);
+}, 30_000);
+
+it("follows system rotation on Android", async () => {
+  const manifest = await resolveAndroidManifest();
+  const activity = manifest.application[0].activity.find(
+    (entry: ManifestEntry) => entry.$["android:name"] === ".MainActivity",
+  );
+  expect(activity.$["android:screenOrientation"]).toBe("unspecified");
+}, 30_000);
+
+// App Review reads every purpose string and background mode against what the app does.
+it("asks iOS only for what Kumo Agent uses", async () => {
+  const plist = await resolveIosInfoPlist();
+  expect(plist.NSCameraUsageDescription).toBeUndefined();
+  for (const [key, value] of Object.entries(plist)) {
+    if (key.endsWith("UsageDescription")) expect(value).toMatch(/^Kumo Agent /);
+  }
+  expect(plist.UIBackgroundModes ?? []).not.toContain("audio");
+}, 30_000);
+
+it("allows all orientations on iPhone and iPad", async () => {
+  const plist = await resolveIosInfoPlist();
+  const orientations = [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationPortraitUpsideDown",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight",
+  ];
+  expect(plist.UISupportedInterfaceOrientations).toEqual(orientations);
+  expect(plist["UISupportedInterfaceOrientations~ipad"]).toEqual(orientations);
 }, 30_000);
 
 // Scene startup is the integration boundary for the iOS keyboard window.
