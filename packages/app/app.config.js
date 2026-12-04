@@ -60,6 +60,11 @@ export default {
     name: variant.name,
     slug: "kumo-agent",
     version: nativeReleaseVersion.appVersion,
+    // Over-the-air JS updates (EAS Update). An update reaches only builds whose native code hashes
+    // the same: appVersion would not do, because it stays X.Y.Z across kumo.N builds whose native
+    // code differs. docs/release.md says when a change needs a build instead.
+    runtimeVersion: { policy: "fingerprint" },
+    updates: { url: "https://u.expo.dev/147fd3ff-2e75-45f8-b699-d72f20cf2bc6" },
     orientation: "default",
     icon: "./assets/images/icon.png",
     // Kumo sign-in returns here (kumo-agent://oauth), registered with Kumo's Clerk client.

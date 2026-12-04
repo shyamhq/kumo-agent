@@ -5,6 +5,7 @@
   },
   "build": {
     "development": {
+      "channel": "development",
       "developmentClient": true,
       "distribution": "internal",
       "env": {
@@ -15,6 +16,7 @@
       }
     },
     "production": {
+      "channel": "production",
       "ios": {
         "image": "macos-tahoe-26.6-xcode-27.1"
       },

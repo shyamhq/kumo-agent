@@ -43,6 +43,16 @@ async function resolveIosInfoPlist() {
   }
 }
 
+// Installed apps take JS updates from EAS Update. A release's version bump must not change the
+// fingerprint, or its update would reach no installed app (docs/release.md, "Phones").
+it("takes over-the-air updates across kumo.N releases", async () => {
+  const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
+  expect(exp.updates?.url).toBe(`https://u.expo.dev/${exp.extra?.eas?.projectId}`);
+  expect(exp.runtimeVersion).toEqual({ policy: "fingerprint" });
+  expect(require("./fingerprint.config.js").sourceSkips).toContain("ExpoConfigVersions");
+  expect(require("./eas.json").build.production.channel).toBe("production");
+}, 30_000);
+
 // Pairing by QR code is gone (#14), so the app must not ask for the camera.
 it("asks for no camera on Android", async () => {
   const manifest = await resolveAndroidManifest();
