@@ -1,5 +1,12 @@
-// Every kumo.N release bumps the app's version and build number. Those don't change the native
-// code a JS update needs, so they stay out of the fingerprint: otherwise each release would get a
-// new runtime version that no installed app has, and its update would reach no phone.
+// Which builds an over-the-air update may reach (docs/release.md, "Phones"). The fingerprint must
+// change only when native code does: otherwise a release gets a runtime version no installed app
+// has, and its update reaches no phone.
 /** @type {import("expo/fingerprint").Config} */
-module.exports = { sourceSkips: ["ExpoConfigVersions"] };
+module.exports = {
+  // Every kumo.N bumps the version and build number, and scripts change for tooling; neither
+  // changes the native code an update needs.
+  sourceSkips: ["ExpoConfigVersions", "PackageJsonScriptsAll"],
+  // Pod install writes the markdown grammars here on the build machine only, so a fingerprint
+  // computed locally for `eas update` would never match the build's.
+  ignorePaths: ["../react-native-enriched-markdown/cpp/highlight/vendor/generated-*/**/*"],
+};

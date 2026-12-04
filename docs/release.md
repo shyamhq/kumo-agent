@@ -47,32 +47,44 @@ upstream code. Natively it numbers like a beta of `X.Y.Z` (`packages/app/native-
    all seven tarballs from the release in one `npm install`. A computer picks the new version up
    when its owner presses Update in the Apps window.
 
-5. **Phones.** Every release gets the computer packages above. Phones get it in one of two ways,
-   from `packages/app`, and `npx eas-cli fingerprint:compare` says which:
-   - **Only JavaScript changed** (the fingerprint matches the build in the App Store): publish an
-     over-the-air update. Installed apps download it on launch and run it on the next launch.
+5. **Phones.** Every release gets the computer packages above. Phones get it in one of two ways.
+   From `packages/app`, compare this checkout with the build the App Store serves now (its EAS
+   build ID is in `npx eas-cli build:list --platform ios`, matched by build number to App Store
+   Connect; not a newer build still in review):
+
+   ```bash
+   npx eas-cli fingerprint:compare --build-id <live build id> --environment production
+   ```
+
+   - **The fingerprints match: only JavaScript changed.** Rebuild the workspace packages the app
+     bundles from (an EAS build does this itself; a local update doesn't), then publish an
+     over-the-air update. Installed apps download it at launch and run it from their next cold
+     start.
 
      ```bash
-     npx eas-cli update --channel production --platform ios --message "X.Y.Z-kumo.N"
+     npm run build:app-deps   # from the repo root
+     npx eas-cli update --channel production --environment production --platform ios --message "X.Y.Z-kumo.N"
      ```
 
-   - **Native code changed** (a permission, a native module, an Expo SDK upgrade, a config plugin):
-     an update would reach no phone, because no installed app has that fingerprint. Build and
-     submit, then send it for App Review in App Store Connect:
+   - **They differ: native code changed** (a permission, a native module, an Expo SDK upgrade, a
+     config plugin). An update would reach no phone, because no installed app has that
+     fingerprint. Build and submit, then send the build for App Review in App Store Connect:
 
      ```bash
      npx eas-cli build -p ios --profile production
      npx eas-cli submit -p ios --latest
      ```
 
-   A bad update is undone with `npx eas-cli update:rollback`. Apple allows JavaScript updates
-   that fix and improve the app; one that changes what the app is for, or needs a new permission,
-   goes through review as a build.
+   `npx eas-cli update:rollback` undoes a bad update. An update may fix bugs and polish what is
+   there. A new feature, or anything that changes what the app is for, ships as a build through
+   review (App Review Guidelines 2.5.2; Apple Developer Program License Agreement 3.3.1(B)).
 
 ## Mobile
 
 The app's runtime version is a fingerprint of its native code (`runtimeVersion` in
-`packages/app/app.config.js`); `packages/app/fingerprint.config.js` keeps the version and build
-number out of it, so a release's bump alone never strands installed apps. Phones and computers
+`packages/app/app.config.js`). `packages/app/fingerprint.config.js` keeps the version, build
+number and package scripts out of it, so a release's bump alone never strands installed apps, and
+leaves out the grammars pod install generates only on the build machine, so a local `eas update`
+computes the same runtime version as the build. Phones and computers
 update on their own schedules, so a new app must work with an older kumo-agent server and the
 other way round.
