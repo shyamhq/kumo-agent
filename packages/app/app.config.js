@@ -67,7 +67,7 @@ export default {
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     ios: {
-      supportsTablet: true,
+      supportsTablet: false,
       infoPlist: {
         NSMicrophoneUsageDescription:
           "Kumo Agent uses the microphone when you speak a message to your agents instead of typing it.",
