@@ -4,6 +4,10 @@ import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.j
 import { ClaudeAgentClient } from "./agent.js";
 import type { ClaudeQueryFactory } from "./query.js";
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 const LIMIT = "You've hit your session limit · resets 5:20pm (Asia/Singapore)";
 
 interface ScriptedTurn {
@@ -160,10 +164,6 @@ test("a turn Claude Code ends on an API error fails with the error, shown once",
   expect(assistantTexts(next)).toEqual(["Done."]);
 });
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 test("on Kumo, Claude's 'not logged in' points to Kumo's Settings › AI", async () => {
   const notLoggedIn = { errorReply: "Not logged in · Please run /login", isError: true };
 
@@ -177,6 +177,7 @@ test("on Kumo, Claude's 'not logged in' points to Kumo's Settings › AI", async
     type: "turn_failed",
     error: expect.stringContaining("Settings › AI"),
   });
+  expect(assistantTexts(onKumo)).toEqual([]);
 });
 
 test("a failed turn retains its final token counts and cost", async () => {

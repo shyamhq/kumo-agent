@@ -1600,9 +1600,6 @@ export function readEventIdentifiers(message: SDKMessage): EventIdentifiers {
   };
 }
 
-const KUMO_LOGIN_HINT =
-  "Claude isn't signed in on this computer. In Kumo, open Settings › AI, add a Claude Code token or an Anthropic API key, then start a new agent.";
-
 export class ClaudeAgentClient implements AgentClient {
   private readonly discoverModels: typeof discoverClaudeModels;
   readonly provider = "claude" as const;
@@ -4234,11 +4231,11 @@ class ClaudeAgentSession implements AgentSession {
     errorMessage: string,
   ): Extract<AgentStreamEvent, { type: "turn_failed" }> {
     const trimmed = errorMessage.trim();
-    // On Kumo, `/login` can't run in this chat: the plugins/kumo hook gives each new agent the keys
-    // saved in Kumo's Settings › AI, so send people there.
+    // On Kumo, `/login` can't run in this chat: the plugins/kumo hook gives each agent, as it
+    // opens (a reload included), the keys saved in Kumo's Settings › AI, so send people there.
     const normalized =
       /\bnot logged in\b/i.test(trimmed) && readKumoComputer(process.env.PUBLIC_URL)
-        ? KUMO_LOGIN_HINT
+        ? "Claude isn't signed in on this computer. In Kumo, open Settings › AI and connect your Claude subscription or add an Anthropic API key, then reload this agent."
         : trimmed || "Claude run failed";
     const exitCodeMatch = normalized.match(/\bcode\s+(\d+)\b/i);
     const code = exitCodeMatch ? exitCodeMatch[1] : undefined;
