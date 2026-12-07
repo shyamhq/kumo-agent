@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.js";
 import { ClaudeAgentClient } from "./agent.js";
@@ -158,6 +158,25 @@ test("a turn Claude Code ends on an API error fails with the error, shown once",
   // The session keeps working after a failed turn.
   expect(terminal(next)).toMatchObject({ type: "turn_completed" });
   expect(assistantTexts(next)).toEqual(["Done."]);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+test("on Kumo, Claude's 'not logged in' points to Kumo's Settings › AI", async () => {
+  const notLoggedIn = { errorReply: "Not logged in · Please run /login", isError: true };
+
+  vi.stubEnv("PUBLIC_URL", "");
+  const [elsewhere] = await runTurns([notLoggedIn]);
+  expect(terminal(elsewhere)).toMatchObject({ error: "Not logged in · Please run /login" });
+
+  vi.stubEnv("PUBLIC_URL", "https://6767--kumox-sg-rustic-jackal.mykumo.xyz");
+  const [onKumo] = await runTurns([notLoggedIn]);
+  expect(terminal(onKumo)).toMatchObject({
+    type: "turn_failed",
+    error: expect.stringContaining("Settings › AI"),
+  });
 });
 
 test("a failed turn retains its final token counts and cost", async () => {

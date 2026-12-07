@@ -173,6 +173,7 @@ import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
+import { readKumoComputer } from "../../../kumo-computer.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -1598,6 +1599,9 @@ export function readEventIdentifiers(message: SDKMessage): EventIdentifiers {
     ]),
   };
 }
+
+const KUMO_LOGIN_HINT =
+  "Claude isn't signed in on this computer. In Kumo, open Settings › AI, add a Claude Code token or an Anthropic API key, then start a new agent.";
 
 export class ClaudeAgentClient implements AgentClient {
   private readonly discoverModels: typeof discoverClaudeModels;
@@ -4229,7 +4233,13 @@ class ClaudeAgentSession implements AgentSession {
   private buildTurnFailedEvent(
     errorMessage: string,
   ): Extract<AgentStreamEvent, { type: "turn_failed" }> {
-    const normalized = errorMessage.trim() || "Claude run failed";
+    const trimmed = errorMessage.trim();
+    // On Kumo, `/login` can't run in this chat: the plugins/kumo hook gives each new agent the keys
+    // saved in Kumo's Settings › AI, so send people there.
+    const normalized =
+      /\bnot logged in\b/i.test(trimmed) && readKumoComputer(process.env.PUBLIC_URL)
+        ? KUMO_LOGIN_HINT
+        : trimmed || "Claude run failed";
     const exitCodeMatch = normalized.match(/\bcode\s+(\d+)\b/i);
     const code = exitCodeMatch ? exitCodeMatch[1] : undefined;
     const diagnostic = this.getRecentStderrDiagnostic();
