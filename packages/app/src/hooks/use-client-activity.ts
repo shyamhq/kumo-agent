@@ -69,9 +69,10 @@ export function useClientActivity({
     const handleVisibilityChange = () => {
       const visible = document.visibilityState === "visible";
       const { changed } = tracker.notifyAppVisibility(visible);
-      if (changed && visible) {
-        tracker.maybeSendImmediateHeartbeat();
-      }
+      if (!changed) return;
+      // Told once on hiding, since the periodic heartbeat waits for the tab to come back.
+      if (visible) tracker.maybeSendImmediateHeartbeat();
+      else tracker.sendHeartbeat();
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -129,7 +130,12 @@ export function useClientActivity({
     const start = () => {
       if (intervalId) clearInterval(intervalId);
       tracker.sendHeartbeat();
-      intervalId = setInterval(() => tracker.sendHeartbeat(), HEARTBEAT_INTERVAL_MS);
+      intervalId = setInterval(() => {
+        // A hidden browser tab stays quiet: a Kumo computer sleeps once nothing reaches it.
+        // Electron keeps reporting, since it tracks OS-wide presence while in the background.
+        if (isWeb && !getIsElectron() && document.visibilityState === "hidden") return;
+        tracker.sendHeartbeat();
+      }, HEARTBEAT_INTERVAL_MS);
     };
 
     const stop = () => {
