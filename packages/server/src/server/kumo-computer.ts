@@ -16,3 +16,17 @@ export function readKumoComputer(publicUrl: string | undefined): KumoComputer | 
   const match = /^https:\/\/\d+--(([^./]+)\.[^/]+)\/?$/.exec(publicUrl ?? "");
   return match ? { host: match[1], handle: match[2] } : null;
 }
+
+/**
+ * Agent37 sleeps an idle Kumo computer, and an agent's work only reaches out, so while `isBusy()`
+ * this pings the computer's own Agent37 address (the hostname is the instance id). Returns the stop.
+ */
+export function keepKumoComputerAwake(isBusy: () => boolean, hostname: string): () => void {
+  const url = `https://kw-${hostname}.agent37.app/`;
+  // Under Agent37's shortest idle timeout (5 min), so one missed ping still leaves a margin.
+  const timer = setInterval(() => {
+    if (isBusy()) fetch(url, { method: "HEAD" }).catch(() => undefined);
+  }, 2 * 60_000);
+  timer.unref();
+  return () => clearInterval(timer);
+}
