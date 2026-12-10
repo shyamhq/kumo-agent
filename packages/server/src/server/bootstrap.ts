@@ -1,4 +1,6 @@
+import os from "node:os";
 import { unarchiveWorkspaceAgents } from "./workspace-archive-service.js";
+import { keepKumoComputerAwake, readKumoComputer } from "./kumo-computer.js";
 import { createRestartRecovery } from "./agent/restart-recovery/index.js";
 import { sendPromptToAgent, unarchiveAgentState } from "./agent/agent-prompt.js";
 import { createChangeRequestWatches } from "./agent/change-request-watches/index.js";
@@ -858,6 +860,7 @@ export async function createPaseoDaemon(
   mountWebUi(app, config, logger);
 
   let localCredential: string | null = null;
+  let stopKeepingAwake = () => {};
   const daemonAuth = { ...config.auth, localCredential: () => localCredential };
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
@@ -2028,6 +2031,15 @@ export async function createPaseoDaemon(
       // model loading doesn't block the server from accepting connections.
       speechService.start();
       scriptHealthMonitor.start();
+      if (readKumoComputer(process.env.PUBLIC_URL)) {
+        stopKeepingAwake = keepKumoComputerAwake(
+          () =>
+            agentManager
+              .listAgents({ includeInternal: true })
+              .some((agent) => agentManager.hasInFlightRun(agent.id)),
+          os.hostname(),
+        );
+      }
     } catch (error) {
       localCredential = null;
       await deleteLocalCredential(config.paseoHome);
@@ -2058,6 +2070,7 @@ export async function createPaseoDaemon(
     await hubRelationships.stop();
     workspaceReconciliation.dispose();
     scriptHealthMonitor.stop();
+    stopKeepingAwake();
     unsubscribeIdleRuntimeCleanup();
     await idleRuntimeCleanup.close();
     // Freeze both ingress and registration before taking the agent closure snapshot.
