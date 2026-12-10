@@ -26,13 +26,10 @@ describe("readKumoComputer", () => {
 describe("keepKumoComputerAwake", () => {
   test("pings the computer's own Agent37 address only while busy", () => {
     vi.useFakeTimers();
-    let busy = true;
     const pinged: string[] = [];
-    const stop = keepKumoComputerAwake(
-      () => busy,
-      "ab12cd34ef",
-      async (url) => pinged.push(url),
-    );
+    vi.stubGlobal("fetch", async (url: string) => pinged.push(url));
+    let busy = true;
+    const stop = keepKumoComputerAwake(() => busy, "ab12cd34ef");
 
     vi.advanceTimersByTime(2 * 60_000);
     busy = false;
@@ -43,5 +40,6 @@ describe("keepKumoComputerAwake", () => {
 
     expect(pinged).toEqual(["https://kw-ab12cd34ef.agent37.app/"]);
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 });
