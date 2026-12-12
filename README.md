@@ -2,8 +2,9 @@
 
 kumo-agent is the coding-agent app of [Kumo](https://kumo.computer), the computer in the cloud for you,
 your team and your AI agents. It runs Claude Code, Codex, OpenCode and other agents on a Kumo
-computer, with sessions, worktrees, an editor, terminals, diffs and pull requests in one window, and
-it opens as the **Agents** window inside Kumo OS.
+computer, with sessions, worktrees, an editor, terminals, diffs and pull requests in one window,
+opened in a browser at the computer's `https://6868--<handle>.<zone>` or in the Kumo Agent iPhone
+app.
 
 It is a hard fork of [Paseo](https://github.com/getpaseo/paseo) by Mohamed Boudra. It has its own
 team, goals and releases: there are no merges from upstream, and changes worth having are
@@ -14,8 +15,8 @@ re-implemented here.
 - Each Kumo computer has kumo-agent baked into its image and runs its daemon as a systemd service,
   updated to the version Kumo names. Kumo's sign-in gate sits in front of it, so there is no
   pairing, relay or password to set up.
-- Kumo OS shows the daemon's web UI in a window. The page connects back to the daemon that served
-  it, and names the host by the computer's handle.
+- The daemon serves its own web UI. The page connects back to the daemon that served it, and names
+  the host by the computer's handle.
 - Kumo gives agents its own instructions and MCP servers. Each agent signs in on the computer with
   its own command (`claude` then `/login`, `codex login`).
 

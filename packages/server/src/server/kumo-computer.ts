@@ -4,8 +4,6 @@
 export interface KumoComputer {
   /** What people call the computer, e.g. `kumox-sg-rustic-jackal`. */
   handle: string;
-  /** `<handle>.<zone>`; each of its addresses is `<prefix>--` on it. */
-  host: string;
 }
 
 /**
@@ -13,8 +11,8 @@ export interface KumoComputer {
  * `PUBLIC_URL=https://<port>--<handle>.<zone>`. Null anywhere else.
  */
 export function readKumoComputer(publicUrl: string | undefined): KumoComputer | null {
-  const match = /^https:\/\/\d+--(([^./]+)\.[^/]+)\/?$/.exec(publicUrl ?? "");
-  return match ? { host: match[1], handle: match[2] } : null;
+  const match = /^https:\/\/\d+--([^./]+)\.[^/]+\/?$/.exec(publicUrl ?? "");
+  return match ? { handle: match[1] } : null;
 }
 
 /**

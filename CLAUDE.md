@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-## kumo-agent runs under Kumo OS
+## kumo-agent runs on Kumo
 
-This repo is **kumo-agent**, a fork of [Paseo](https://github.com/getpaseo/paseo) that runs under
-**Kumo OS** ([kumo.computer](https://kumo.computer)), a computer in the cloud for you, your team and
+This repo is **kumo-agent**, a fork of [Paseo](https://github.com/getpaseo/paseo) that runs on
+**Kumo** ([kumo.computer](https://kumo.computer)), a computer in the cloud for you, your team and
 your AI agents. It is a hard fork: no git merges from upstream. Every few months an agent reads the
 PRs Paseo merged since the last pass and re-implements what we want. Everything below this section
 is Paseo's own guidance and still applies, except release, deploy and store publishing: those steps
@@ -21,12 +21,11 @@ How it runs under Kumo:
   `PASEO_CORS_ORIGINS` an allowed origin matching the preview address, `PUBLIC_URL` that address,
   `PASEO_WEB_UI_ENABLED` on, `PASEO_DICTATION_ENABLED` and `PASEO_VOICE_MODE_ENABLED` off, and the
   daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces it. Get
-  any of these wrong and the web app can't load or connect. The daemon also reads `PUBLIC_URL` so
-  that only that computer's Kumo OS (`https://os--<handle>.<zone>`) may frame the web UI; without
-  it, `frame-ancestors 'self'`. From the same address it names the host by the
-  computer's handle (its Linux hostname is a random container id), and a blank directory search
-  (Add project) lists `~/workspace` and its projects (`handleDirectorySuggestionsRequest` in
-  `packages/server/src/server/session.ts`).
+  any of these wrong and the web app can't load or connect. People open the web UI directly at
+  `https://6868--<handle>.<zone>`, and only its own origin may frame it (`frame-ancestors 'self'`).
+  From `PUBLIC_URL` the daemon names the host by the computer's handle (its Linux hostname is a
+  random container id), and a blank directory search (Add project) lists `~/workspace` and its
+  projects (`handleDirectorySuggestionsRequest` in `packages/server/src/server/session.ts`).
 - Each time the worker starts, it writes Kumo's MCP servers into the agent CLIs' own config
   (e.g. `~/.claude.json`, `~/.codex/config.toml`): `kumo` always, `kumo-chrome` and
   `kumo-connected-apps` only when the computer has them. The `kumo` and `kumo-connected-apps`

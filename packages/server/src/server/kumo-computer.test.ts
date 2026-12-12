@@ -5,12 +5,9 @@ describe("readKumoComputer", () => {
   test.each([
     [
       "https://6868--kumox-sg-rustic-jackal.staging.mykumo.xyz",
-      { handle: "kumox-sg-rustic-jackal", host: "kumox-sg-rustic-jackal.staging.mykumo.xyz" },
+      { handle: "kumox-sg-rustic-jackal" },
     ],
-    [
-      "https://6868--deep-badger.mykumo.xyz/",
-      { handle: "deep-badger", host: "deep-badger.mykumo.xyz" },
-    ],
+    ["https://6868--deep-badger.mykumo.xyz/", { handle: "deep-badger" }],
   ])("reads the computer from %s", (publicUrl, computer) => {
     expect(readKumoComputer(publicUrl)).toEqual(computer);
   });
