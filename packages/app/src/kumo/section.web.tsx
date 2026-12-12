@@ -1,5 +1,17 @@
-/** The web UI and the desktop app reach kumo-agent another way: Kumo is a phone-only host source. */
+import { useEffect } from "react";
+import { getHostRuntimeStore, readInitialDaemonConnectionHint } from "@/runtime/host-runtime";
+import { reloadWhenKumoGateRefuses } from "./gate";
+
+/**
+ * The web UI and the desktop app list no Kumo computers: Kumo is a phone-only host source. A page
+ * a daemon served (it carries a connection hint) may sit behind Kumo's gate, so it watches for the
+ * gate's hour running out.
+ */
 export function KumoSync() {
+  useEffect(() => {
+    if (readInitialDaemonConnectionHint() === null) return;
+    return reloadWhenKumoGateRefuses(getHostRuntimeStore());
+  }, []);
   return null;
 }
 

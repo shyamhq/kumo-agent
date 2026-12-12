@@ -26,7 +26,6 @@ describe("readKumoInstructions", () => {
     expect(await readKumoInstructions(home)).toBeNull();
   });
 
-  // The worker writes an empty file on a computer with neither a browser nor a public address.
   it("returns null for an empty file", async () => {
     await mkdir(join(home, ".kumo"), { recursive: true });
     await writeFile(join(home, ".kumo", "computer.md"), "\n");

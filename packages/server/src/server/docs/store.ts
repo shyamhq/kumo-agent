@@ -13,7 +13,7 @@ import {
   type DocPerson,
 } from "@getpaseo/protocol/docs/types";
 import { writeJsonFileAtomic } from "../atomic-file.js";
-import { readKumoComputer } from "../kumo-computer.js";
+import { readKumoHandle } from "../kumo-computer.js";
 
 export interface PublishInput {
   title: string;
@@ -163,6 +163,6 @@ function isRoot(comments: readonly DocComment[], id: string): boolean {
 
 /** Where people open a doc: the daemon's own Kumo address, or null off Kumo (no address to share). */
 export function docUrl(docId: string, publicUrl = process.env.PUBLIC_URL): string | null {
-  if (!publicUrl || !readKumoComputer(publicUrl)) return null;
+  if (!publicUrl || !readKumoHandle(publicUrl)) return null;
   return new URL(`/docs/${docId}`, publicUrl).href;
 }

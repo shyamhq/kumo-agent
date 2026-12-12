@@ -50,9 +50,8 @@ upstream code. Natively it numbers like a beta of `X.Y.Z` (`packages/app/native-
    fly secrets set --app kumo-control KUMO_AGENT_VERSION=X.Y.Z-kumo.N
    ```
 
-   Each computer's updater, `kumo-update`, checks every 5 minutes and at boot, installs all seven
-   tarballs from the release in one `npm install`, and restarts kumo-agent once no agent is working
-   on it (or at its next start). Rolling back is setting the older version.
+   Computers pick it up on their own; kumo-computer's `agents/operations.md` says how. Rolling back
+   is setting the older version.
 
 5. **Phones.** Every release gets the computer packages above. Phones get it in one of two ways.
    From `packages/app`, compare this checkout with the build the App Store serves now (its EAS

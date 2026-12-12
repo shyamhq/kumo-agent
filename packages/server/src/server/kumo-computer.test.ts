@@ -1,21 +1,18 @@
 import { describe, expect, test, vi } from "vitest";
-import { keepKumoComputerAwake, readKumoComputer } from "./kumo-computer.js";
+import { keepKumoComputerAwake, readKumoHandle } from "./kumo-computer.js";
 
-describe("readKumoComputer", () => {
+describe("readKumoHandle", () => {
   test.each([
-    [
-      "https://6868--kumox-sg-rustic-jackal.staging.mykumo.xyz",
-      { handle: "kumox-sg-rustic-jackal" },
-    ],
-    ["https://6868--deep-badger.mykumo.xyz/", { handle: "deep-badger" }],
-  ])("reads the computer from %s", (publicUrl, computer) => {
-    expect(readKumoComputer(publicUrl)).toEqual(computer);
+    ["https://6868--kumox-sg-rustic-jackal.staging.mykumo.xyz", "kumox-sg-rustic-jackal"],
+    ["https://6868--deep-badger.mykumo.xyz/", "deep-badger"],
+  ])("reads the handle from %s", (publicUrl, handle) => {
+    expect(readKumoHandle(publicUrl)).toBe(handle);
   });
 
   test.each([undefined, "", "http://6868--deep-badger.mykumo.xyz", "https://example.com"])(
     "is null off Kumo (%s)",
     (publicUrl) => {
-      expect(readKumoComputer(publicUrl)).toBeNull();
+      expect(readKumoHandle(publicUrl)).toBeNull();
     },
   );
 });

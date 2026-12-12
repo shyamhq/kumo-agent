@@ -266,7 +266,7 @@ import {
   searchDirectoryEntries,
   WORKSPACE_SEARCH_HIDDEN_DIRECTORIES,
 } from "../utils/directory-suggestions.js";
-import { readKumoComputer } from "./kumo-computer.js";
+import { readKumoHandle } from "./kumo-computer.js";
 import type { CheckoutDiffManager } from "./checkout-diff-manager.js";
 import type { Resolvable } from "./speech/provider-resolver.js";
 import type { SpeechReadinessSnapshot } from "./speech/speech-runtime.js";
@@ -5792,7 +5792,7 @@ export class Session {
       // A Kumo computer keeps its projects in ~/workspace, so a blank search lists them, as if
       // the user had typed that path, one level deep: the projects, not the folders inside them.
       const listsKumoWorkspace =
-        !searchesWorkspace && !query.trim() && readKumoComputer(process.env.PUBLIC_URL) !== null;
+        !searchesWorkspace && !query.trim() && readKumoHandle(process.env.PUBLIC_URL) !== null;
       // readdir on TCC-protected folders under ~/Library blocks forever for a process that cannot
       // show a consent prompt, and each blocked call holds a libuv threadpool thread.
       const excludedDiscoveryPaths =

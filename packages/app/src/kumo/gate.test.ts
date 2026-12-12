@@ -1,24 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostRuntimeConnectionStatus, HostRuntimeSnapshot } from "@/runtime/host-runtime";
-import type { HostProfile } from "@/types/host-connection";
+import type { HostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import { reloadWhenKumoGateRefuses } from "./gate";
 
-/** One host whose status the test sets, and the listener the watcher subscribed. */
-function oneHost(status: HostRuntimeConnectionStatus) {
+/** One host with the given status, and the listener the watcher subscribed. */
+function oneHost(connectionStatus: HostRuntimeConnectionStatus) {
   let listener = () => {};
-  const store = {
-    status,
-    getHosts: () => [{ serverId: "s1" } as HostProfile],
-    getSnapshot: () => ({ connectionStatus: store.status }) as HostRuntimeSnapshot,
+  return {
+    getHosts: () => [{ serverId: "s1" }],
+    getSnapshot: () => ({ connectionStatus }),
     subscribeAll(next: () => void) {
       listener = next;
       return () => {};
     },
     notify: () => listener(),
   };
-  return store;
 }
 
+// An opaqueredirect Response cannot be constructed, so the fake answers with its type alone.
 const answer = (type: ResponseType) => vi.fn(async () => ({ type }) as Response);
 
 describe("reloadWhenKumoGateRefuses", () => {
@@ -28,7 +26,7 @@ describe("reloadWhenKumoGateRefuses", () => {
     vi.stubGlobal("fetch", answer("opaqueredirect"));
     const store = oneHost("error");
     const reload = vi.fn();
-    reloadWhenKumoGateRefuses(store, true, reload);
+    reloadWhenKumoGateRefuses(store, reload);
 
     store.notify();
 
@@ -40,7 +38,7 @@ describe("reloadWhenKumoGateRefuses", () => {
     vi.stubGlobal("fetch", fetch);
     const store = oneHost("offline");
     const reload = vi.fn();
-    reloadWhenKumoGateRefuses(store, true, reload);
+    reloadWhenKumoGateRefuses(store, reload);
 
     store.notify();
 
@@ -48,15 +46,13 @@ describe("reloadWhenKumoGateRefuses", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it("asks nothing while connected, or on a page no daemon served", () => {
+  it("asks nothing while connected", () => {
     const fetch = answer("opaqueredirect");
     vi.stubGlobal("fetch", fetch);
-    const online = oneHost("online");
-    reloadWhenKumoGateRefuses(online, true, vi.fn());
-    online.notify();
-    const elsewhere = oneHost("error");
-    reloadWhenKumoGateRefuses(elsewhere, false, vi.fn());
-    elsewhere.notify();
+    const store = oneHost("online");
+    reloadWhenKumoGateRefuses(store, vi.fn());
+
+    store.notify();
 
     expect(fetch).not.toHaveBeenCalled();
   });

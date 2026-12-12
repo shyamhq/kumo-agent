@@ -1,18 +1,14 @@
 // A leaf: host-name.ts brings this file into the supervisor's build (tsconfig.scripts.json, ES2022),
 // so it imports nothing from the daemon, not even types.
 
-export interface KumoComputer {
-  /** What people call the computer, e.g. `kumox-sg-rustic-jackal`. */
-  handle: string;
-}
-
 /**
- * The Kumo computer this daemon runs on, read from the address Kumo gives every app it runs:
- * `PUBLIC_URL=https://<port>--<handle>.<zone>`. Null anywhere else.
+ * The handle (what people call it, e.g. `kumox-sg-rustic-jackal`) of the Kumo computer this daemon
+ * runs on, from `PUBLIC_URL`, which `kumo-agent.service` sets to `https://6868--<handle>.<zone>`.
+ * Null anywhere else.
  */
-export function readKumoComputer(publicUrl: string | undefined): KumoComputer | null {
+export function readKumoHandle(publicUrl: string | undefined): string | null {
   const match = /^https:\/\/\d+--([^./]+)\.[^/]+\/?$/.exec(publicUrl ?? "");
-  return match ? { handle: match[1] } : null;
+  return match ? match[1] : null;
 }
 
 /**

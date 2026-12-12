@@ -16,10 +16,11 @@ re-implemented here.
   updated to the version Kumo names. Kumo's sign-in gate sits in front of it, so there is no
   pairing, relay or password to set up.
 - The daemon serves its own web UI. The page connects back to the daemon that served it, and names
-  the host by the computer's handle. When the gate's hour runs out, the page reloads through Kumo's
-  sign-in on its own (`packages/app/src/kumo/gate.ts`).
-- Kumo gives agents its own instructions and MCP servers. Each agent signs in on the computer with
-  its own command (`claude` then `/login`, `codex login`).
+  the host by the computer's handle. Once the connection drops after the gate's hour, the page reloads
+  through Kumo's sign-in on its own (`packages/app/src/kumo/gate.ts`).
+- The computer gives agents Kumo's guide (`~/.kumo/computer.md`) and a `kumo-chrome` MCP server for
+  its Chrome. Each agent signs in on the computer with its own command (`claude` then `/login`,
+  `codex login`).
 
 [CLAUDE.md](CLAUDE.md) has the details, including what was cut for Kumo.
 

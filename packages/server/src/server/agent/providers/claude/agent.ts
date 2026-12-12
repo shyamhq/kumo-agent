@@ -173,7 +173,7 @@ import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
-import { readKumoComputer } from "../../../kumo-computer.js";
+import { readKumoHandle } from "../../../kumo-computer.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -4233,7 +4233,7 @@ class ClaudeAgentSession implements AgentSession {
     // On Kumo, `/login` can't run in this chat, so say where it can: Claude's own sign-in, in a
     // terminal on the computer.
     const normalized =
-      /\bnot logged in\b/i.test(trimmed) && readKumoComputer(process.env.PUBLIC_URL)
+      /\bnot logged in\b/i.test(trimmed) && readKumoHandle(process.env.PUBLIC_URL)
         ? "Claude isn't signed in on this computer. Open a terminal here, run `claude` and sign in with `/login`, then reload this agent."
         : trimmed || "Claude run failed";
     const exitCodeMatch = normalized.match(/\bcode\s+(\d+)\b/i);
