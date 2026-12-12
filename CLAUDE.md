@@ -33,12 +33,8 @@ How it runs under Kumo:
   restarts, resuming the chat with the new entries; that ends its background shells and helpers
   (`readUserMcpServers` in `providers/claude/`). Codex and OpenCode agents started before a worker
   restart keep the dead entries.
-- The AI keys the owner saved in Kumo's Settings › AI are in `~/.kumo/ai-credentials.json`, which
-  the worker rewrites. The built-in `kumo` plugin (`plugins/kumo/`) reads it every time a stock
-  Claude or Codex agent opens and adds the keys to its env. Env set for that one agent wins. A
-  profile with its own id is left alone, but env on the stock `claude`/`codex` entry loses to Kumo's
-  keys, so give a custom endpoint its own profile. OpenCode gets none: any launch env would start a
-  separate OpenCode server per agent.
+- Kumo stores no AI keys: each agent signs in on the computer with its own command (`claude` then
+  `/login`, `codex login`), and a Claude that is not signed in says so (`agent.ts`).
 - The worker's `~/.kumo/instructions.md` is written for Kumo's own chat (threads, `@kumo`, a
   `kumo-view` tool these agents don't have), so this daemon doesn't use it. The worker also writes
   `~/.kumo/computer.md`, the computer's browsers and preview links without chat's conventions; the
