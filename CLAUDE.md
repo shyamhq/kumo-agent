@@ -11,17 +11,19 @@ are Paseo's and don't apply here.
 
 How it runs under Kumo:
 
-- Each Kumo computer is an Ubuntu box with a Kumo worker. The worker installs this daemon as a Kumo
-  app (a systemd unit, run as the `dev` user) and keeps it running. This daemon starts its own
-  agents; Kumo's chat agents are separate and run by the worker.
+- Each Kumo computer is an Ubuntu box. Its image bakes this daemon in at `/opt/kumo-agent/<version>`
+  (`current` points at the live one), and `kumo-agent.service`, a systemd unit run as the `dev`
+  user, keeps it running. The box's updater, `kumo-update`, installs the version Kumo's control
+  plane names (`KUMO_AGENT_VERSION`) and makes it current once no agent is working, or at the
+  unit's next start (kumo-computer `fleet/box/`).
 - The browser reaches the daemon at the computer's Kumo preview address, behind Kumo's sign-in
-  gate. The app's catalogue row in Kumo sets it up: the install line runs `paseo daemon config set`
-  for a listen address Kumo's proxy can reach, an allowed origin matching the preview address (the
-  worker passes it to apps as `PUBLIC_URL`), the web UI on, and dictation and voice off; the run line
-  sets the daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces
-  it. Get any of these wrong and the web app can't load or connect. The daemon also
-  reads `PUBLIC_URL` so that only that computer's Kumo OS (`https://os--<handle>.<zone>`) may frame
-  the web UI; without it, `frame-ancestors 'self'`. From the same address it names the host by the
+  gate. The unit sets it up in env: `PASEO_LISTEN` a listen address Kumo's proxy can reach,
+  `PASEO_CORS_ORIGINS` an allowed origin matching the preview address, `PUBLIC_URL` that address,
+  `PASEO_WEB_UI_ENABLED` on, `PASEO_DICTATION_ENABLED` and `PASEO_VOICE_MODE_ENABLED` off, and the
+  daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces it. Get
+  any of these wrong and the web app can't load or connect. The daemon also reads `PUBLIC_URL` so
+  that only that computer's Kumo OS (`https://os--<handle>.<zone>`) may frame the web UI; without
+  it, `frame-ancestors 'self'`. From the same address it names the host by the
   computer's handle (its Linux hostname is a random container id), and a blank directory search
   (Add project) lists `~/workspace` and its projects (`handleDirectorySuggestionsRequest` in
   `packages/server/src/server/session.ts`).
@@ -43,9 +45,9 @@ How it runs under Kumo:
 - Releases are versioned `X.Y.Z-kumo.N`, a version upstream never publishes, so npm can never
   swap in upstream code. A release builds and `npm pack`s the seven packages Paseo's Docker image
   installs (`highlight`, `relay`, `protocol`, `client`, `plugin`, `server` with the web UI and
-  built-in plugins baked in, `cli`) and attaches them to the GitHub Release `vX.Y.Z-kumo.N`. Kumo's
-  apps catalogue installs all seven in one `npm install`, and puts the CLI on the computer's PATH
-  as `kumo-agent` (a second bin of `packages/cli`), so it never takes over upstream Paseo's `paseo`.
+  built-in plugins baked in, `cli`) and attaches them to the GitHub Release `vX.Y.Z-kumo.N`. A Kumo
+  computer installs all seven in one `npm install`, and puts the CLI on its PATH as `kumo-agent` (a
+  second bin of `packages/cli`), so it never takes over upstream Paseo's `paseo`.
 - A person sees **Kumo Agent**, never Paseo: the app's name, icons and in-app mark
   (`packages/app/src/components/icons/kumo-logo.tsx`) are Kumo's, and text a person reads says
   Kumo Agent in every locale (`i18n/resources.test.ts` fails on "Paseo"), and so does what the
@@ -150,7 +152,7 @@ At the start of non-trivial work, list `docs/` and skim anything relevant to the
 | [docs/browser-capture-harness.md](docs/browser-capture-harness.md)   | Real-Electron browser screenshot harness and compositor-surface gotcha                                                         |
 | [docs/android.md](docs/android.md)                                   | App variants, local/cloud builds, EAS workflows, version codes                                                                 |
 | [docs/docker.md](docs/docker.md)                                     | Running the daemon and bundled web UI in Docker, volumes, agent images, security                                               |
-| [docs/release.md](docs/release.md)                                   | Cutting a kumo-agent release: version, pack, GitHub Release, catalogue row, phones (update or build)                           |
+| [docs/release.md](docs/release.md)                                   | Cutting a kumo-agent release: version, pack, GitHub Release, KUMO_AGENT_VERSION, phones (update or build)                      |
 | [docs/terminal-worker.md](docs/terminal-worker.md)                   | Terminal worker process model, socket/record/secret, protocol-bump rule and draining, the worker's file copy, Windows desktop  |
 | [docs/terminal-activity.md](docs/terminal-activity.md)               | Terminal activity indicators — source-agnostic tracker, agent hook reporting, adding a new hook provider                       |
 | [SECURITY.md](SECURITY.md)                                           | Relay threat model, E2E encryption, DNS rebinding, agent auth                                                                  |
