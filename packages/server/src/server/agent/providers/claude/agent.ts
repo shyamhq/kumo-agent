@@ -2743,9 +2743,8 @@ class ClaudeAgentSession implements AgentSession {
     this.notifySubscribers({ type: "turn_started", provider: "claude" });
 
     try {
-      // Kumo's worker writes its MCP entries (`kumo`, `kumo-connected-apps`) with a new port and
-      // token each time it restarts, and a running Claude keeps the dead ones. Changed servers
-      // restart Claude, which resumes this chat with the new ones.
+      // A running Claude reads its user MCP servers once, at start. Changed servers restart
+      // Claude, which resumes this chat with the new ones.
       // ponytail: the restart also ends this chat's background shells and helpers, as turning
       // thinking off or a rewind does. `query.setMcpServers` could swap them live if that bites.
       if (this.query) {

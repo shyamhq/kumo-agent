@@ -26,21 +26,16 @@ How it runs under Kumo:
   From `PUBLIC_URL` the daemon names the host by the computer's handle (its Linux hostname is a
   random container id), and a blank directory search (Add project) lists `~/workspace` and its
   projects (`handleDirectorySuggestionsRequest` in `packages/server/src/server/session.ts`).
-- Each time the worker starts, it writes Kumo's MCP servers into the agent CLIs' own config
-  (e.g. `~/.claude.json`, `~/.codex/config.toml`): `kumo` always, `kumo-chrome` and
-  `kumo-connected-apps` only when the computer has them. The `kumo` and `kumo-connected-apps`
-  entries' port and token change on every worker start (on purpose: a kept token on a fixed port
-  could be collected by another local account). A Claude agent notices on its next message and
-  restarts, resuming the chat with the new entries; that ends its background shells and helpers
-  (`readUserMcpServers` in `providers/claude/`). Codex and OpenCode agents started before a worker
-  restart keep the dead entries.
+- The image seeds one MCP entry, `kumo-chrome` (chrome-devtools-mcp on the computer's one Chrome),
+  into the AI CLIs' own config (`~/.claude.json`, `~/.codex/config.toml`,
+  `~/.config/opencode/opencode.json`) once. From then on that config is the user's: nothing in Kumo
+  rewrites it, and there is no `kumo` MCP server. A Claude agent still restarts, resuming its chat,
+  when `mcpServers` in `~/.claude.json` changes (`readUserMcpServers` in `providers/claude/`).
 - Kumo stores no AI keys: each agent signs in on the computer with its own command (`claude` then
   `/login`, `codex login`), and a Claude that is not signed in says so (`agent.ts`).
-- The worker's `~/.kumo/instructions.md` is written for Kumo's own chat (threads, `@kumo`, a
-  `kumo-view` tool these agents don't have), so this daemon doesn't use it. The worker also writes
-  `~/.kumo/computer.md`, the computer's browsers and preview links without chat's conventions; the
-  `kumo` plugin adds it to the system prompt of every stock Claude, Codex and OpenCode agent on
-  open, the agents the worker gives Kumo's MCP servers to.
+- The worker writes `~/.kumo/computer.md`: the Kumo guide, the computer's one Chrome (the
+  `kumo-chrome` tools) and its preview links. The `kumo` plugin adds it to the system prompt of
+  every stock Claude, Codex and OpenCode agent on open, the agents the image gives `kumo-chrome` to.
 - Releases are versioned `X.Y.Z-kumo.N`, a version upstream never publishes, so npm can never
   swap in upstream code. A release builds and `npm pack`s the seven packages Paseo's Docker image
   installs (`highlight`, `relay`, `protocol`, `client`, `plugin`, `server` with the web UI and
