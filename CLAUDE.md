@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-## kumo-agent runs under Kumo OS
+## kumo-agent runs on Kumo
 
-This repo is **kumo-agent**, a fork of [Paseo](https://github.com/getpaseo/paseo) that runs under
-**Kumo OS** ([kumo.computer](https://kumo.computer)), a computer in the cloud for you, your team and
+This repo is **kumo-agent**, a fork of [Paseo](https://github.com/getpaseo/paseo) that runs on
+**Kumo** ([kumo.computer](https://kumo.computer)), a computer in the cloud for you, your team and
 your AI agents. It is a hard fork: no git merges from upstream. Every few months an agent reads the
 PRs Paseo merged since the last pass and re-implements what we want. Everything below this section
 is Paseo's own guidance and still applies, except release, deploy and store publishing: those steps
@@ -11,45 +11,37 @@ are Paseo's and don't apply here.
 
 How it runs under Kumo:
 
-- Each Kumo computer is an Ubuntu box with a Kumo worker. The worker installs this daemon as a Kumo
-  app (a systemd unit, run as the `dev` user) and keeps it running. This daemon starts its own
-  agents; Kumo's chat agents are separate and run by the worker.
+- Each Kumo computer is an Ubuntu box. Its image bakes this daemon in at `/opt/kumo-agent/<version>`
+  (`current` points at the live one), and `kumo-agent.service`, a systemd unit run as the `dev`
+  user, keeps it running. The box's updater, `kumo-update`, installs the version Kumo's control
+  plane names (`KUMO_AGENT_VERSION`) and makes it current once no agent is working, or at the
+  unit's next start (kumo-computer `fleet/box/`).
 - The browser reaches the daemon at the computer's Kumo preview address, behind Kumo's sign-in
-  gate. The app's catalogue row in Kumo sets it up: the install line runs `paseo daemon config set`
-  for a listen address Kumo's proxy can reach, an allowed origin matching the preview address (the
-  worker passes it to apps as `PUBLIC_URL`), the web UI on, and dictation and voice off; the run line
-  sets the daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces
-  it. Get any of these wrong and the web app can't load or connect. The daemon also
-  reads `PUBLIC_URL` so that only that computer's Kumo OS (`https://os--<handle>.<zone>`) may frame
-  the web UI; without it, `frame-ancestors 'self'`. From the same address it names the host by the
-  computer's handle (its Linux hostname is a random container id), and a blank directory search
-  (Add project) lists `~/workspace` and its projects (`handleDirectorySuggestionsRequest` in
-  `packages/server/src/server/session.ts`).
-- Each time the worker starts, it writes Kumo's MCP servers into the agent CLIs' own config
-  (e.g. `~/.claude.json`, `~/.codex/config.toml`): `kumo` always, `kumo-chrome` and
-  `kumo-connected-apps` only when the computer has them. The `kumo` and `kumo-connected-apps`
-  entries' port and token change on every worker start (on purpose: a kept token on a fixed port
-  could be collected by another local account). A Claude agent notices on its next message and
-  restarts, resuming the chat with the new entries; that ends its background shells and helpers
-  (`readUserMcpServers` in `providers/claude/`). Codex and OpenCode agents started before a worker
-  restart keep the dead entries.
-- The AI keys the owner saved in Kumo's Settings › AI are in `~/.kumo/ai-credentials.json`, which
-  the worker rewrites. The built-in `kumo` plugin (`plugins/kumo/`) reads it every time a stock
-  Claude or Codex agent opens and adds the keys to its env. Env set for that one agent wins. A
-  profile with its own id is left alone, but env on the stock `claude`/`codex` entry loses to Kumo's
-  keys, so give a custom endpoint its own profile. OpenCode gets none: any launch env would start a
-  separate OpenCode server per agent.
-- The worker's `~/.kumo/instructions.md` is written for Kumo's own chat (threads, `@kumo`, a
-  `kumo-view` tool these agents don't have), so this daemon doesn't use it. The worker also writes
-  `~/.kumo/computer.md`, the computer's browsers and preview links without chat's conventions; the
-  `kumo` plugin adds it to the system prompt of every stock Claude, Codex and OpenCode agent on
-  open, the agents the worker gives Kumo's MCP servers to.
+  gate. The unit sets it up in env: `PASEO_LISTEN` a listen address Kumo's proxy can reach,
+  `PASEO_CORS_ORIGINS` an allowed origin matching the preview address, `PUBLIC_URL` that address,
+  `PASEO_WEB_UI_ENABLED` on, `PASEO_DICTATION_ENABLED` and `PASEO_VOICE_MODE_ENABLED` off, and the
+  daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces it. Get
+  any of these wrong and the web app can't load or connect. People open the web UI directly at
+  `https://6868--<handle>.<zone>`, and only its own origin may frame it (`frame-ancestors 'self'`).
+  From `PUBLIC_URL` the daemon names the host by the computer's handle (its Linux hostname is a
+  random container id), and a blank directory search (Add project) lists `~/workspace` and its
+  projects (`handleDirectorySuggestionsRequest` in `packages/server/src/server/session.ts`).
+- The image seeds one MCP entry, `kumo-chrome` (chrome-devtools-mcp on the computer's one Chrome),
+  into the AI CLIs' own config (`~/.claude.json`, `~/.codex/config.toml`,
+  `~/.config/opencode/opencode.json`) once. From then on that config is the user's: nothing in Kumo
+  rewrites it, and there is no `kumo` MCP server. A Claude agent still restarts, resuming its chat,
+  when `mcpServers` in `~/.claude.json` changes (`readUserMcpServers` in `providers/claude/`).
+- Kumo stores no AI keys: each agent signs in on the computer with its own command (`claude` then
+  `/login`, `codex login`), and a Claude that is not signed in says so (`agent.ts`).
+- The worker writes `~/.kumo/computer.md`: the Kumo guide, the computer's one Chrome (the
+  `kumo-chrome` tools) and its preview links. The `kumo` plugin adds it to the system prompt of
+  every stock Claude, Codex and OpenCode agent on open, the agents the image gives `kumo-chrome` to.
 - Releases are versioned `X.Y.Z-kumo.N`, a version upstream never publishes, so npm can never
   swap in upstream code. A release builds and `npm pack`s the seven packages Paseo's Docker image
   installs (`highlight`, `relay`, `protocol`, `client`, `plugin`, `server` with the web UI and
-  built-in plugins baked in, `cli`) and attaches them to the GitHub Release `vX.Y.Z-kumo.N`. Kumo's
-  apps catalogue installs all seven in one `npm install`, and puts the CLI on the computer's PATH
-  as `kumo-agent` (a second bin of `packages/cli`), so it never takes over upstream Paseo's `paseo`.
+  built-in plugins baked in, `cli`) and attaches them to the GitHub Release `vX.Y.Z-kumo.N`. A Kumo
+  computer installs all seven in one `npm install`, and puts the CLI on its PATH as `kumo-agent` (a
+  second bin of `packages/cli`), so it never takes over upstream Paseo's `paseo`.
 - A person sees **Kumo Agent**, never Paseo: the app's name, icons and in-app mark
   (`packages/app/src/components/icons/kumo-logo.tsx`) are Kumo's, and text a person reads says
   Kumo Agent in every locale (`i18n/resources.test.ts` fails on "Paseo"), and so does what the
@@ -154,7 +146,7 @@ At the start of non-trivial work, list `docs/` and skim anything relevant to the
 | [docs/browser-capture-harness.md](docs/browser-capture-harness.md)   | Real-Electron browser screenshot harness and compositor-surface gotcha                                                         |
 | [docs/android.md](docs/android.md)                                   | App variants, local/cloud builds, EAS workflows, version codes                                                                 |
 | [docs/docker.md](docs/docker.md)                                     | Running the daemon and bundled web UI in Docker, volumes, agent images, security                                               |
-| [docs/release.md](docs/release.md)                                   | Cutting a kumo-agent release: version, pack, GitHub Release, catalogue row, phones (update or build)                           |
+| [docs/release.md](docs/release.md)                                   | Cutting a kumo-agent release: version, pack, GitHub Release, KUMO_AGENT_VERSION, phones (update or build)                      |
 | [docs/terminal-worker.md](docs/terminal-worker.md)                   | Terminal worker process model, socket/record/secret, protocol-bump rule and draining, the worker's file copy, Windows desktop  |
 | [docs/terminal-activity.md](docs/terminal-activity.md)               | Terminal activity indicators — source-agnostic tracker, agent hook reporting, adding a new hook provider                       |
 | [SECURITY.md](SECURITY.md)                                           | Relay threat model, E2E encryption, DNS rebinding, agent auth                                                                  |

@@ -25,7 +25,6 @@ import { resolveSpeechConfig } from "./speech/speech-config-resolver.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import { mergeHostnames, parseHostnamesEnv, type HostnamesConfig } from "./hostnames.js";
 import { resolveGitProcessPolicy } from "../utils/git-process-scheduler.js";
-import { readKumoComputer } from "./kumo-computer.js";
 
 export {
   loadPersistedConfig,
@@ -391,17 +390,6 @@ function resolveServiceProxyConfig(
 interface ResolvedWebUi {
   enabled: boolean;
   distDir: string | null;
-  frameAncestors?: string;
-}
-
-/**
- * Who may frame the web UI on a Kumo computer: only that computer's OS, `https://os--<handle>.<zone>`.
- * Every other page in the zone is the same site and could frame a signed-in shell. Anywhere else,
- * undefined: the web UI's own default.
- */
-function kumoFrameAncestors(publicUrl: string | undefined): string | undefined {
-  const computer = readKumoComputer(publicUrl);
-  return computer ? `frame-ancestors https://os--${computer.host}` : undefined;
 }
 
 function resolveWebUiConfig(
@@ -420,11 +408,7 @@ function resolveWebUiConfig(
   const distDir = trimmedDistDir
     ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : paseoHome, trimmedDistDir)
     : BUNDLED_WEB_UI_DIST_DIR;
-  return {
-    enabled,
-    distDir,
-    frameAncestors: kumoFrameAncestors(env.PUBLIC_URL),
-  };
+  return { enabled, distDir };
 }
 
 function resolveVoiceLlmConfig(

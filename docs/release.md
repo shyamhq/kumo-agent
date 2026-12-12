@@ -1,8 +1,8 @@
 # Release
 
-kumo-agent ships two ways: a GitHub Release that Kumo's app catalogue installs on computers, and
-the Kumo Agent iPhone app. Nothing is published to npm or a website, and there are no release
-workflows: a release is five steps, run by hand from `main`.
+kumo-agent ships two ways: a GitHub Release that Kumo computers install, and the Kumo Agent iPhone
+app. Nothing is published to npm or a website, and there are no release workflows: a release is
+five steps, run by hand from `main`.
 
 ## Version
 
@@ -42,10 +42,16 @@ upstream code. Natively it numbers like a beta of `X.Y.Z` (`packages/app/native-
 
    Check that the server and CLI tarballs download.
 
-4. **Point Kumo at it.** Set `version` in the kumo-agent row of Kumo's app catalogue (`PUT
-/admin/box-apps` on the control plane, staging first) and read it back. Its install line installs
-   all seven tarballs from the release in one `npm install`. A computer picks the new version up
-   when its owner presses Update in the Apps window.
+4. **Point Kumo at it.** Set `KUMO_AGENT_VERSION` on Kumo's staging control plane, check
+   kumo-agent on a staging computer, then set it on prod:
+
+   ```bash
+   fly secrets set --app kumo-control-staging KUMO_AGENT_VERSION=X.Y.Z-kumo.N
+   fly secrets set --app kumo-control KUMO_AGENT_VERSION=X.Y.Z-kumo.N
+   ```
+
+   Computers pick it up on their own; kumo-computer's `agents/operations.md` says how. Rolling back
+   is setting the older version.
 
 5. **Phones.** Every release gets the computer packages above. Phones get it in one of two ways.
    From `packages/app`, compare this checkout with the build the App Store serves now (its EAS

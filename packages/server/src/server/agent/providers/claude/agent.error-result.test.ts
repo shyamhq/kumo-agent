@@ -164,7 +164,7 @@ test("a turn Claude Code ends on an API error fails with the error, shown once",
   expect(assistantTexts(next)).toEqual(["Done."]);
 });
 
-test("on Kumo, Claude's 'not logged in' points to Kumo's Settings › AI", async () => {
+test("on Kumo, Claude's 'not logged in' points to Claude's own sign-in in a terminal", async () => {
   const notLoggedIn = { errorReply: "Not logged in · Please run /login", isError: true };
 
   vi.stubEnv("PUBLIC_URL", "");
@@ -175,7 +175,7 @@ test("on Kumo, Claude's 'not logged in' points to Kumo's Settings › AI", async
   const [onKumo] = await runTurns([notLoggedIn]);
   expect(terminal(onKumo)).toMatchObject({
     type: "turn_failed",
-    error: expect.stringContaining("Settings › AI"),
+    error: expect.stringContaining("run `claude` and sign in with `/login`"),
   });
   expect(assistantTexts(onKumo)).toEqual([]);
 });

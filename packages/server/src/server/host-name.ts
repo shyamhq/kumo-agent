@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { hostname } from "node:os";
-import { readKumoComputer } from "./kumo-computer.js";
+import { readKumoHandle } from "./kumo-computer.js";
 
 let hostName: string | undefined;
 
@@ -9,7 +9,7 @@ let hostName: string | undefined;
 // random id; people know it by its handle.
 export function getHostName(): string {
   hostName ??=
-    readKumoComputer(process.env.PUBLIC_URL)?.handle ??
+    readKumoHandle(process.env.PUBLIC_URL) ??
     (process.platform === "darwin"
       ? execFileSync("/usr/sbin/scutil", ["--get", "ComputerName"], { encoding: "utf8" }).trim()
       : hostname());

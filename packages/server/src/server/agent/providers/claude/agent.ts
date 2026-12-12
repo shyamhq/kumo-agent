@@ -173,7 +173,7 @@ import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
-import { readKumoComputer } from "../../../kumo-computer.js";
+import { readKumoHandle } from "../../../kumo-computer.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -2743,9 +2743,8 @@ class ClaudeAgentSession implements AgentSession {
     this.notifySubscribers({ type: "turn_started", provider: "claude" });
 
     try {
-      // Kumo's worker writes its MCP entries (`kumo`, `kumo-connected-apps`) with a new port and
-      // token each time it restarts, and a running Claude keeps the dead ones. Changed servers
-      // restart Claude, which resumes this chat with the new ones.
+      // A running Claude reads its user MCP servers once, at start. Changed servers restart
+      // Claude, which resumes this chat with the new ones.
       // ponytail: the restart also ends this chat's background shells and helpers, as turning
       // thinking off or a rewind does. `query.setMcpServers` could swap them live if that bites.
       if (this.query) {
@@ -4231,11 +4230,11 @@ class ClaudeAgentSession implements AgentSession {
     errorMessage: string,
   ): Extract<AgentStreamEvent, { type: "turn_failed" }> {
     const trimmed = errorMessage.trim();
-    // On Kumo, `/login` can't run in this chat: the plugins/kumo hook gives each agent, as it
-    // opens (a reload included), the keys saved in Kumo's Settings › AI, so send people there.
+    // On Kumo, `/login` can't run in this chat, so say where it can: Claude's own sign-in, in a
+    // terminal on the computer.
     const normalized =
-      /\bnot logged in\b/i.test(trimmed) && readKumoComputer(process.env.PUBLIC_URL)
-        ? "Claude isn't signed in on this computer. In Kumo, open Settings › AI and connect your Claude subscription or add an Anthropic API key, then reload this agent."
+      /\bnot logged in\b/i.test(trimmed) && readKumoHandle(process.env.PUBLIC_URL)
+        ? "Claude isn't signed in on this computer. Open a terminal here, run `claude` and sign in with `/login`, then reload this agent."
         : trimmed || "Claude run failed";
     const exitCodeMatch = normalized.match(/\bcode\s+(\d+)\b/i);
     const code = exitCodeMatch ? exitCodeMatch[1] : undefined;

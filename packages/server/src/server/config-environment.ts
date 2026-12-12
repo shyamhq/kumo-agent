@@ -60,8 +60,8 @@ export const DAEMON_SETTING_ENV_KEYS = [
 
 const CONFIG_CONTEXT_ENV_KEYS = [
   "PASEO_NODE_ENV",
-  // Set by Kumo for every app; it names the Kumo computer (kumo-computer.ts). Context, not a
-  // setting, so a managed launch keeps it.
+  // Set by kumo-agent.service on a Kumo computer; it names the computer (kumo-computer.ts).
+  // Context, not a setting, so a managed launch keeps it.
   "PUBLIC_URL",
   "PASEO_DESKTOP_MANAGED",
   "OPENAI_API_KEY",

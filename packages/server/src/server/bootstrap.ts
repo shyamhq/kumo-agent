@@ -1,6 +1,6 @@
 import os from "node:os";
 import { unarchiveWorkspaceAgents } from "./workspace-archive-service.js";
-import { keepKumoComputerAwake, readKumoComputer } from "./kumo-computer.js";
+import { keepKumoComputerAwake, readKumoHandle } from "./kumo-computer.js";
 import { createRestartRecovery } from "./agent/restart-recovery/index.js";
 import { sendPromptToAgent, unarchiveAgentState } from "./agent/agent-prompt.js";
 import { createChangeRequestWatches } from "./agent/change-request-watches/index.js";
@@ -468,7 +468,6 @@ export interface PaseoDaemonConfig {
   webUi?: {
     enabled: boolean;
     distDir: string | null;
-    frameAncestors?: string;
   };
   appBaseUrl?: string;
   auth?: DaemonAuthConfig;
@@ -570,7 +569,6 @@ function mountWebUi(app: express.Application, config: PaseoDaemonConfig, logger:
       distDir: config.webUi?.distDir ?? null,
       label: getHostName(),
       logger,
-      frameAncestors: config.webUi?.frameAncestors,
     }),
   );
 }
@@ -2031,7 +2029,7 @@ export async function createPaseoDaemon(
       // model loading doesn't block the server from accepting connections.
       speechService.start();
       scriptHealthMonitor.start();
-      if (readKumoComputer(process.env.PUBLIC_URL)) {
+      if (readKumoHandle(process.env.PUBLIC_URL)) {
         stopKeepingAwake = keepKumoComputerAwake(
           () =>
             agentManager
