@@ -121,6 +121,7 @@ import { polyfillCrypto } from "@/polyfills/crypto";
 import {
   getHostRuntimeStore,
   hasConfiguredLocalDaemonOverride,
+  readInitialDaemonConnectionHint,
   useHostRegistryLoaded,
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
@@ -148,6 +149,7 @@ import {
 import { PluginCatalogSync } from "@/plugins";
 import { NotificationOpenRouter } from "@/notification-open/react";
 import { ensureOsNotificationPermission } from "@/utils/os-notifications";
+import { reloadWhenKumoGateRefuses } from "@/kumo/gate";
 import { KumoSync } from "@/kumo/section";
 
 polyfillCrypto();
@@ -282,6 +284,12 @@ function HostRuntimeBootstrapProvider({ children }: { children: ReactNode }) {
     const store = getHostRuntimeStore();
     return bindHostRuntimeAppState(store, AppState);
   }, []);
+
+  useEffect(
+    () =>
+      reloadWhenKumoGateRefuses(getHostRuntimeStore(), readInitialDaemonConnectionHint() !== null),
+    [],
+  );
 
   useEffect(() => {
     const store = getHostRuntimeStore();

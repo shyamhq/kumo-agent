@@ -13,8 +13,9 @@ re-implemented here.
 
 - Each Kumo computer installs kumo-agent from Kumo's app catalogue and runs its daemon as a Kumo
   app. Kumo's sign-in gate sits in front of it, so there is no pairing, relay or password to set up.
-- Kumo OS shows the daemon's web UI in a window. The page connects back to the daemon that served
-  it, and names the host by the computer's handle.
+- Kumo's Open shows the daemon's web UI in its own tab. The page connects back to the daemon that
+  served it, and names the host by the computer's handle. When the gate's hour runs out, the page
+  reloads through Kumo's sign-in on its own (`packages/app/src/kumo/gate.ts`).
 - Kumo gives agents its own instructions and MCP servers, and the AI keys the owner saved in Kumo.
 
 [CLAUDE.md](CLAUDE.md) has the details, including what was cut for Kumo.
