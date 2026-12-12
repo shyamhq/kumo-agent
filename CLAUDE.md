@@ -15,7 +15,7 @@ How it runs under Kumo:
   app (a systemd unit, run as the `dev` user) and keeps it running. This daemon starts its own
   agents; Kumo's chat agents are separate and run by the worker.
 - The browser reaches the daemon at the computer's Kumo preview address, behind Kumo's sign-in
-  gate. The app's catalogue row in Kumo sets it up: the install line runs `paseo daemon config set`
+  gate. Kumo's worker sets it up (`KUMO_AGENT` in kumo-computer's `apps/worker/src/box-apps/kumo-agent.ts`): the install line runs `paseo daemon config set`
   for a listen address Kumo's proxy can reach, an allowed origin matching the preview address (the
   worker passes it to apps as `PUBLIC_URL`), the web UI on, and dictation and voice off; the run line
   sets the daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces
@@ -48,7 +48,7 @@ How it runs under Kumo:
   swap in upstream code. A release builds and `npm pack`s the seven packages Paseo's Docker image
   installs (`highlight`, `relay`, `protocol`, `client`, `plugin`, `server` with the web UI and
   built-in plugins baked in, `cli`) and attaches them to the GitHub Release `vX.Y.Z-kumo.N`. Kumo's
-  apps catalogue installs all seven in one `npm install`, and puts the CLI on the computer's PATH
+  worker installs all seven in one `npm install`, and puts the CLI on the computer's PATH
   as `kumo-agent` (a second bin of `packages/cli`), so it never takes over upstream Paseo's `paseo`.
 - A person sees **Kumo Agent**, never Paseo: the app's name, icons and in-app mark
   (`packages/app/src/components/icons/kumo-logo.tsx`) are Kumo's, and text a person reads says
