@@ -91,7 +91,7 @@ The app's runtime version is a fingerprint of its native code (`runtimeVersion` 
 `packages/app/app.config.js`). `packages/app/fingerprint.config.js` keeps the version, build
 number and package scripts out of it, and `scripts/sync-workspace-versions.mjs` leaves the two native
 modules the app links at their own `0.0.0`, so a release's bump alone never strands installed apps.
-It also leaves out the grammars pod install generates only on the build machine, so a local `eas update`
+The fingerprint config also leaves out the grammars pod install generates only on the build machine, so a local `eas update`
 computes the same runtime version as the build. Phones and computers
 update on their own schedules, so a new app must work with an older kumo-agent server and the
 other way round.

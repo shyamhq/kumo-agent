@@ -24,8 +24,9 @@ export const kumo = {
   port: 6868,
   /**
    * The label Kumo's gate serves that port at: `code--<handle>.<zone>`. Repeats kumo-computer's
-   * `boxLabel` (packages/shared/src/hostnames.ts), because a host saved for a computer that is
-   * since gone must still be recognised as Kumo's to be removed.
+   * `KUMO_CODE_LABEL` (packages/shared/src/hostnames.ts), because a host saved for a computer that
+   * is since gone must still be recognised as Kumo's to be removed. The daemon's `readKumoHandle`
+   * repeats it too.
    */
   label: "code",
 } as const;

@@ -3,7 +3,7 @@
 kumo-agent is the coding-agent app of [Kumo](https://kumo.computer), the computer in the cloud for you,
 your team and your AI agents. It runs Claude Code, Codex, OpenCode and other agents on a Kumo
 computer, with sessions, worktrees, an editor, terminals, diffs and pull requests in one window,
-opened in a browser at the computer's `https://6868--<handle>.<zone>` or in the Kumo Code iPhone
+opened in a browser at the computer's `https://code--<handle>.<zone>` or in the Kumo Code iPhone
 app.
 
 It is a hard fork of [Paseo](https://github.com/getpaseo/paseo) by Mohamed Boudra. It has its own

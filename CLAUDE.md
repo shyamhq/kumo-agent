@@ -22,7 +22,7 @@ How it runs under Kumo:
   `PASEO_WEB_UI_ENABLED` on, `PASEO_DICTATION_ENABLED` and `PASEO_VOICE_MODE_ENABLED` off, and the
   daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces it. Get
   any of these wrong and the web app can't load or connect. People open the web UI directly at
-  `https://6868--<handle>.<zone>`, and only its own origin may frame it (`frame-ancestors 'self'`).
+  `https://code--<handle>.<zone>`, and only its own origin may frame it (`frame-ancestors 'self'`).
   From `PUBLIC_URL` the daemon names the host by the computer's handle (its Linux hostname is a
   random container id), and a blank directory search (Add project) lists `~/workspace` and its
   projects (`handleDirectorySuggestionsRequest` in `packages/server/src/server/session.ts`).

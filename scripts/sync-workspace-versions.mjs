@@ -29,7 +29,7 @@ const dependencySections = [
 
 // The native modules the phone app links keep a version of their own. Expo's fingerprint reads it,
 // so a release that bumped it would get a runtime version no installed app has, and its
-// over-the-air update would reach no phone (docs/release.md, "Phones").
+// over-the-air update would reach no phone (docs/release.md, "Mobile").
 const NATIVE_MODULES = new Set(["@getpaseo/expo-two-way-audio", "react-native-enriched-markdown"]);
 
 const touched = [];
