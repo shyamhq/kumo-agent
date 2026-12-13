@@ -8,7 +8,10 @@ vi.mock("@/data/query-client", () => ({
 vi.mock("./api", () => ({
   computersQuery: {},
   kumoFetch: async () =>
-    new Response(JSON.stringify({ url: "https://code--noble-heron.mykumo.xyz/?__kumo_grant=g1" })),
+    // Another zone than the app's own: the origin must be the grant's, not one built here.
+    new Response(
+      JSON.stringify({ url: "https://code--noble-heron.staging.mykumo.xyz/?__kumo_grant=g1" }),
+    ),
 }));
 
 const { kumoConnectOptions } = await import("./connect.native");
@@ -25,6 +28,6 @@ it("sends the gate its grant as a cookie, from the origin Kumo's grant names", a
 
   expect(await connectHeaders?.()).toEqual({
     Cookie: "__Host-kumo_grant=g1",
-    origin: "https://code--noble-heron.mykumo.xyz",
+    origin: "https://code--noble-heron.staging.mykumo.xyz",
   });
 });
