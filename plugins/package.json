@@ -1,6 +1,6 @@
 {
   "name": "@getpaseo/builtin-plugins",
-  "version": "0.17.4-kumo.19",
+  "version": "0.17.4-kumo.20",
   "private": true,
   "type": "module",
   "scripts": {
