@@ -680,7 +680,7 @@ test("setup progress is adapted per socket without changing the canonical snapsh
         ...message.payload,
         status: "failed",
         error:
-          "Workspace setup is blocked pending approval of code from a fork pull request. Update Kumo Agent to review and run setup.",
+          "Workspace setup is blocked pending approval of code from a fork pull request. Update Kumo Code to review and run setup.",
       },
     },
   ]);
@@ -693,7 +693,7 @@ test("setup progress is adapted per socket without changing the canonical snapsh
       payload: {
         ...message.payload,
         status: "failed",
-        error: expect.stringContaining("Update Kumo Agent"),
+        error: expect.stringContaining("Update Kumo Code"),
         subscriptionId: expect.any(String),
       },
     },

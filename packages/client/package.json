@@ -1,7 +1,7 @@
 {
   "name": "@getpaseo/client",
   "version": "0.17.4-kumo.19",
-  "description": "Kumo Agent client SDK package",
+  "description": "Kumo Code client SDK package",
   "license": "Apache-2.0",
   "files": [
     "dist",

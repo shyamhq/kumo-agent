@@ -26,7 +26,7 @@ export interface SyncPlan {
 
 /** Where a computer's kumo-agent is reached, through Kumo's gate. */
 export function kumoEndpoint(handle: string): string {
-  return `${kumo.port}--${handle}.${kumo.zone}:443`;
+  return `${kumo.label}--${handle}.${kumo.zone}:443`;
 }
 
 /**
@@ -34,7 +34,7 @@ export function kumoEndpoint(handle: string): string {
  * rule: a Kumo connection carries a port grant, which must never go over plain ws://.
  */
 export function kumoHandleOf(connection: DirectTcpHostConnection): string | null {
-  const prefix = `${kumo.port}--`;
+  const prefix = `${kumo.label}--`;
   const suffix = `.${kumo.zone}:443`;
   const { endpoint } = connection;
   if (connection.useTls !== true || !endpoint.startsWith(prefix) || !endpoint.endsWith(suffix)) {

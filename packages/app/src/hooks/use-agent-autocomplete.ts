@@ -202,7 +202,7 @@ function mapCommandToOption(
       command: entry.command,
       icon: CLIENT_COMMAND_ICONS[entry.command.kind],
       description: context.t(entry.command.descriptionKey),
-      tag: "Kumo Agent",
+      tag: "Kumo Code",
     };
   }
   if (entry.source === "plugin") {

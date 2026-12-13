@@ -431,7 +431,7 @@ async function resolveEntryPaths(directory: string): Promise<{
   const legacyEntry = await findEntry(directory, ["index.ts", "index.tsx"]);
   if (legacyEntry) {
     throw new Error(
-      "This plugin was made for an older version of Kumo Agent and cannot run on Kumo Agent v0.8. Ask its author to update it.",
+      "This plugin was made for an older version of Kumo Code and cannot run on Kumo Code v0.8. Ask its author to update it.",
     );
   }
   throw new Error(

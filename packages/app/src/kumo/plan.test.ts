@@ -32,8 +32,9 @@ describe("kumoHandleOf", () => {
   it("reads the computer from a TLS connection to a Kumo endpoint and nothing else", () => {
     expect(kumoHandleOf(direct(kumoEndpoint("noble-heron")))).toBe("noble-heron");
     expect(kumoHandleOf(direct("localhost:6767"))).toBeNull();
-    expect(kumoHandleOf(direct("6868--a.b.staging.mykumo.xyz:443"))).toBeNull();
-    expect(kumoHandleOf(direct("6868--noble-heron.example.co:443"))).toBeNull();
+    expect(kumoHandleOf(direct("code--a.b.staging.mykumo.xyz:443"))).toBeNull();
+    expect(kumoHandleOf(direct("code--noble-heron.example.co:443"))).toBeNull();
+    expect(kumoHandleOf(direct("6868--noble-heron.mykumo.xyz:443"))).toBeNull();
   });
 
   // The grant rides on this answer: it must never go over plain ws://.

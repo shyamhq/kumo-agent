@@ -72,16 +72,16 @@ it("follows system rotation on Android", async () => {
 }, 30_000);
 
 // App Review reads every purpose string and background mode against what the app does.
-it("asks iOS only for what Kumo Agent uses", async () => {
+it("asks iOS only for what Kumo Code uses", async () => {
   const plist = await resolveIosInfoPlist();
   expect(plist.NSCameraUsageDescription).toBeUndefined();
   for (const [key, value] of Object.entries(plist)) {
-    if (key.endsWith("UsageDescription")) expect(value).toMatch(/^Kumo Agent /);
+    if (key.endsWith("UsageDescription")) expect(value).toMatch(/^Kumo Code /);
   }
   expect(plist.UIBackgroundModes ?? []).not.toContain("audio");
 }, 30_000);
 
-// Kumo Agent ships for iPhone only, so there is no iPad orientation list.
+// Kumo Code ships for iPhone only, so there is no iPad orientation list.
 it("allows all orientations on iPhone", async () => {
   const plist = await resolveIosInfoPlist();
   const orientations = [

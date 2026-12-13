@@ -28,7 +28,7 @@ function resolveSecretFile(params) {
 
 const variants = {
   production: {
-    name: "Kumo Agent",
+    name: "Kumo Code",
     packageId: "computer.kumo.agent",
     googleServicesFile: resolveSecretFile({
       envKey: "GOOGLE_SERVICES_FILE_PROD",
@@ -40,7 +40,7 @@ const variants = {
     }),
   },
   development: {
-    name: "Kumo Agent Debug",
+    name: "Kumo Code Debug",
     packageId: "computer.kumo.agent.dev",
     googleServicesFile: resolveSecretFile({
       envKey: "GOOGLE_SERVICES_FILE_DEBUG",
@@ -76,9 +76,9 @@ export default {
       supportsTablet: false,
       infoPlist: {
         NSMicrophoneUsageDescription:
-          "Kumo Agent uses the microphone when you speak a message to your agents instead of typing it.",
+          "Kumo Code uses the microphone when you speak a message to your agents instead of typing it.",
         NSLocalNetworkUsageDescription:
-          "Kumo Agent connects to the agents running on your computers, including ones on your local network.",
+          "Kumo Code connects to the agents running on your computers, including ones on your local network.",
         ITSAppUsesNonExemptEncryption: false,
       },
       bundleIdentifier: variant.packageId,
@@ -145,7 +145,7 @@ export default {
       [
         "expo-image-picker",
         {
-          photosPermission: "Kumo Agent opens your photos so you can attach images to a message.",
+          photosPermission: "Kumo Code opens your photos so you can attach images to a message.",
           cameraPermission: false,
         },
       ],

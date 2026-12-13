@@ -20,6 +20,13 @@ export const kumo = {
     support: "https://kumo.computer/support",
   },
   supportEmail: "support@kumo.computer",
-  /** kumo-agent's port on a Kumo computer (`kumo-agent.service`). */
+  /** kumo-agent's port on a Kumo computer (`kumo-agent.service`), which its grant names. */
   port: 6868,
+  /**
+   * The label Kumo's gate serves that port at: `code--<handle>.<zone>`. Repeats kumo-computer's
+   * `KUMO_CODE_LABEL` (packages/shared/src/hostnames.ts), because a host saved for a computer that
+   * is since gone must still be recognised as Kumo's to be removed. The daemon's `readKumoHandle`
+   * repeats it too.
+   */
+  label: "code",
 } as const;

@@ -171,7 +171,7 @@ test("on Kumo, Claude's 'not logged in' points to Claude's own sign-in in a term
   const [elsewhere] = await runTurns([notLoggedIn]);
   expect(terminal(elsewhere)).toMatchObject({ error: "Not logged in · Please run /login" });
 
-  vi.stubEnv("PUBLIC_URL", "https://6767--kumox-sg-rustic-jackal.mykumo.xyz");
+  vi.stubEnv("PUBLIC_URL", "https://code--kumox-sg-rustic-jackal.mykumo.xyz");
   const [onKumo] = await runTurns([notLoggedIn]);
   expect(terminal(onKumo)).toMatchObject({
     type: "turn_failed",

@@ -44,7 +44,7 @@ async function blankDirectorySearch(connected: DaemonClient): Promise<string[]> 
 }
 
 test("a Kumo computer is named by its handle and a blank directory search lists its projects", async () => {
-  vi.stubEnv("PUBLIC_URL", "https://6868--kumox-sg-rustic-jackal.staging.mykumo.xyz");
+  vi.stubEnv("PUBLIC_URL", "https://code--kumox-sg-rustic-jackal.staging.mykumo.xyz");
   const kumo = await connect();
 
   const status = await fetch(`http://127.0.0.1:${kumo.port}/api/status`);

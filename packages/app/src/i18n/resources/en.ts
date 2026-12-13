@@ -379,7 +379,7 @@ export const en = {
       details: "Details",
     },
     dictation: {
-      insecureContext: "Open Kumo Agent over HTTPS or localhost to use the microphone.",
+      insecureContext: "Open Kumo Code over HTTPS or localhost to use the microphone.",
       unsupported: "Dictation is unavailable in this browser.",
       noMicrophone: "Connect a microphone and try again.",
       permissionDenied: "Allow microphone access and try again.",
@@ -941,7 +941,7 @@ export const en = {
             "Update isn't available because this branch is already up to date with {{baseRef}}",
           mergePrNoGithub: "Merge PR isn't available right now because GitHub isn't connected",
           archiveNotWorktree:
-            "Archive isn't available here because this workspace was not created as a Kumo Agent worktree",
+            "Archive isn't available here because this workspace was not created as a Kumo Code worktree",
           mergePrNoForge:
             "Merge {{noun}} isn't available right now because {{brand}} isn't connected",
           mergePrMissing: "Merge PR isn't available because there isn't a pull request yet",
@@ -1306,7 +1306,7 @@ export const en = {
       diagnostics: "Run diagnostics",
       shortcuts: "Keyboard shortcuts",
       whatsNew: "What's new",
-      appName: "Kumo Agent",
+      appName: "Kumo Code",
     },
     sections: {
       sessions: "History",
@@ -1486,7 +1486,7 @@ export const en = {
       close: "Close window",
     },
     quitting: {
-      title: "Quitting Kumo Agent...",
+      title: "Quitting Kumo Code...",
       detail: "Stopping the local daemon.",
     },
     daemon: {
@@ -1517,20 +1517,20 @@ export const en = {
       },
       management: {
         title: "Manage built-in daemon",
-        hint: "Let Kumo Agent start and stop the built-in daemon",
+        hint: "Let Kumo Code start and stop the built-in daemon",
         pauseTitle: "Pause built-in daemon",
         pauseMessage:
           "This will stop the built-in daemon immediately. Running agents and terminals connected to the built-in daemon will be stopped.",
         pauseAndStop: "Pause and stop",
         registrationFailed:
-          "Built-in daemon started, but Kumo Agent could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but Kumo Code could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "Built-in daemon management was paused, but Kumo Agent could not stop the daemon.",
+          "Built-in daemon management was paused, but Kumo Code could not stop the daemon.",
         updateFailed: "Unable to update built-in daemon management.",
       },
       keepRunning: {
         title: "Keep daemon running after quit",
-        hint: "Daemon keeps running when you quit Kumo Agent",
+        hint: "Daemon keeps running when you quit Kumo Code",
       },
       logs: {
         title: "Log file",
@@ -1597,7 +1597,7 @@ export const en = {
     },
     rosetta: {
       title: "Download the Apple Silicon build",
-      runningIntel: "You're running the Intel build of Kumo Agent under Rosetta on Apple Silicon.",
+      runningIntel: "You're running the Intel build of Kumo Code under Rosetta on Apple Silicon.",
       highCpu: "This causes high CPU usage. Download the Apple Silicon build to fix it.",
       download: "Download",
     },
@@ -1639,7 +1639,7 @@ export const en = {
         microphone: "Microphone status has not been checked yet.",
       },
       testNotification: {
-        title: "Kumo Agent notification test",
+        title: "Kumo Code notification test",
         body: "If you can see this, desktop notifications work.",
         notDelivered: "Notification was not delivered. Check System Settings > Notifications.",
         failed: "Failed to send notification.",
@@ -1648,15 +1648,15 @@ export const en = {
     integrations: {
       cli: {
         statusFailed: "Unable to check CLI install status.",
-        installFailed: "Unable to install the Kumo Agent CLI.",
-        uninstallFailed: "Unable to uninstall the Kumo Agent CLI.",
+        installFailed: "Unable to install the Kumo Code CLI.",
+        uninstallFailed: "Unable to uninstall the Kumo Code CLI.",
         keptForeign:
-          "Kept a paseo command that Kumo Agent didn't install. Remove it yourself to uninstall it.",
+          "Kept a paseo command that Kumo Code didn't install. Remove it yourself to uninstall it.",
       },
     },
   },
   rootError: {
-    title: "Kumo Agent ran into a problem.",
+    title: "Kumo Code ran into a problem.",
     body: "Try again to reload the app. If this keeps happening, include the details below when you report it.",
     details: "Details",
   },
@@ -1760,7 +1760,7 @@ export const en = {
     start: "Start",
     status: {
       starting: "Starting",
-      notRunning: "kumo-agent isn't running",
+      notRunning: "Kumo Code isn't running",
       stopped: "Stopped",
       failed: "Failed",
     },
@@ -1784,7 +1784,7 @@ export const en = {
   },
   onboarding: {
     setup: {
-      title: "Kumo Agent",
+      title: "Kumo Code",
       stepCounter: "Step {{current}} of {{total}}",
       skip: "Skip setup",
       continue: "Continue",
@@ -1792,13 +1792,13 @@ export const en = {
       steps: {
         appearance: {
           label: "Appearance",
-          title: "Welcome to Kumo Agent",
+          title: "Welcome to Kumo Code",
           description: "Let's start by picking a look",
         },
         providers: {
           label: "Providers",
           title: "Your providers",
-          description: "Kumo Agent runs the agent CLIs already on this computer",
+          description: "Kumo Code runs the agent CLIs already on this computer",
         },
         projects: {
           label: "Projects",
@@ -1818,12 +1818,12 @@ export const en = {
         },
         orchestration: {
           label: "Orchestration",
-          title: "Let agents use Kumo Agent",
+          title: "Let agents use Kumo Code",
           description: "Let your agents create workspaces and talk to other agents",
         },
       },
     },
-    title: "Welcome to Kumo Agent",
+    title: "Welcome to Kumo Code",
     actions: {
       settings: "Settings",
     },
@@ -1931,7 +1931,7 @@ export const en = {
   serviceUrl: {
     title: "Open service URL",
     message: "Open {{url}}?",
-    inPaseo: "In Kumo Agent",
+    inPaseo: "In Kumo Code",
     externalBrowser: "External browser",
     dontAskAgain: "Don't ask again",
   },
@@ -2010,7 +2010,7 @@ export const en = {
         alwaysUseFilename: "Always use for {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Kumo Agent",
+          owner: "Kumo Code",
           markdown: "Markdown",
           html: "HTML",
           image: "Image",
@@ -2107,8 +2107,8 @@ export const en = {
       other: "used {{count}} other tools",
     },
     paseoCalls: {
-      one: "called Kumo Agent {{count}} time",
-      other: "called Kumo Agent {{count}} times",
+      one: "called Kumo Code {{count}} time",
+      other: "called Kumo Code {{count}} times",
     },
     and: "and",
   },
@@ -2251,7 +2251,7 @@ export const en = {
       send: "Send",
       sending: "Sending...",
       sentTitle: "Test notification sent",
-      sentDescription: "Kumo Agent handed the notification to the operating system.",
+      sentDescription: "Kumo Code handed the notification to the operating system.",
       sendFailedTitle: "Unable to send test notification",
     },
     hostSections: {
@@ -2335,14 +2335,14 @@ export const en = {
     metadataGeneration: {
       title: "Metadata generation",
       description:
-        "Choose the model Kumo Agent uses for workspace titles, branch names, commit messages, and pull request drafts",
+        "Choose the model Kumo Code uses for workspace titles, branch names, commit messages, and pull request drafts",
       selection: "Model selection",
       automatic: "Automatic",
       preferred: "Manual",
-      automaticHint: "Kumo Agent picks a fast available model",
-      preferredHint: "Choose the model Kumo Agent uses",
+      automaticHint: "Kumo Code picks a fast available model",
+      preferredHint: "Choose the model Kumo Code uses",
       model: "Model",
-      modelHint: "Only this model is used. If it fails, Kumo Agent does not try another model",
+      modelHint: "Only this model is used. If it fails, Kumo Code does not try another model",
       docs: "Docs",
       saveError: "Unable to update metadata generation",
     },
@@ -2420,7 +2420,7 @@ export const en = {
       browserData: {
         title: "Browser data",
         siteData: "Cookies and site data",
-        description: "Browser tabs share sign-ins and site data across Kumo Agent.",
+        description: "Browser tabs share sign-ins and site data across Kumo Code.",
         clear: "Clear browser data",
         clearing: "Clearing...",
         confirmTitle: "Clear browser data?",
@@ -2459,7 +2459,7 @@ export const en = {
       serviceUrls: {
         options: {
           ask: "Ask",
-          inApp: "In Kumo Agent",
+          inApp: "In Kumo Code",
           external: "External browser",
         },
       },
@@ -2539,7 +2539,7 @@ export const en = {
         label: "App updates",
         readyToInstall: "Ready to install: {{version}}",
         installTitle: "Install desktop update",
-        installMessage: "This updates Kumo Agent on this computer",
+        installMessage: "This updates Kumo Code on this computer",
         installConfirm: "Install update",
         update: "Update",
         updateTo: "Update to {{version}}",
@@ -2712,7 +2712,7 @@ export const en = {
       commandLine: {
         title: "Command line",
         description: "Control and script agents from your terminal",
-        accessibilityLabel: "Install the Kumo Agent CLI",
+        accessibilityLabel: "Install the Kumo Code CLI",
       },
     },
     permissions: {
@@ -2784,7 +2784,7 @@ export const en = {
       skills: {
         sectionTitle: "Orchestration skills",
         title: "Orchestration skills",
-        description: "Teach your agents how to use Kumo Agent tools",
+        description: "Teach your agents how to use Kumo Code tools",
         docs: "Skills",
         openDocs: "Open skills documentation",
         unavailable: "Connect to this host to manage orchestration skills",
@@ -2794,10 +2794,10 @@ export const en = {
         uninstallFailed: "Unable to uninstall orchestration skills.",
         saveSelectionFailed: "Unable to save the orchestration skills selection.",
         updateAvailable: "Update available",
-        updateTitle: "Update Kumo Agent skills?",
-        uninstallTitle: "Uninstall Kumo Agent skills?",
+        updateTitle: "Update Kumo Code skills?",
+        uninstallTitle: "Uninstall Kumo Code skills?",
         uninstallMessage:
-          "Removes all Kumo Agent orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
+          "Removes all Kumo Code orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
         choose: "Choose skills",
         chooseAll: "All skills",
         chooseAllHint: "Keep every bundled skill installed, including ones added later.",
@@ -2826,10 +2826,10 @@ export const en = {
         title: "Orchestration",
         unavailable: "Connect to this host to manage orchestration",
         enableTools: {
-          title: "Enable Kumo Agent tools",
+          title: "Enable Kumo Code tools",
           hint: "Agents will be able to manage worktrees, agents and schedules",
-          accessibilityLabel: "Inject Kumo Agent tools",
-          updateFailed: "Unable to update Kumo Agent tools.",
+          accessibilityLabel: "Inject Kumo Code tools",
+          updateFailed: "Unable to update Kumo Code tools.",
         },
         systemPrompt: {
           title: "System prompt",
@@ -2945,10 +2945,10 @@ export const en = {
             "This host is not connected. Wait for it to come online before restarting.",
           offlineTitle: "Host offline",
           offlineMessage:
-            "This host is offline. Kumo Agent reconnects automatically-wait until it's back online before restarting.",
+            "This host is offline. Kumo Code reconnects automatically-wait until it's back online before restarting.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "Failed to send the restart request. Kumo Agent reconnects automatically-try again once the host shows as online.",
+            "Failed to send the restart request. Kumo Code reconnects automatically-try again once the host shows as online.",
           closeTerminals: "Restart and close terminals",
           closeTerminalsHint: "Restart and also close every terminal running on this host.",
           closeTerminalsConfirmMessage:
@@ -2957,7 +2957,7 @@ export const en = {
         },
         update: {
           desktopManagedHint:
-            "This daemon is managed by Kumo Agent Desktop. Update Kumo Agent Desktop on the host.",
+            "This daemon is managed by Kumo Code Desktop. Update Kumo Code Desktop on the host.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3156,7 +3156,7 @@ export const en = {
         newScript: "New script",
         editScript: "Edit {{name}}",
         runAsService: "Run as a service",
-        serviceHint: "Kumo Agent supervises the process and assigns a port via $PASEO_PORT",
+        serviceHint: "Kumo Code supervises the process and assigns a port via $PASEO_PORT",
         actions: {
           add: "Add script",
           edit: "Edit",
@@ -3165,7 +3165,7 @@ export const en = {
       },
       metadata: {
         title: "Metadata generation",
-        info: "Project-specific instructions injected into the AI prompts Kumo Agent uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
+        info: "Project-specific instructions injected into the AI prompts Kumo Code uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
         branchName: "Branch names",
         branchNamePlaceholder: "Prefix branches with feat/ or fix/, mb/ for personal branches",
         commitMessage: "Commit messages",

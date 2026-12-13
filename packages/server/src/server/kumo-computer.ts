@@ -3,11 +3,12 @@
 
 /**
  * The handle (what people call it, e.g. `kumox-sg-rustic-jackal`) of the Kumo computer this daemon
- * runs on, from `PUBLIC_URL`, which `kumo-agent.service` sets to `https://6868--<handle>.<zone>`.
+ * runs on, from `PUBLIC_URL`, which `kumo-agent.service` sets to `https://code--<handle>.<zone>`
+ * (the app's `kumo.label`).
  * Null anywhere else.
  */
 export function readKumoHandle(publicUrl: string | undefined): string | null {
-  const match = /^https:\/\/\d+--([^./]+)\.[^/]+\/?$/.exec(publicUrl ?? "");
+  const match = /^https:\/\/code--([^./]+)\.[^/]+\/?$/.exec(publicUrl ?? "");
   return match ? match[1] : null;
 }
 

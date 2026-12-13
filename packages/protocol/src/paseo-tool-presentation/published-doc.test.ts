@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readPublishedDoc } from "./index.js";
 
 const input = { title: "Rollout plan", markdown: "# Plan" };
-const result = { docId: "AbCd1234", version: 2, url: "https://6868--a.mykumo.xyz/docs/AbCd1234" };
+const result = { docId: "AbCd1234", version: 2, url: "https://code--a.mykumo.xyz/docs/AbCd1234" };
 
 describe("readPublishedDoc", () => {
   it("reads a finished call in each provider's shape", () => {

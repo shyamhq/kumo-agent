@@ -22,7 +22,7 @@ How it runs under Kumo:
   `PASEO_WEB_UI_ENABLED` on, `PASEO_DICTATION_ENABLED` and `PASEO_VOICE_MODE_ENABLED` off, and the
   daemon's own `PASEO_HOME`. The relay stays off (its default), since Kumo's gate replaces it. Get
   any of these wrong and the web app can't load or connect. People open the web UI directly at
-  `https://6868--<handle>.<zone>`, and only its own origin may frame it (`frame-ancestors 'self'`).
+  `https://code--<handle>.<zone>`, and only its own origin may frame it (`frame-ancestors 'self'`).
   From `PUBLIC_URL` the daemon names the host by the computer's handle (its Linux hostname is a
   random container id), and a blank directory search (Add project) lists `~/workspace` and its
   projects (`handleDirectorySuggestionsRequest` in `packages/server/src/server/session.ts`).
@@ -42,9 +42,9 @@ How it runs under Kumo:
   built-in plugins baked in, `cli`) and attaches them to the GitHub Release `vX.Y.Z-kumo.N`. A Kumo
   computer installs all seven in one `npm install`, and puts the CLI on its PATH as `kumo-agent` (a
   second bin of `packages/cli`), so it never takes over upstream Paseo's `paseo`.
-- A person sees **Kumo Agent**, never Paseo: the app's name, icons and in-app mark
+- A person sees **Kumo Code**, never Paseo: the app's name, icons and in-app mark
   (`packages/app/src/components/icons/kumo-logo.tsx`) are Kumo's, and text a person reads says
-  Kumo Agent in every locale (`i18n/resources.test.ts` fails on "Paseo"), and so does what the
+  Kumo Code in every locale (`i18n/resources.test.ts` fails on "Paseo"), and so does what the
   daemon sends for the app to show. Real names stay (`paseo.json`, the `paseo` command,
   `@getpaseo/*`, `PASEO_*`). On phone and web the app links to none of Paseo's docs, and "What's
   new" (Paseo's changelog) has no entry point. When porting upstream copy or a docs link, rename

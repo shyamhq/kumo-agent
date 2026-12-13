@@ -3,18 +3,21 @@ import { keepKumoComputerAwake, readKumoHandle } from "./kumo-computer.js";
 
 describe("readKumoHandle", () => {
   test.each([
-    ["https://6868--kumox-sg-rustic-jackal.staging.mykumo.xyz", "kumox-sg-rustic-jackal"],
-    ["https://6868--deep-badger.mykumo.xyz/", "deep-badger"],
+    ["https://code--kumox-sg-rustic-jackal.staging.mykumo.xyz", "kumox-sg-rustic-jackal"],
+    ["https://code--deep-badger.mykumo.xyz/", "deep-badger"],
   ])("reads the handle from %s", (publicUrl, handle) => {
     expect(readKumoHandle(publicUrl)).toBe(handle);
   });
 
-  test.each([undefined, "", "http://6868--deep-badger.mykumo.xyz", "https://example.com"])(
-    "is null off Kumo (%s)",
-    (publicUrl) => {
-      expect(readKumoHandle(publicUrl)).toBeNull();
-    },
-  );
+  test.each([
+    undefined,
+    "",
+    "http://code--deep-badger.mykumo.xyz",
+    "https://6868--deep-badger.mykumo.xyz",
+    "https://example.com",
+  ])("is null off Kumo (%s)", (publicUrl) => {
+    expect(readKumoHandle(publicUrl)).toBeNull();
+  });
 });
 
 describe("keepKumoComputerAwake", () => {

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Kumo Agent",
-  "short_name": "Kumo Agent",
+  "name": "Kumo Code",
+  "short_name": "Kumo Code",
   "description": "Monitor and control local AI coding agents from anywhere.",
   "start_url": "/",
   "scope": "/",

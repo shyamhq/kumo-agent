@@ -384,7 +384,7 @@ export const fr: TranslationResources = {
       details: "Détails",
     },
     dictation: {
-      insecureContext: "Ouvrez Kumo Agent via HTTPS ou sur localhost pour utiliser le microphone.",
+      insecureContext: "Ouvrez Kumo Code via HTTPS ou sur localhost pour utiliser le microphone.",
       unsupported: "La dictée est indisponible dans ce navigateur.",
       noMicrophone: "Connectez un microphone, puis réessayez.",
       permissionDenied: "Autorisez l’accès au microphone, puis réessayez.",
@@ -953,7 +953,7 @@ export const fr: TranslationResources = {
           mergePrNoGithub:
             "Impossible de fusionner la PR pour l’instant : GitHub n’est pas connecté",
           archiveNotWorktree:
-            "Archivage indisponible : cet espace de travail n’a pas été créé comme worktree Kumo Agent",
+            "Archivage indisponible : cet espace de travail n’a pas été créé comme worktree Kumo Code",
           mergePrNoForge:
             "Impossible de fusionner la {{noun}} pour l’instant : {{brand}} n’est pas connecté",
           mergePrMissing: "Impossible de fusionner la PR : il n’y a pas encore de pull request",
@@ -1324,7 +1324,7 @@ export const fr: TranslationResources = {
       diagnostics: "Lancer le diagnostic",
       shortcuts: "Raccourcis clavier",
       whatsNew: "Nouveautés",
-      appName: "Kumo Agent",
+      appName: "Kumo Code",
     },
     sections: {
       sessions: "Historique",
@@ -1504,7 +1504,7 @@ export const fr: TranslationResources = {
       close: "Fermer la fenêtre",
     },
     quitting: {
-      title: "Fermeture de Kumo Agent…",
+      title: "Fermeture de Kumo Code…",
       detail: "Arrêt du daemon local.",
     },
     daemon: {
@@ -1519,20 +1519,20 @@ export const fr: TranslationResources = {
       },
       management: {
         title: "Gérer le daemon intégré",
-        hint: "Laisser Kumo Agent démarrer et arrêter le daemon intégré",
+        hint: "Laisser Kumo Code démarrer et arrêter le daemon intégré",
         pauseTitle: "Suspendre le daemon intégré",
         pauseMessage:
           "Le daemon intégré sera arrêté immédiatement. Les agents en cours et les terminaux connectés au daemon intégré seront arrêtés.",
         pauseAndStop: "Suspendre et arrêter",
         registrationFailed:
-          "Le daemon intégré a démarré, mais Kumo Agent n’a pas pu enregistrer la connexion localhost. Désactivez puis réactivez la gestion du daemon, ou ajoutez localhost manuellement.",
+          "Le daemon intégré a démarré, mais Kumo Code n’a pas pu enregistrer la connexion localhost. Désactivez puis réactivez la gestion du daemon, ou ajoutez localhost manuellement.",
         pausedStopFailed:
-          "La gestion du daemon intégré a été suspendue, mais Kumo Agent n’a pas pu arrêter le daemon.",
+          "La gestion du daemon intégré a été suspendue, mais Kumo Code n’a pas pu arrêter le daemon.",
         updateFailed: "Impossible de mettre à jour la gestion du daemon intégré.",
       },
       keepRunning: {
         title: "Laisser le daemon tourner après la fermeture",
-        hint: "Le daemon continue de tourner quand vous quittez Kumo Agent",
+        hint: "Le daemon continue de tourner quand vous quittez Kumo Code",
       },
       logs: {
         title: "Fichier journal",
@@ -1602,7 +1602,7 @@ export const fr: TranslationResources = {
     },
     rosetta: {
       title: "Téléchargez la version Apple Silicon",
-      runningIntel: "Vous utilisez la version Intel de Kumo Agent via Rosetta sur Apple Silicon.",
+      runningIntel: "Vous utilisez la version Intel de Kumo Code via Rosetta sur Apple Silicon.",
       highCpu:
         "Cela entraîne une forte utilisation du processeur. Téléchargez la version Apple Silicon pour corriger le problème.",
       download: "Télécharger",
@@ -1651,7 +1651,7 @@ export const fr: TranslationResources = {
         microphone: "L’état du microphone n’a pas encore été vérifié.",
       },
       testNotification: {
-        title: "Test de notification Kumo Agent",
+        title: "Test de notification Kumo Code",
         body: "Si vous voyez ceci, les notifications de bureau fonctionnent.",
         notDelivered:
           "La notification n’a pas été délivrée. Vérifiez Réglages système > Notifications.",
@@ -1661,15 +1661,15 @@ export const fr: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "Impossible de vérifier l’installation de la CLI.",
-        installFailed: "Impossible d’installer la CLI Kumo Agent.",
-        uninstallFailed: "Impossible de désinstaller la CLI Kumo Agent.",
+        installFailed: "Impossible d’installer la CLI Kumo Code.",
+        uninstallFailed: "Impossible de désinstaller la CLI Kumo Code.",
         keptForeign:
-          "Une commande paseo qui n’a pas été installée par Kumo Agent a été conservée. Supprimez-la vous-même pour la désinstaller.",
+          "Une commande paseo qui n’a pas été installée par Kumo Code a été conservée. Supprimez-la vous-même pour la désinstaller.",
       },
     },
   },
   rootError: {
-    title: "Kumo Agent a rencontré un problème.",
+    title: "Kumo Code a rencontré un problème.",
     body: "Réessayez pour recharger l’application. Si le problème persiste, joignez les détails ci-dessous à votre signalement.",
     details: "Détails",
   },
@@ -1775,7 +1775,7 @@ export const fr: TranslationResources = {
     start: "Démarrer",
     status: {
       starting: "Démarrage",
-      notRunning: "kumo-agent ne s'exécute pas",
+      notRunning: "Kumo Code ne s'exécute pas",
       stopped: "Arrêté",
       failed: "Échec",
     },
@@ -1799,7 +1799,7 @@ export const fr: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Kumo Agent",
+      title: "Kumo Code",
       stepCounter: "Étape {{current}} sur {{total}}",
       skip: "Passer la configuration",
       continue: "Continuer",
@@ -1807,13 +1807,13 @@ export const fr: TranslationResources = {
       steps: {
         appearance: {
           label: "Apparence",
-          title: "Bienvenue dans Kumo Agent",
+          title: "Bienvenue dans Kumo Code",
           description: "Commençons par choisir une apparence",
         },
         providers: {
           label: "Fournisseurs",
           title: "Vos fournisseurs",
-          description: "Kumo Agent utilise les CLI d'agents déjà installées sur cet ordinateur",
+          description: "Kumo Code utilise les CLI d'agents déjà installées sur cet ordinateur",
         },
         projects: {
           label: "Projets",
@@ -1833,13 +1833,13 @@ export const fr: TranslationResources = {
         },
         orchestration: {
           label: "Orchestration",
-          title: "Laissez les agents utiliser Kumo Agent",
+          title: "Laissez les agents utiliser Kumo Code",
           description:
             "Laissez vos agents créer des espaces de travail et parler à d'autres agents",
         },
       },
     },
-    title: "Bienvenue dans Kumo Agent",
+    title: "Bienvenue dans Kumo Code",
     actions: {
       settings: "Paramètres",
     },
@@ -1947,7 +1947,7 @@ export const fr: TranslationResources = {
   serviceUrl: {
     title: "Ouvrir l’URL du service",
     message: "Ouvrir {{url}} ?",
-    inPaseo: "Dans Kumo Agent",
+    inPaseo: "Dans Kumo Code",
     externalBrowser: "Navigateur externe",
     dontAskAgain: "Ne plus demander",
   },
@@ -2026,7 +2026,7 @@ export const fr: TranslationResources = {
         alwaysUseFilename: "Toujours utiliser pour {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Kumo Agent",
+          owner: "Kumo Code",
           markdown: "Markdown",
           html: "HTML",
           image: "Image",
@@ -2124,8 +2124,8 @@ export const fr: TranslationResources = {
       other: "{{count}} autres outils utilisés",
     },
     paseoCalls: {
-      one: "{{count}} appel à Kumo Agent",
-      other: "{{count}} appels à Kumo Agent",
+      one: "{{count}} appel à Kumo Code",
+      other: "{{count}} appels à Kumo Code",
     },
     and: "et",
   },
@@ -2231,7 +2231,7 @@ export const fr: TranslationResources = {
       send: "Envoyer",
       sending: "Envoi…",
       sentTitle: "Notification de test envoyée",
-      sentDescription: "Kumo Agent a transmis la notification au système d’exploitation.",
+      sentDescription: "Kumo Code a transmis la notification au système d’exploitation.",
       sendFailedTitle: "Impossible d’envoyer la notification de test",
     },
     hostSections: {
@@ -2250,14 +2250,14 @@ export const fr: TranslationResources = {
     metadataGeneration: {
       title: "Génération de métadonnées",
       description:
-        "Choisissez le modèle utilisé par Kumo Agent pour les titres d’espaces de travail, les noms de branches, les messages de commit et les brouillons de pull request",
+        "Choisissez le modèle utilisé par Kumo Code pour les titres d’espaces de travail, les noms de branches, les messages de commit et les brouillons de pull request",
       selection: "Sélection du modèle",
       automatic: "Automatique",
       preferred: "Manuel",
-      automaticHint: "Kumo Agent choisit un modèle rapide disponible",
-      preferredHint: "Choisissez le modèle utilisé par Kumo Agent",
+      automaticHint: "Kumo Code choisit un modèle rapide disponible",
+      preferredHint: "Choisissez le modèle utilisé par Kumo Code",
       model: "Modèle",
-      modelHint: "Seul ce modèle est utilisé. S’il échoue, Kumo Agent n’essaie pas d’autre modèle",
+      modelHint: "Seul ce modèle est utilisé. S’il échoue, Kumo Code n’essaie pas d’autre modèle",
       docs: "Documentation",
       saveError: "Impossible de mettre à jour la génération de métadonnées",
     },
@@ -2336,7 +2336,7 @@ export const fr: TranslationResources = {
         title: "Données du navigateur",
         siteData: "Cookies et données des sites",
         description:
-          "Les onglets du navigateur partagent les connexions et les données des sites dans Kumo Agent.",
+          "Les onglets du navigateur partagent les connexions et les données des sites dans Kumo Code.",
         clear: "Effacer les données du navigateur",
         clearing: "Effacement…",
         confirmTitle: "Effacer les données du navigateur ?",
@@ -2378,7 +2378,7 @@ export const fr: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "Demander",
-          inApp: "Dans Kumo Agent",
+          inApp: "Dans Kumo Code",
           external: "Navigateur externe",
         },
       },
@@ -2460,7 +2460,7 @@ export const fr: TranslationResources = {
         label: "Mises à jour de l’application",
         readyToInstall: "Prête à installer : {{version}}",
         installTitle: "Installer la mise à jour de l’app de bureau",
-        installMessage: "Kumo Agent sera mis à jour sur cet ordinateur",
+        installMessage: "Kumo Code sera mis à jour sur cet ordinateur",
         installConfirm: "Installer la mise à jour",
         update: "Mettre à jour",
         updateTo: "Mettre à jour vers {{version}}",
@@ -2638,7 +2638,7 @@ export const fr: TranslationResources = {
       commandLine: {
         title: "Ligne de commande",
         description: "Pilotez et scriptez vos agents depuis votre terminal",
-        accessibilityLabel: "Installer la CLI Kumo Agent",
+        accessibilityLabel: "Installer la CLI Kumo Code",
       },
     },
     permissions: {
@@ -2712,12 +2712,12 @@ export const fr: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "Skills d’orchestration",
         title: "Skills d’orchestration",
-        description: "Apprenez à vos agents à utiliser les outils Kumo Agent",
+        description: "Apprenez à vos agents à utiliser les outils Kumo Code",
         updateAvailable: "Mise à jour disponible",
-        updateTitle: "Mettre à jour les skills Kumo Agent ?",
-        uninstallTitle: "Désinstaller les skills Kumo Agent ?",
+        updateTitle: "Mettre à jour les skills Kumo Code ?",
+        uninstallTitle: "Désinstaller les skills Kumo Code ?",
         uninstallMessage:
-          "Supprime tous les skills d’orchestration Kumo Agent de ~/.agents, ~/.claude, ~/.codex et ~/.gemini/config sur cet hôte.",
+          "Supprime tous les skills d’orchestration Kumo Code de ~/.agents, ~/.claude, ~/.codex et ~/.gemini/config sur cet hôte.",
         choose: "Choisir les skills",
         chooseAll: "Tous les skills",
         chooseAllHint:
@@ -2751,10 +2751,10 @@ export const fr: TranslationResources = {
         title: "Orchestration",
         unavailable: "Connectez-vous à cet hôte pour gérer l’orchestration",
         enableTools: {
-          title: "Activer les outils Kumo Agent",
+          title: "Activer les outils Kumo Code",
           hint: "Les agents pourront gérer les worktrees, les agents et les planifications",
-          accessibilityLabel: "Injecter les outils Kumo Agent",
-          updateFailed: "Impossible de mettre à jour les outils Kumo Agent.",
+          accessibilityLabel: "Injecter les outils Kumo Code",
+          updateFailed: "Impossible de mettre à jour les outils Kumo Code.",
         },
         systemPrompt: {
           title: "Prompt système",
@@ -2873,10 +2873,10 @@ export const fr: TranslationResources = {
             "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
           offlineTitle: "Hôte hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Kumo Agent se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
+            "Cet hôte est hors ligne. Kumo Code se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
           requestFailedTitle: "Erreur",
           requestFailedMessage:
-            "Impossible d’envoyer la demande de redémarrage. Kumo Agent se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
+            "Impossible d’envoyer la demande de redémarrage. Kumo Code se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
           closeTerminals: "Redémarrer et fermer les terminaux",
           closeTerminalsHint: "Redémarre et ferme aussi tous les terminaux ouverts sur cet hôte.",
           closeTerminalsConfirmMessage:
@@ -2886,7 +2886,7 @@ export const fr: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "Ce daemon est géré par Kumo Agent Desktop. Mettez à jour Kumo Agent Desktop sur l’hôte.",
+            "Ce daemon est géré par Kumo Code Desktop. Mettez à jour Kumo Code Desktop sur l’hôte.",
           title: "Mettre à jour le daemon",
           hint: "Met à jour le daemon vers la dernière version puis le redémarre",
           confirm: "Mettre à jour",
@@ -3088,7 +3088,7 @@ export const fr: TranslationResources = {
         newScript: "Nouveau script",
         editScript: "Modifier {{name}}",
         runAsService: "Exécuter comme service",
-        serviceHint: "Kumo Agent supervise le processus et lui attribue un port via $PASEO_PORT",
+        serviceHint: "Kumo Code supervise le processus et lui attribue un port via $PASEO_PORT",
         actions: {
           add: "Ajouter un script",
           edit: "Modifier",
@@ -3097,7 +3097,7 @@ export const fr: TranslationResources = {
       },
       metadata: {
         title: "Génération des métadonnées",
-        info: "Instructions propres au projet, injectées dans les prompts IA que Kumo Agent utilise pour générer les métadonnées : servez-vous-en pour imposer les conventions de votre équipe (nommage des branches, style de commit, format des PR).",
+        info: "Instructions propres au projet, injectées dans les prompts IA que Kumo Code utilise pour générer les métadonnées : servez-vous-en pour imposer les conventions de votre équipe (nommage des branches, style de commit, format des PR).",
         branchName: "Noms de branches",
         branchNamePlaceholder:
           "Préfixez les branches par feat/ ou fix/, et par mb/ pour les branches personnelles",
