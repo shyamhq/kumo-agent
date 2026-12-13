@@ -5594,7 +5594,7 @@ describe("readInitialDaemonConnectionHint", () => {
   });
 
   it.each([
-    ["https://6868--box.example.com/", { listen: "6868--box.example.com:443", useTls: true }],
+    ["https://code--box.example.com/", { listen: "code--box.example.com:443", useTls: true }],
     ["http://192.168.1.20:6767/", { listen: "192.168.1.20:6767", useTls: false }],
     ["http://[fd00::12]:6767/", { listen: "[fd00::12]:6767", useTls: false }],
   ])("dials %s, where the page was loaded from, not the Host the daemon saw", (pageUrl, dial) => {
@@ -5607,7 +5607,7 @@ describe("readInitialDaemonConnectionHint", () => {
   });
 
   it("keeps the daemon's label, and drops a malformed one without losing the hint", () => {
-    vi.stubGlobal("location", new URL("https://6868--kumox-sg-rustic-jackal.staging.mykumo.xyz/"));
+    vi.stubGlobal("location", new URL("https://code--kumox-sg-rustic-jackal.staging.mykumo.xyz/"));
     (globalThis as Record<string, unknown>).__PASEO_INITIAL_DAEMON_CONNECTION__ = {
       listen: "10.90.0.12:6868",
       label: "kumox-sg-rustic-jackal",
@@ -5621,7 +5621,7 @@ describe("readInitialDaemonConnectionHint", () => {
       label: 42,
     };
     expect(readInitialDaemonConnectionHint({ isWebRuntime: true })).toMatchObject({
-      listen: "6868--kumox-sg-rustic-jackal.staging.mykumo.xyz:443",
+      listen: "code--kumox-sg-rustic-jackal.staging.mykumo.xyz:443",
       label: undefined,
     });
   });

@@ -2,7 +2,7 @@
   "name": "@getpaseo/desktop",
   "version": "0.17.4-kumo.19",
   "private": true,
-  "description": "Kumo Agent desktop app (Electron wrapper)",
+  "description": "Kumo Code desktop app (Electron wrapper)",
   "homepage": "https://kumo.computer",
   "license": "Apache-2.0",
   "author": {

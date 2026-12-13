@@ -1,6 +1,6 @@
 # Release
 
-kumo-agent ships two ways: a GitHub Release that Kumo computers install, and the Kumo Agent iPhone
+kumo-agent ships two ways: a GitHub Release that Kumo computers install, and the Kumo Code iPhone
 app. Nothing is published to npm or a website, and there are no release workflows: a release is
 five steps, run by hand from `main`.
 

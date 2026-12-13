@@ -385,7 +385,7 @@ export const ja: TranslationResources = {
     },
     dictation: {
       insecureContext:
-        "マイクを使用するには、HTTPS または localhost で Kumo Agent を開いてください。",
+        "マイクを使用するには、HTTPS または localhost で Kumo Code を開いてください。",
       unsupported: "このブラウザーでは音声入力を利用できません。",
       noMicrophone: "マイクを接続して、もう一度お試しください。",
       permissionDenied: "マイクへのアクセスを許可して、もう一度お試しください。",
@@ -943,7 +943,7 @@ export const ja: TranslationResources = {
           updateCurrent: "このブランチはすでに{{baseRef}}と最新の状態のため、更新は利用できません",
           mergePrNoGithub: "GitHubが接続されていないため、PRのマージは現在利用できません",
           archiveNotWorktree:
-            "このワークスペースはKumo Agentワークツリーとして作成されていないため、アーカイブはここでは利用できません",
+            "このワークスペースはKumo Codeワークツリーとして作成されていないため、アーカイブはここでは利用できません",
           mergePrNoForge: "{{brand}}が接続されていないため、{{noun}}のマージは現在利用できません",
           mergePrMissing: "プルリクエストがまだないため、PRのマージは利用できません",
           mergePrDraft: "プルリクエストがまだドラフトのため、PRのマージは利用できません",
@@ -1310,7 +1310,7 @@ export const ja: TranslationResources = {
       diagnostics: "診断を実行",
       shortcuts: "キーボードショートカット",
       whatsNew: "新着情報",
-      appName: "Kumo Agent",
+      appName: "Kumo Code",
     },
     sections: {
       sessions: "履歴",
@@ -1490,7 +1490,7 @@ export const ja: TranslationResources = {
       close: "ウィンドウを閉じる",
     },
     quitting: {
-      title: "Kumo Agentを終了中...",
+      title: "Kumo Codeを終了中...",
       detail: "ローカルデーモンを停止中。",
     },
     daemon: {
@@ -1505,20 +1505,20 @@ export const ja: TranslationResources = {
       },
       management: {
         title: "組み込みデーモンを管理",
-        hint: "Kumo Agentが組み込みデーモンを起動・停止できるようにする",
+        hint: "Kumo Codeが組み込みデーモンを起動・停止できるようにする",
         pauseTitle: "組み込みデーモンを一時停止",
         pauseMessage:
           "これにより組み込みデーモンが即座に停止します。組み込みデーモンに接続されている実行中のエージェントとターミナルが停止されます。",
         pauseAndStop: "一時停止して停止",
         registrationFailed:
-          "組み込みデーモンは起動しましたが、Kumo Agentがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
+          "組み込みデーモンは起動しましたが、Kumo Codeがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
         pausedStopFailed:
-          "組み込みデーモン管理は一時停止されましたが、Kumo Agentがデーモンを停止できませんでした。",
+          "組み込みデーモン管理は一時停止されましたが、Kumo Codeがデーモンを停止できませんでした。",
         updateFailed: "組み込みデーモン管理を更新できません。",
       },
       keepRunning: {
         title: "終了後もデーモンを実行し続ける",
-        hint: "Kumo Agentを終了してもデーモンは実行し続けます",
+        hint: "Kumo Codeを終了してもデーモンは実行し続けます",
       },
       logs: {
         title: "ログファイル",
@@ -1586,7 +1586,7 @@ export const ja: TranslationResources = {
     },
     rosetta: {
       title: "Apple Siliconビルドをダウンロード",
-      runningIntel: "Apple Silicon上のRosettaでKumo AgentのIntelビルドを実行しています。",
+      runningIntel: "Apple Silicon上のRosettaでKumo CodeのIntelビルドを実行しています。",
       highCpu:
         "これにより高いCPU使用率が発生します。修正するにはApple Siliconビルドをダウンロードしてください。",
       download: "ダウンロード",
@@ -1629,7 +1629,7 @@ export const ja: TranslationResources = {
         microphone: "マイクのステータスはまだ確認されていません。",
       },
       testNotification: {
-        title: "Kumo Agent通知テスト",
+        title: "Kumo Code通知テスト",
         body: "これが見えれば、デスクトップ通知は機能しています。",
         notDelivered: "通知が届きませんでした。システム設定 > 通知を確認してください。",
         failed: "通知の送信に失敗しました。",
@@ -1638,15 +1638,15 @@ export const ja: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "CLIのインストール状態を確認できません。",
-        installFailed: "Kumo Agent CLIをインストールできません。",
-        uninstallFailed: "Kumo Agent CLI をアンインストールできません。",
+        installFailed: "Kumo Code CLIをインストールできません。",
+        uninstallFailed: "Kumo Code CLI をアンインストールできません。",
         keptForeign:
-          "Kumo Agentがインストールしていないpaseoコマンドは残しました。アンインストールするには手動で削除してください。",
+          "Kumo Codeがインストールしていないpaseoコマンドは残しました。アンインストールするには手動で削除してください。",
       },
     },
   },
   rootError: {
-    title: "Kumo Agent で問題が発生しました。",
+    title: "Kumo Code で問題が発生しました。",
     body: "アプリを再読み込みするにはもう一度お試しください。繰り返し発生する場合は、以下の詳細を添えて報告してください。",
     details: "詳細",
   },
@@ -1750,7 +1750,7 @@ export const ja: TranslationResources = {
     start: "起動",
     status: {
       starting: "起動中",
-      notRunning: "kumo-agent が実行されていません",
+      notRunning: "Kumo Code が実行されていません",
       stopped: "停止中",
       failed: "失敗",
     },
@@ -1774,7 +1774,7 @@ export const ja: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Kumo Agent",
+      title: "Kumo Code",
       stepCounter: "ステップ {{current}}/{{total}}",
       skip: "セットアップをスキップ",
       continue: "続ける",
@@ -1782,14 +1782,14 @@ export const ja: TranslationResources = {
       steps: {
         appearance: {
           label: "外観",
-          title: "Kumo Agent へようこそ",
+          title: "Kumo Code へようこそ",
           description: "まずは外観を選びましょう",
         },
         providers: {
           label: "プロバイダー",
           title: "プロバイダー",
           description:
-            "Kumo Agent はこのコンピューターにインストール済みのエージェント CLI を使います",
+            "Kumo Code はこのコンピューターにインストール済みのエージェント CLI を使います",
         },
         projects: {
           label: "プロジェクト",
@@ -1809,13 +1809,13 @@ export const ja: TranslationResources = {
         },
         orchestration: {
           label: "オーケストレーション",
-          title: "エージェントに Kumo Agent を使わせる",
+          title: "エージェントに Kumo Code を使わせる",
           description:
             "エージェントがワークスペースを作成し、ほかのエージェントとやり取りできるようにします",
         },
       },
     },
-    title: "Kumo Agentへようこそ",
+    title: "Kumo Codeへようこそ",
     actions: {
       settings: "設定",
     },
@@ -1923,7 +1923,7 @@ export const ja: TranslationResources = {
   serviceUrl: {
     title: "サービスURLを開く",
     message: "{{url}}を開きますか？",
-    inPaseo: "Kumo Agentで",
+    inPaseo: "Kumo Codeで",
     externalBrowser: "外部ブラウザ",
     dontAskAgain: "次回から確認しない",
   },
@@ -2002,7 +2002,7 @@ export const ja: TranslationResources = {
         alwaysUseFilename: "{{filename}} に常に使用",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Kumo Agent",
+          owner: "Kumo Code",
           markdown: "Markdown",
           html: "HTML",
           image: "画像",
@@ -2100,8 +2100,8 @@ export const ja: TranslationResources = {
       other: "その他のツールを{{count}}回使用",
     },
     paseoCalls: {
-      one: "Kumo Agentを{{count}}回呼び出し",
-      other: "Kumo Agentを{{count}}回呼び出し",
+      one: "Kumo Codeを{{count}}回呼び出し",
+      other: "Kumo Codeを{{count}}回呼び出し",
     },
     and: "および",
   },
@@ -2207,7 +2207,7 @@ export const ja: TranslationResources = {
       send: "送信",
       sending: "送信中...",
       sentTitle: "テスト通知を送信しました",
-      sentDescription: "Kumo Agent が通知をオペレーティングシステムに渡しました。",
+      sentDescription: "Kumo Code が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
     },
     hostSections: {
@@ -2230,10 +2230,10 @@ export const ja: TranslationResources = {
       selection: "モデル選択",
       automatic: "自動",
       preferred: "手動",
-      automaticHint: "Kumo Agent が利用可能な高速モデルを選択します",
-      preferredHint: "Kumo Agent が使用するモデルを選択します",
+      automaticHint: "Kumo Code が利用可能な高速モデルを選択します",
+      preferredHint: "Kumo Code が使用するモデルを選択します",
       model: "モデル",
-      modelHint: "このモデルのみを使用します。失敗しても、Kumo Agent は別のモデルを試しません",
+      modelHint: "このモデルのみを使用します。失敗しても、Kumo Code は別のモデルを試しません",
       docs: "ドキュメント",
       saveError: "メタデータ生成を更新できません",
     },
@@ -2349,7 +2349,7 @@ export const ja: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "確認する",
-          inApp: "Kumo Agentで",
+          inApp: "Kumo Codeで",
           external: "外部ブラウザ",
         },
       },
@@ -2429,7 +2429,7 @@ export const ja: TranslationResources = {
         label: "アプリの更新",
         readyToInstall: "インストール準備完了: {{version}}",
         installTitle: "デスクトップの更新をインストール",
-        installMessage: "このコンピューターのKumo Agentを更新します",
+        installMessage: "このコンピューターのKumo Codeを更新します",
         installConfirm: "更新をインストール",
         update: "更新",
         updateTo: "{{version}}に更新",
@@ -2606,7 +2606,7 @@ export const ja: TranslationResources = {
       commandLine: {
         title: "コマンドライン",
         description: "ターミナルからエージェントを制御し、スクリプトで操作",
-        accessibilityLabel: "Kumo Agent CLI をインストール",
+        accessibilityLabel: "Kumo Code CLI をインストール",
       },
     },
     permissions: {
@@ -2680,12 +2680,12 @@ export const ja: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "オーケストレーションスキル",
         title: "オーケストレーションスキル",
-        description: "エージェントに Kumo Agent ツールの使い方を教えます",
+        description: "エージェントに Kumo Code ツールの使い方を教えます",
         updateAvailable: "更新が利用可能",
-        updateTitle: "Kumo Agentスキルを更新しますか？",
-        uninstallTitle: "Kumo Agentスキルをアンインストールしますか？",
+        updateTitle: "Kumo Codeスキルを更新しますか？",
+        uninstallTitle: "Kumo Codeスキルをアンインストールしますか？",
         uninstallMessage:
-          "~/.agents、~/.claude、~/.codex、~/.gemini/configからすべてのKumo Agentオーケストレーションスキルを削除します。",
+          "~/.agents、~/.claude、~/.codex、~/.gemini/configからすべてのKumo Codeオーケストレーションスキルを削除します。",
         choose: "スキルを選択",
         chooseAll: "すべてのスキル",
         chooseAllHint:
@@ -2719,10 +2719,10 @@ export const ja: TranslationResources = {
         title: "オーケストレーション",
         unavailable: "オーケストレーションを管理するにはこのホストに接続してください",
         enableTools: {
-          title: "Kumo Agentツールを有効にする",
+          title: "Kumo Codeツールを有効にする",
           hint: "エージェントがワークツリー、エージェント、スケジュールを管理できるようになります",
-          accessibilityLabel: "Kumo Agentツールを有効にする",
-          updateFailed: "Kumo Agentツールを更新できませんでした。",
+          accessibilityLabel: "Kumo Codeツールを有効にする",
+          updateFailed: "Kumo Codeツールを更新できませんでした。",
         },
         systemPrompt: {
           title: "システムプロンプト",
@@ -2840,10 +2840,10 @@ export const ja: TranslationResources = {
             "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
           offlineTitle: "ホストオフライン",
           offlineMessage:
-            "このホストはオフラインです。Kumo Agentが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このホストはオフラインです。Kumo Codeが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Kumo Agentは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストの送信に失敗しました。Kumo Codeは自動的に再接続します。ホストがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
           closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
@@ -2852,7 +2852,7 @@ export const ja: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "このデーモンはKumo Agent Desktopによって管理されています。ホスト上のKumo Agent Desktopを更新してください。",
+            "このデーモンはKumo Code Desktopによって管理されています。ホスト上のKumo Code Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -3052,7 +3052,7 @@ export const ja: TranslationResources = {
         newScript: "新しいスクリプト",
         editScript: "{{name}}を編集",
         runAsService: "サービスとして実行",
-        serviceHint: "Kumo Agentがプロセスを監督し、$PASEO_PORTを通じてポートを割り当てます",
+        serviceHint: "Kumo Codeがプロセスを監督し、$PASEO_PORTを通じてポートを割り当てます",
         actions: {
           add: "スクリプトを追加",
           edit: "編集",
@@ -3061,7 +3061,7 @@ export const ja: TranslationResources = {
       },
       metadata: {
         title: "メタデータ生成",
-        info: "Kumo Agentがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
+        info: "Kumo Codeがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
         branchName: "ブランチ名",
         branchNamePlaceholder: "ブランチ名は feat/ または fix/ で始め、個人ブランチは mb/ にする",
         commitMessage: "コミットメッセージ",

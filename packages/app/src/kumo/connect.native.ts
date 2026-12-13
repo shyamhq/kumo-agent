@@ -18,8 +18,8 @@ export class KumoComputerGoneError extends Error {
  * The gate in front of a computer admits a WebSocket that carries a port grant as its cookie. A
  * grant lasts an hour and the gate checks it only at upgrade, so each attempt mints its own. The
  * hand-off URL is read, never loaded: loading it would put the grant in the shared cookie store
- * too, and the socket would then send it twice. `origin` is the daemon's `PUBLIC_URL`: Android's
- * own would add `:443`, which the daemon's exact comparison refuses.
+ * too, and the socket would then send it twice. `origin` is the grant URL's, which is the daemon's
+ * `PUBLIC_URL`: Android's own would add `:443`, which the daemon's exact comparison refuses.
  *
  * ponytail: one control-plane call per attempt, including an offline computer's backoff probes.
  * Cache the grant until it expires if that shows up in Kumo's load.
@@ -36,7 +36,7 @@ async function grantHeaders(handle: string): Promise<Record<string, string>> {
   if (!grant) throw new Error(`Kumo's grant for ${handle} carried no grant`);
   return {
     Cookie: `__Host-kumo_grant=${grant}`,
-    origin: `https://${kumo.port}--${handle}.${kumo.zone}`,
+    origin: new URL(url).origin,
   };
 }
 

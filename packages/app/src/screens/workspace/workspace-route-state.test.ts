@@ -152,7 +152,7 @@ describe("resolveWorkspaceRouteState", () => {
     ).toEqual({
       kind: "recoveryUnavailable",
       hostName: "Laptop",
-      message: "Update Kumo Agent to recover this workspace.",
+      message: "Update Kumo Code to recover this workspace.",
     });
   });
 

@@ -90,13 +90,13 @@ it("marks pre-0.8 plugins failed on startup and recovers after migration and rel
   expect(await service.listPlugins()).toEqual([
     expect.objectContaining({
       status: "failed",
-      error: expect.stringContaining("targets Kumo Agent before 0.8"),
+      error: expect.stringContaining("targets Kumo Code before 0.8"),
     }),
   ]);
   await writePlugin(root, ">=0.8.0");
   await expect(service.reloadPlugin("example")).resolves.toMatchObject({ status: "running" });
   await writePlugin(root, ">=0.9.0");
-  await expect(service.reloadPlugin("example")).rejects.toThrow("requires Kumo Agent >=0.9.0");
+  await expect(service.reloadPlugin("example")).rejects.toThrow("requires Kumo Code >=0.9.0");
   expect(service.catalog()).toEqual([]);
 });
 
@@ -107,7 +107,7 @@ it("still requires entry migration when an old plugin adds a compatible requirem
   await writeFile(path.join(root, "index.ts"), "export default () => () => {};");
   const { service } = await host();
   await expect(service.installDirectory({ path: root })).rejects.toThrow(
-    "made for an older version of Kumo Agent",
+    "made for an older version of Kumo Code",
   );
 });
 
@@ -136,7 +136,7 @@ it("rejects Git install and update before build commands, preserving the running
     {
       id: "example",
       outcome: "error",
-      error: expect.stringContaining("requires Kumo Agent >=0.9.0"),
+      error: expect.stringContaining("requires Kumo Code >=0.9.0"),
     },
   ]);
   expect(await service.listPlugins()).toEqual([installed]);
@@ -144,7 +144,7 @@ it("rejects Git install and update before build commands, preserving the running
   expect(await readdir(path.join(home, "plugins", ".staging"))).toEqual([]);
   await expect(readFile(marker)).rejects.toMatchObject({ code: "ENOENT" });
   await expect(service.installSource({ source, id: "second" })).rejects.toThrow(
-    "requires Kumo Agent >=0.9.0",
+    "requires Kumo Code >=0.9.0",
   );
   await expect(readFile(marker)).rejects.toMatchObject({ code: "ENOENT" });
   expect(await service.listPlugins()).toEqual([installed]);

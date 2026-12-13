@@ -4,10 +4,10 @@
 
 Controlled by `APP_VARIANT` in `packages/app/app.config.js` (vanilla Expo, no custom Gradle plugin):
 
-| Variant       | App name         | Package ID                |
-| ------------- | ---------------- | ------------------------- |
-| `production`  | Kumo Agent       | `computer.kumo.agent`     |
-| `development` | Kumo Agent Debug | `computer.kumo.agent.dev` |
+| Variant       | App name        | Package ID                |
+| ------------- | --------------- | ------------------------- |
+| `production`  | Kumo Code       | `computer.kumo.agent`     |
+| `development` | Kumo Code Debug | `computer.kumo.agent.dev` |
 
 EAS profiles: `development`, `production`, and `production-apk` in `packages/app/eas.json`.
 
@@ -226,7 +226,7 @@ adb exec-out screencap -p > screenshot.png
 
 ## Cloud builds (EAS)
 
-The EAS build profiles in `packages/app/eas.json` build the app on Expo's servers. Kumo Agent ships
+The EAS build profiles in `packages/app/eas.json` build the app on Expo's servers. Kumo Code ships
 to the App Store, iPhone only for now; upstream's Play Store and APK releases are removed. How a
 release reaches phones: [docs/release.md](release.md) step 5.
 

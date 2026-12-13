@@ -93,8 +93,8 @@ describe("applyCommentOp", () => {
 });
 
 test("docUrl is the daemon's Kumo address, or null off Kumo", () => {
-  expect(docUrl("AbCd1234", "https://6868--rustic-jackal.mykumo.xyz")).toBe(
-    "https://6868--rustic-jackal.mykumo.xyz/docs/AbCd1234",
+  expect(docUrl("AbCd1234", "https://code--rustic-jackal.mykumo.xyz")).toBe(
+    "https://code--rustic-jackal.mykumo.xyz/docs/AbCd1234",
   );
   expect(docUrl("AbCd1234", undefined)).toBeNull();
   expect(docUrl("AbCd1234", "http://localhost:6767")).toBeNull();
