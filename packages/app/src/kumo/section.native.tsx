@@ -1,7 +1,6 @@
-import { type Query, useMutation } from "@tanstack/react-query";
-import { LogIn, LogOut, Play } from "lucide-react-native";
-import { useCallback, useEffect, useMemo } from "react";
-import type { TFunction } from "i18next";
+import { type Query, useIsMutating, useMutation } from "@tanstack/react-query";
+import { LogIn, LogOut } from "lucide-react-native";
+import { useCallback, useEffect, useState, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, AppState, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -10,27 +9,28 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { Button } from "@/components/ui/button";
 import { useFetchQuery } from "@/data/query";
 import { queryClient } from "@/data/query-client";
-import {
-  getHostRuntimeStore,
-  useHostRegistryLoaded,
-  useHostRuntimeConnectionStatuses,
-  useHosts,
-} from "@/runtime/host-runtime";
+import { getHostRuntimeStore, useHostRegistryLoaded, useHosts } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { openExternalUrl } from "@/utils/open-external-url";
 import {
   computersQuery,
   deleteAccount,
-  KumoRefusedError,
+  failureSentence,
   KumoSignedOutError,
   signIn,
   signOut,
   signedInQuery,
-  startComputer,
+  stopComputer,
 } from "./api";
 import { kumo } from "./config";
+import { WelcomeComputer } from "./computer-mark";
+import { useKumoHost } from "./wake";
+import { useNavigation } from "expo-router/react-navigation";
+import { Redirect, useRouter } from "expo-router";
+import { buildOpenProjectRoute, buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { ComputerPicker } from "./picker";
 import { syncComputers } from "./sync";
-import { type Computer, computersNeedingRows, kumoHostsByHandle } from "./plan";
+import { type Computer, kumoHostsByHandle } from "./plan";
 
 const NO_COMPUTERS: readonly Computer[] = [];
 
@@ -77,105 +77,150 @@ export function KumoSync() {
   return null;
 }
 
-/** What to tell the person about a failed call, or null when there is nothing to say. */
-function failureSentence(error: Error | null, t: TFunction): string | null {
-  // Signed out isn't a failure: the section turns into Sign in.
-  if (!error || error instanceof KumoSignedOutError) return null;
-  // Kumo writes its refusals for the person reading them; anything else gets ours.
-  return error instanceof KumoRefusedError ? error.message : t("kumo.errors.generic");
+function SignOutRow() {
+  const { t } = useTranslation();
+  const { mutate, isPending, error } = useMutation({ mutationFn: signOut });
+  const leave = useCallback(() => mutate(), [mutate]);
+  return (
+    <SettingsRow label={t("kumo.title")} error={failureSentence(error, t)}>
+      <Button
+        variant="outline"
+        size="sm"
+        leftIcon={LogOut}
+        loading={isPending}
+        onPress={leave}
+        testID="kumo-sign-out"
+      >
+        {t("kumo.signOut")}
+      </Button>
+    </SettingsRow>
+  );
 }
 
-function FailureText({ error }: { error: Error | null }) {
-  const { t } = useTranslation();
-  const sentence = failureSentence(error, t);
-  return sentence ? <Text style={styles.error}>{sentence}</Text> : null;
+const stopKey = (serverId: string) => ["kumo", "stop", serverId];
+
+export function useComputerStopping(serverId: string) {
+  return useIsMutating({ mutationKey: stopKey(serverId) }) > 0;
 }
 
-// `ready` has a row only while its host fails to connect (`computersNeedingRows`).
-const STATUS_LABEL = {
-  provisioning: "kumo.status.starting",
-  ready: "kumo.status.notRunning",
-  stopped: "kumo.status.stopped",
-  failed: "kumo.status.failed",
-} as const satisfies Record<Computer["status"], string>;
-
-function ComputerRow({ computer }: { computer: Computer }) {
+export function ComputerPower({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
-  const start = useMutation({
-    mutationFn: () => startComputer(computer.id),
-    onSuccess: refreshKumo,
+  const router = useRouter();
+  const navigation = useNavigation();
+  const computer = useKumoHost(serverId)?.computer;
+  const isPending = useComputerStopping(serverId);
+  const { mutate, error } = useMutation({
+    mutationKey: stopKey(serverId),
+    mutationFn: stopComputer,
+    onSuccess: async () => {
+      // Leave the settings route before reconciliation removes its host.
+      if (navigation.isFocused()) {
+        if (router.canGoBack()) router.back();
+        else router.replace(buildOpenProjectRoute());
+      }
+      await queryClient.invalidateQueries({ queryKey: computersQuery.queryKey });
+    },
   });
-  const { mutate: mutateStart } = start;
-  const handleStart = useCallback(() => mutateStart(), [mutateStart]);
-  const canStart = computer.status === "stopped" || computer.status === "failed";
-
+  const stop = useCallback(async () => {
+    if (!computer || isPending) return;
+    const confirmed = await confirmDialog({
+      title: t("kumo.stopTitle", { handle: computer.handle }),
+      message: t("kumo.stopHint"),
+      confirmLabel: t("kumo.stop"),
+      cancelLabel: t("common.actions.cancel"),
+      destructive: true,
+    });
+    if (!confirmed || queryClient.isMutating({ mutationKey: stopKey(serverId) })) return;
+    const current = queryClient
+      .getQueryData<Computer[]>(computersQuery.queryKey)
+      ?.find((c) => c.id === computer.id);
+    if (
+      current?.role !== "owner" ||
+      current.status !== "ready" ||
+      kumoHostsByHandle(getHostRuntimeStore().getHosts()).get(current.handle)?.serverId !== serverId
+    )
+      return;
+    mutate(current.id);
+  }, [computer, isPending, mutate, serverId, t]);
+  if (computer?.role !== "owner" || computer.status !== "ready") return null;
   return (
-    <View testID={`kumo-computer-${computer.handle}`}>
-      <View style={styles.row}>
-        <View style={styles.rowText}>
-          <Text style={styles.handle} numberOfLines={1}>
-            {computer.handle}
-          </Text>
-          <Text style={styles.status}>{t(STATUS_LABEL[computer.status])}</Text>
-        </View>
-        {canStart ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            leftIcon={Play}
-            loading={start.isPending}
-            onPress={handleStart}
-            testID={`kumo-computer-start-${computer.handle}`}
-          >
-            {t("kumo.start")}
-          </Button>
-        ) : null}
-      </View>
-      <FailureText error={start.error} />
-    </View>
+    <SettingsCard>
+      <SettingsRow
+        label={t("kumo.stop")}
+        hint={t("kumo.stopHint")}
+        error={failureSentence(error, t)}
+      >
+        <Button
+          variant="destructive"
+          size="sm"
+          loading={isPending}
+          onPress={stop}
+          testID="kumo-stop"
+        >
+          {t("kumo.stop")}
+        </Button>
+      </SettingsRow>
+    </SettingsCard>
   );
 }
 
-function SignedIn() {
+export function ComputerHome({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const router = useRouter();
+  const signedIn = useFetchQuery(signedInQuery).data;
   const hosts = useHosts();
-  const computers = useFetchQuery(computersQuery);
-  const leave = useMutation({ mutationFn: signOut });
-  const { mutate: mutateSignOut } = leave;
-  const handleSignOut = useCallback(() => mutateSignOut(), [mutateSignOut]);
-  const serverIds = useMemo(() => [...kumoHostsByHandle(hosts).values()], [hosts]);
-  const statuses = useHostRuntimeConnectionStatuses(serverIds);
-  const rows = useMemo(
-    () => computersNeedingRows(computers.data ?? NO_COMPUTERS, hosts, statuses),
-    [computers.data, hosts, statuses],
+  const { data, error } = useFetchQuery({ ...computersQuery, enabled: false });
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<View>(null);
+  const show = useCallback(() => setOpen(true), []);
+  const settings = useCallback(
+    (id: string) => router.push(buildSettingsHostSectionRoute(id, "host")),
+    [router],
   );
-
-  return (
-    <View style={styles.section} testID="kumo-section">
-      <View style={styles.row}>
-        <Text style={styles.title}>{t("kumo.title")}</Text>
-        <Button
-          variant="ghost"
-          size="sm"
-          leftIcon={LogOut}
-          loading={leave.isPending}
-          onPress={handleSignOut}
-          testID="kumo-sign-out"
-        >
-          {t("kumo.signOut")}
-        </Button>
+  if (hosts.length && !open) return children;
+  if (!signedIn)
+    return signedIn === false ? (
+      <View style={styles.home}>
+        <SignedOut />
       </View>
-      {rows.map((computer) => (
-        <ComputerRow key={computer.id} computer={computer} />
-      ))}
-      <FailureText error={computers.error ?? leave.error} />
-    </View>
+    ) : null;
+  let title = t("common.loading");
+  if (error) title = t("kumo.errors.generic");
+  else if (data) {
+    title = t("kumo.noneRunning");
+    if (!data.length) title = t("kumo.empty");
+    if (data.some((c) => c.status === "provisioning")) title = t("kumo.status.starting");
+    if (data.some((c) => c.status === "ready")) title = t("agentPanel.states.reconnecting");
+  }
+  return (
+    <ComputerPicker
+      hosts={hosts}
+      value=""
+      onSelect={settings}
+      onOpenHostSettings={settings}
+      open={open}
+      onOpenChange={setOpen}
+      anchorRef={anchorRef}
+    >
+      <View style={styles.home}>
+        <WelcomeComputer />
+        <Text accessibilityLiveRegion="polite" style={styles.groupTitle}>
+          {title}
+        </Text>
+        <View ref={anchorRef} style={styles.trigger}>
+          <Button variant="default" size="md" style={styles.open} onPress={show}>
+            {t("kumo.viewComputers")}
+          </Button>
+        </View>
+      </View>
+    </ComputerPicker>
   );
 }
 
 function SignedOut() {
   const { t } = useTranslation();
   const enter = useMutation({ mutationFn: signIn });
+  const failure = failureSentence(enter.error, t);
   const { mutate: mutateSignIn } = enter;
   const handleSignIn = useCallback(() => mutateSignIn(), [mutateSignIn]);
 
@@ -190,16 +235,24 @@ function SignedOut() {
       >
         {t("kumo.signIn")}
       </Button>
-      <FailureText error={enter.error} />
+      {failure ? <Text style={styles.error}>{failure}</Text> : null}
     </View>
   );
 }
 
-/** Sign in to Kumo, or the person's computers that aren't hosts yet, with Start for stopped ones. */
-export function KumoSection() {
+export function KumoSection({ welcome = false }: { welcome?: boolean } = {}) {
+  const { t } = useTranslation();
   const signedIn = useFetchQuery(signedInQuery).data;
   if (signedIn === undefined) return null;
-  return signedIn ? <SignedIn /> : <SignedOut />;
+  if (signedIn) return welcome ? <Redirect href={buildOpenProjectRoute()} /> : null;
+  if (!welcome) return <SignedOut />;
+  return (
+    <View style={styles.feature}>
+      <WelcomeComputer />
+      <Text style={styles.groupTitle}>{t("onboarding.title")}</Text>
+      <SignedOut />
+    </View>
+  );
 }
 
 function DeleteAccountRow() {
@@ -229,7 +282,7 @@ function DeleteAccountRow() {
     <SettingsRow
       label={t("kumo.account.delete")}
       hint={t("kumo.account.deleteHint")}
-      error={failureSentence(remove.error, t) ?? undefined}
+      error={failureSentence(remove.error, t)}
       testID="kumo-delete-account-row"
     >
       <Button
@@ -269,39 +322,39 @@ export function KumoAccountSection() {
           onPress={openSupport}
           external
         />
-        {signedIn ? <DeleteAccountRow /> : null}
+        {signedIn ? (
+          <>
+            <SignOutRow />
+            <DeleteAccountRow />
+          </>
+        ) : null}
       </SettingsCard>
     </SettingsSection>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  home: {
+    flexGrow: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: theme.spacing[6],
+    padding: theme.spacing[6],
+    paddingBottom: theme.spacing[12],
+  },
+  trigger: { width: "100%", maxWidth: 380 },
+  open: { minHeight: 52, borderRadius: theme.borderRadius["2xl"] },
+  feature: { alignItems: "center", gap: theme.spacing[6] },
+  groupTitle: {
+    textAlign: "center",
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.semibold,
+  },
   section: {
     gap: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],
     paddingVertical: theme.spacing[2],
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.spacing[2],
-  },
-  rowText: {
-    flexShrink: 1,
-  },
-  title: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-  },
-  handle: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-  },
-  status: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
   },
   error: {
     color: theme.colors.destructive,

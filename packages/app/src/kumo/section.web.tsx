@@ -22,3 +22,14 @@ export function KumoSection() {
 export function KumoAccountSection() {
   return null;
 }
+
+export function ComputerHome({ children }: { children: React.ReactNode }) {
+  return children;
+}
+export function ComputerPower() {
+  return null;
+}
+
+export function useComputerStopping() {
+  return false;
+}

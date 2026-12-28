@@ -3193,6 +3193,7 @@ function WorkspaceScreenContent({
   const containerStyle = [styles.container, styles.containerWorkspaceBackground];
 
   const workspaceScreenGate = renderWorkspaceRouteGate({
+    serverId: normalizedServerId,
     state: workspaceRouteState,
     actions: {
       onRetryHost: handleRetryHost,

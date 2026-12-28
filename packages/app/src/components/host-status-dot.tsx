@@ -1,3 +1,4 @@
+import { useKumoHost } from "@/kumo/wake";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
@@ -10,7 +11,9 @@ export const HOST_STATUS_DOT_SIZE = 8;
 export function HostStatusDot({ serverId }: { serverId: string }) {
   const status = useHostRuntimeConnectionStatus(serverId);
 
-  return <View style={[styles.dot, statusStyle(status)]} />;
+  const computer = useKumoHost(serverId);
+  const waking = computer?.asleep && status !== "online";
+  return <View style={[styles.dot, statusStyle(waking ? "connecting" : status)]} />;
 }
 
 function statusStyle(status: HostRuntimeConnectionStatus) {

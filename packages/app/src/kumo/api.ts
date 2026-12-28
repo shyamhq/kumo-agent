@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { AuthRequest, exchangeCodeAsync, fetchDiscoveryAsync } from "expo-auth-session";
 import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
@@ -33,6 +34,12 @@ export class KumoSignedOutError extends Error {
   constructor() {
     super("Signed out of Kumo");
   }
+}
+
+// Signed out switches to sign-in. Only Kumo refusals carry user-facing messages.
+export function failureSentence(error: Error | null, t: TFunction): string | undefined {
+  if (!error || error instanceof KumoSignedOutError) return;
+  return error instanceof KumoRefusedError ? error.message : t("kumo.errors.generic");
 }
 
 /** Kumo's own sentence when it wrote one; otherwise a plain error, which the app words itself. */
@@ -145,5 +152,9 @@ export const computersQuery = {
 
 /** Anyone a computer is shared with may start it; its owner's credit pays. */
 export async function startComputer(id: string): Promise<void> {
-  await kumoFetch(`/boxes/${id}/start`, { method: "POST" });
+  await kumoFetch(`/boxes/${encodeURIComponent(id)}/start`, { method: "POST" });
+}
+
+export async function stopComputer(id: string): Promise<void> {
+  await kumoFetch(`/boxes/${encodeURIComponent(id)}/stop`, { method: "POST" });
 }

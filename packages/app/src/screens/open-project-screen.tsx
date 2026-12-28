@@ -1,3 +1,4 @@
+import { ComputerHome } from "@/kumo/section";
 import { useHosts, useHostRuntimeLastError } from "@/runtime/host-runtime";
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,38 +54,40 @@ export function OpenProjectScreen() {
         contentContainerStyle={styles.scrollContent}
         dataSet={WINDOW_CONTENT_DATASET}
       >
-        <View style={styles.content}>
-          <View style={styles.logo}>
-            <KumoLogo size={52} />
+        <ComputerHome>
+          <View style={styles.content}>
+            <View style={styles.logo}>
+              <KumoLogo size={52} />
+            </View>
+            {hosts.map((host) => (
+              <HostError key={host.serverId} serverId={host.serverId} label={host.label} />
+            ))}
+            <View style={styles.tiles}>
+              <HomeTile
+                icon={FolderOpen}
+                title={t("openProject.tiles.addProject.title")}
+                description={t("openProject.tiles.addProject.description")}
+                onPress={handleOpenPicker}
+                testID="open-project-submit"
+                accent
+              />
+              <HomeTile
+                icon={Inbox}
+                title={t("openProject.tiles.importSession.title")}
+                description={t("openProject.tiles.importSession.description")}
+                onPress={importSession.open}
+                testID="open-project-import-session"
+              />
+              <HomeTile
+                icon={Plug}
+                title={t("openProject.tiles.setupProviders.title")}
+                description={t("openProject.tiles.setupProviders.description")}
+                onPress={handleOpenProviders}
+                testID="open-project-setup-providers"
+              />
+            </View>
           </View>
-          {hosts.map((host) => (
-            <HostError key={host.serverId} serverId={host.serverId} label={host.label} />
-          ))}
-          <View style={styles.tiles}>
-            <HomeTile
-              icon={FolderOpen}
-              title={t("openProject.tiles.addProject.title")}
-              description={t("openProject.tiles.addProject.description")}
-              onPress={handleOpenPicker}
-              testID="open-project-submit"
-              accent
-            />
-            <HomeTile
-              icon={Inbox}
-              title={t("openProject.tiles.importSession.title")}
-              description={t("openProject.tiles.importSession.description")}
-              onPress={importSession.open}
-              testID="open-project-import-session"
-            />
-            <HomeTile
-              icon={Plug}
-              title={t("openProject.tiles.setupProviders.title")}
-              description={t("openProject.tiles.setupProviders.description")}
-              onPress={handleOpenProviders}
-              testID="open-project-setup-providers"
-            />
-          </View>
-        </View>
+        </ComputerHome>
       </ScrollView>
       {importSession.sheet}
     </View>

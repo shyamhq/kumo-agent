@@ -12,8 +12,9 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { CheckoutWorktree, TerminalProfile } from "@getpaseo/protocol/messages";
 import { Combobox, type ComboboxOption, type ComboboxProps } from "@/components/ui/combobox";
+import { isNative } from "@/constants/platform";
 import { HostStatusDot } from "@/components/host-status-dot";
-import { HostPicker } from "@/components/hosts/host-picker";
+import { ComputerPicker } from "@/kumo/picker";
 import type { LaunchTarget } from "@/new-workspace-launch/target";
 import type { HostProjectListItem } from "@/projects/host-projects";
 import type { HostProfile } from "@/types/host-connection";
@@ -49,6 +50,8 @@ import {
   type BranchHolder,
 } from "./options";
 import { RefPickerToolbar, type RefList } from "./ref-picker-toolbar";
+
+const emptyHostLabel = isNative ? "kumo.chooseComputer" : "newWorkspace.fields.host";
 
 type Isolation = "local" | "worktree";
 /** The Isolation field's choice. Existing worktree creates a local workspace at the worktree. */
@@ -384,7 +387,7 @@ export function useNewWorkspaceForm(props: NewWorkspaceFormProps): ReactElement 
   const refPicker = useRefPicker(base, isPending);
 
   const selectedHostLabel =
-    host.allHosts.find((h) => h.serverId === host.selectedServerId)?.label ?? "Host";
+    host.allHosts.find((h) => h.serverId === host.selectedServerId)?.label ?? t(emptyHostLabel);
   const selectedProject = project.selectedProject;
   const selectedProjectIconUri = selectedProject
     ? (project.iconDataByProjectViewKey.get(selectedProject.viewKey) ?? null)
@@ -403,7 +406,7 @@ export function useNewWorkspaceForm(props: NewWorkspaceFormProps): ReactElement 
     [selectedProject, selectedProjectIconUri],
   );
   const hostIcon = useMemo(
-    () => <HostStatusDot serverId={host.selectedServerId} />,
+    () => (host.selectedServerId ? <HostStatusDot serverId={host.selectedServerId} /> : null),
     [host.selectedServerId],
   );
   const { choice } = isolation;
@@ -424,7 +427,7 @@ export function useNewWorkspaceForm(props: NewWorkspaceFormProps): ReactElement 
     />
   );
   const hostField = (
-    <HostPicker
+    <ComputerPicker
       hosts={host.allHosts}
       value={host.selectedServerId}
       onSelect={host.onSelect}
@@ -448,7 +451,7 @@ export function useNewWorkspaceForm(props: NewWorkspaceFormProps): ReactElement 
         disabled={isPending}
         testID="host-picker-trigger"
       />
-    </HostPicker>
+    </ComputerPicker>
   );
   const isolationField = isolation.canCreateWorktree ? (
     <FieldTrigger

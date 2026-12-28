@@ -1,3 +1,5 @@
+import { workspaceHostIds } from "@/kumo/plan";
+import { isNative } from "@/constants/platform";
 import type { CreateWorkspaceRequestOptions } from "@getpaseo/client/internal/daemon-client";
 import type { AgentSnapshotPayload, CreationSnapshot } from "@getpaseo/protocol/messages";
 import { encodeImages } from "@/utils/encode-images";
@@ -755,6 +757,8 @@ function useNewWorkspaceHostSelector(input: {
   const [hostPickerOpen, setHostPickerOpen] = useState(false);
 
   useEffect(() => {
+    // Starting a computer inside the picker shouldn't change the draft's destination.
+    if (isNative && hostPickerOpen) return;
     setAutomaticSelection((current) => {
       const nextServerId =
         current.routeServerId === routeServerId
@@ -777,6 +781,7 @@ function useNewWorkspaceHostSelector(input: {
       return { routeServerId, serverId: nextServerId };
     });
   }, [
+    hostPickerOpen,
     defaultServerId,
     input.allServerIds,
     input.hostConnectionStatusByServerId,
@@ -789,7 +794,8 @@ function useNewWorkspaceHostSelector(input: {
 
   const automaticServerId =
     automaticSelection.routeServerId === routeServerId &&
-    input.allServerIds.includes(automaticSelection.serverId)
+    (input.allServerIds.includes(automaticSelection.serverId) ||
+      (isNative && hostPickerOpen && !automaticSelection.serverId))
       ? automaticSelection.serverId
       : defaultServerId;
   const selectedServerId =
@@ -843,7 +849,7 @@ function useNewWorkspaceInitialContext({
   displayName: displayNameProp,
 }: NewWorkspaceScreenProps): NewWorkspaceInitialContextState {
   const allHosts = useHosts();
-  const allServerIds = useMemo(() => allHosts.map((h) => h.serverId), [allHosts]);
+  const allServerIds = useMemo(() => workspaceHostIds(allHosts), [allHosts]);
   const projects = useHostProjects(allServerIds);
   const routeDisplayName = displayNameProp?.trim() ?? "";
   const routePlacement = useMemo(

@@ -729,6 +729,25 @@ class BrowserClientLifecycle {
 }
 
 describe("HostRuntimeController", () => {
+  it("retries an offline host immediately while scheduled probes still back off", async () => {
+    useHostRuntimeClock();
+    const host = makeHost();
+    const latency: Record<string, number | Error> = {
+      "direct:lan:6767": new Error("asleep"),
+    };
+    const controller = new HostRuntimeController({
+      host,
+      deps: makeDeps(latency, []),
+    });
+    await controller.start({ autoProbe: false });
+    latency["direct:lan:6767"] = 10;
+    await controller.runProbeCycleNow();
+    expect(controller.getSnapshot().client).toBeNull();
+    await controller.retryConnection();
+    expect(controller.getSnapshot().connectionStatus).toBe("online");
+    await controller.stop();
+  });
+
   it("publishes an old host and mounts observations through the client interface", async () => {
     const host = makeHost();
     const client = new FakeDaemonClient();

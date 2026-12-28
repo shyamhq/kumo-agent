@@ -5,7 +5,15 @@ import {
   type DirectTcpHostConnection,
   type HostProfile,
 } from "@/types/host-connection";
-import { type Computer, computersNeedingRows, kumoEndpoint, kumoHandleOf, planSync } from "./plan";
+import {
+  type Computer,
+  computerSchema,
+  workspaceHostIds,
+  computerOptions,
+  kumoEndpoint,
+  kumoHandleOf,
+  planSync,
+} from "./plan";
 
 function direct(endpoint: string, { useTls = true } = {}): DirectTcpHostConnection {
   return { id: `direct:${endpoint}`, type: "directTcp", endpoint, useTls };
@@ -68,31 +76,44 @@ describe("planSync", () => {
   });
 });
 
-describe("computersNeedingRows", () => {
-  it("lists computers that aren't ready, and ready ones whose host failed to connect", () => {
-    const computers = [
-      computer("calm-otter", "stopped"),
-      computer("bold-crane", "failed"),
-      computer("noble-heron", "provisioning"),
-      computer("wild-ibex", "ready"),
-      computer("swift-lark", "ready"),
-      computer("quiet-wren", "ready"),
-      computer("brave-kite", "ready"),
-    ];
-    const hosts = [
-      host("srv_ibex", kumoEndpoint("wild-ibex")),
-      host("srv_lark", kumoEndpoint("swift-lark")),
-      host("srv_wren", kumoEndpoint("quiet-wren")),
-    ];
-    const statuses = new Map([
-      ["srv_ibex", "online" as const],
-      ["srv_lark", "connecting" as const],
-      ["srv_wren", "offline" as const],
+describe("computerOptions", () => {
+  const stopped = computer("atlas", "stopped");
+  const ready = computer("swift", "ready");
+  it("lists account computers before any agent connects", () => {
+    expect(computerOptions([stopped, ready], [])).toMatchObject([
+      { computer: stopped, serverId: undefined },
+      { computer: ready, serverId: undefined },
     ]);
-
-    const rows = computersNeedingRows(computers, hosts, statuses).map((row) => row.handle);
-
-    // brave-kite has no host yet: the next sync adds one, and it shows in the host list.
-    expect(rows).toEqual(["calm-otter", "bold-crane", "noble-heron", "quiet-wren"]);
   });
+  it("uses the trusted endpoint, excludes stale hosts and preserves manual hosts", () => {
+    const hosts = [
+      host("atlas", "localhost:6767"),
+      host("old", kumoEndpoint("atlas")),
+      host("gone", kumoEndpoint("other")),
+      host("real", kumoEndpoint("swift")),
+    ];
+    expect(computerOptions([stopped, ready], hosts)).toMatchObject([
+      { computer: stopped, serverId: undefined },
+      { computer: ready, serverId: "real", label: "real" },
+      { serverId: "atlas", label: "atlas" },
+    ]);
+  });
+  it("keeps role and sleep status without guessing ownership", () => {
+    expect(computerSchema.parse({ ...ready, role: "member", asleep: true })).toMatchObject({
+      role: "member",
+      asleep: true,
+    });
+    expect(computerSchema.parse(ready).role).toBeUndefined();
+  });
+});
+
+it("lists a starting host without offering its temporary ID to workspace creation", () => {
+  const starting = host("kumo:atlas", kumoEndpoint("atlas"));
+  const laptop = host("local:1", "localhost:6767");
+  expect(workspaceHostIds([starting])).toEqual([]);
+  expect(workspaceHostIds([starting, laptop])).toEqual(["local:1"]);
+  expect(workspaceHostIds([host("real", kumoEndpoint("atlas")), laptop])).toEqual([
+    "real",
+    "local:1",
+  ]);
 });

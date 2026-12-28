@@ -107,6 +107,7 @@ export const SquareSlash = StubIcon;
 export const SquareTerminal = StubIcon;
 export const Star = StubIcon;
 export const Sun = StubIcon;
+export const Sunrise = StubIcon;
 export const Terminal = StubIcon;
 export const Trash2 = StubIcon;
 export const TriangleAlert = StubIcon;

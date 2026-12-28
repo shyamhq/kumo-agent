@@ -39,6 +39,20 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "center",
     alignItems: "center",
   },
+  header: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  brand: {
+    flex: 1,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.semibold,
+    letterSpacing: -0.5,
+  },
+  gear: { minHeight: 44, minWidth: 44, backgroundColor: theme.colors.surface2 },
   title: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
@@ -130,8 +144,14 @@ export function WelcomeScreen() {
   }, []);
 
   const scrollContentContainerStyle = useMemo(
-    () => [styles.container, { paddingBottom: theme.spacing[6] + insets.bottom }],
-    [theme.spacing, insets.bottom],
+    () => [
+      styles.container,
+      {
+        paddingTop: isWeb ? theme.spacing[6] : insets.top + theme.spacing[2],
+        paddingBottom: theme.spacing[6] + insets.bottom,
+      },
+    ],
+    [theme.spacing, insets.top, insets.bottom],
   );
 
   return (
@@ -142,38 +162,54 @@ export function WelcomeScreen() {
         showsVerticalScrollIndicator={false}
         testID="welcome-screen"
       >
-        <View style={styles.content}>
-          <KumoLogo size={96} />
-          <View style={styles.copyBlock}>
-            <Text style={styles.title}>
-              {servedBy
-                ? t("agentPanel.unavailable.connecting", { serverLabel: servedBy })
-                : t("onboarding.title")}
-            </Text>
-          </View>
-
-          {isWeb ? (
+        {!isWeb ? (
+          <View style={styles.header}>
+            <KumoLogo size={34} />
+            <Text style={styles.brand}>{t("onboarding.setup.title")}</Text>
             <Button
-              variant="secondary"
-              leftIcon={RotateCw}
-              onPress={handleReload}
-              testID="welcome-reload"
-            >
-              {t("common.actions.reload")}
-            </Button>
-          ) : null}
+              variant="ghost"
+              style={styles.gear}
+              leftIcon={Settings}
+              accessibilityLabel={t("onboarding.actions.settings")}
+              onPress={handleOpenSettings}
+              testID="welcome-open-settings"
+            />
+          </View>
+        ) : null}
+        <View style={styles.content}>
+          {isWeb ? (
+            <>
+              <KumoLogo size={96} />
+              <View style={styles.copyBlock}>
+                <Text style={styles.title}>
+                  {servedBy
+                    ? t("agentPanel.unavailable.connecting", { serverLabel: servedBy })
+                    : t("onboarding.title")}
+                </Text>
+              </View>
 
-          <KumoSection />
+              <Button
+                variant="secondary"
+                leftIcon={RotateCw}
+                onPress={handleReload}
+                testID="welcome-reload"
+              >
+                {t("common.actions.reload")}
+              </Button>
 
-          <Button
-            variant="ghost"
-            leftIcon={Settings}
-            onPress={handleOpenSettings}
-            style={styles.settingsButton}
-            testID="welcome-open-settings"
-          >
-            {t("onboarding.actions.settings")}
-          </Button>
+              <Button
+                variant="ghost"
+                leftIcon={Settings}
+                onPress={handleOpenSettings}
+                style={styles.settingsButton}
+                testID="welcome-open-settings"
+              >
+                {t("onboarding.actions.settings")}
+              </Button>
+            </>
+          ) : (
+            <KumoSection welcome />
+          )}
         </View>
         <Text style={styles.versionLabel}>{appVersionText}</Text>
       </ScrollView>

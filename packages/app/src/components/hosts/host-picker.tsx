@@ -46,6 +46,7 @@ function formatActiveConnectionLabel(connection: ActiveConnection): string {
 }
 
 export interface HostPickerOptionProps {
+  description?: string;
   serverId: string;
   label: string;
   showActiveConnection: boolean;
@@ -57,6 +58,7 @@ export interface HostPickerOptionProps {
 }
 
 export function HostPickerOption({
+  description,
   serverId,
   label,
   showActiveConnection,
@@ -99,7 +101,7 @@ export function HostPickerOption({
   return (
     <ComboboxItem
       label={label}
-      description={connectionLabel}
+      description={description ?? connectionLabel}
       leadingSlot={leadingSlot}
       trailingAction={trailingAction}
       selected={selected}

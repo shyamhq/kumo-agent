@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { ArrowLeftToLine, RotateCw, Settings } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { KumoWake } from "@/kumo/wake";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,6 +24,7 @@ interface WorkspaceRouteStateActions {
 }
 
 export function renderWorkspaceRouteGate(input: {
+  serverId: string;
   state: WorkspaceRouteState;
   actions: WorkspaceRouteStateActions;
 }): React.ReactNode {
@@ -54,11 +56,13 @@ export function renderWorkspaceRouteGate(input: {
       );
     case "unreachable":
       return (
-        <WorkspaceUnreachable
-          state={input.state}
-          onRetry={input.actions.onRetryHost}
-          onManageHost={input.actions.onManageHost}
-        />
+        <KumoWake serverId={input.serverId} recovery>
+          <WorkspaceUnreachable
+            state={input.state}
+            onRetry={input.actions.onRetryHost}
+            onManageHost={input.actions.onManageHost}
+          />
+        </KumoWake>
       );
     case "recoveryUnavailable":
       return (

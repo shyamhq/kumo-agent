@@ -45,7 +45,7 @@ describe("syncComputers", () => {
     const list = memoryHostList();
     const computers: Computer[] = [{ id: "id-heron", handle: "noble-heron", status: "ready" }];
 
-    await Promise.all([syncComputers(list, computers), syncComputers(list, computers)]);
+    await Promise.all(Array.from({ length: 100 }, () => syncComputers(list, computers)));
 
     expect(list.added).toEqual(["kumo:noble-heron"]);
   });

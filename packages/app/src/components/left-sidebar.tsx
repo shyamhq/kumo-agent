@@ -43,7 +43,7 @@ import {
   SIDEBAR_RESIZE_ACTIVATION_OFFSET,
   SIDEBAR_RESIZE_FAIL_OFFSET,
 } from "@/components/sidebar-resize-handle-layout";
-import { HostPicker } from "@/components/hosts/host-picker";
+import { ComputerPicker } from "@/kumo/picker";
 import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { SidebarToastRegion } from "@/components/sidebar/sidebar-toast-region";
@@ -62,6 +62,7 @@ import {
   TOOLBAR_CONTROL_SIZES,
 } from "@/components/ui/control-geometry";
 import { SidebarResizeHandle } from "@/components/sidebar-resize-handle";
+import { Button } from "@/components/ui/button";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { SidebarSectionHeader } from "@/components/sidebar/sidebar-section-header";
 import { Shortcut } from "@/components/ui/shortcut";
@@ -223,7 +224,7 @@ export const LeftSidebar = memo(function LeftSidebar({
   const labels = useMemo(
     (): SidebarLabels => ({
       addProject: t("sidebar.actions.addProject"),
-      hosts: t("sidebar.actions.hosts"),
+      hosts: !platformIsNative ? t("sidebar.actions.hosts") : t("kumo.computers"),
       settings: t("sidebar.actions.settings"),
       searchHosts: t("sidebar.host.searchPlaceholder"),
       closeSidebar: t("sidebar.actions.closeSidebar"),
@@ -341,54 +342,6 @@ function FooterIconButton({
   );
 }
 
-function SidebarHostPicker({
-  label,
-  onOpenHostSettings,
-}: {
-  label: string;
-  onOpenHostSettings: (serverId: string) => void;
-}) {
-  const hosts = useHosts();
-  const triggerRef = useRef<View | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handleSelect = useCallback(
-    (id: string) => {
-      onOpenHostSettings(id);
-    },
-    [onOpenHostSettings],
-  );
-
-  const handleOpen = useCallback(() => setIsOpen(true), []);
-
-  return (
-    <HostPicker
-      hosts={hosts}
-      value=""
-      onSelect={handleSelect}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      anchorRef={triggerRef}
-      showActiveConnection
-      onOpenHostSettings={onOpenHostSettings}
-      searchable
-      desktopPlacement="top-start"
-      desktopMinWidth={240}
-      hostOptionTestID={sidebarHostOptionTestID}
-    >
-      <FooterIconButton
-        buttonRef={triggerRef}
-        onPress={handleOpen}
-        testID="sidebar-hosts-trigger"
-        label={label}
-        icon={Server}
-        // Server's two boxes fill more of the square than the other glyphs.
-        iconSizeAdjustment={-1}
-      />
-    </HostPicker>
-  );
-}
-
 function IconTooltipContent({
   label,
   shortcutKeys,
@@ -425,6 +378,10 @@ function SidebarFooter({
   const newAgentKeys = useShortcutKeys("new-agent");
   const settingsKeys = useShortcutKeys("toggle-settings");
   const isCompactLayout = useIsCompactFormFactor();
+  const hosts = useHosts();
+  const triggerRef = useRef<View>(null);
+  const [open, setOpen] = useState(false);
+  const showComputers = useCallback(() => setOpen(true), []);
   const [rowWidth, setRowWidth] = useState(0);
   const handleRowLayout = useCallback((event: LayoutChangeEvent) => {
     setRowWidth(event.nativeEvent.layout.width);
@@ -460,14 +417,51 @@ function SidebarFooter({
             shortcutKeys={newAgentKeys}
           />
         ) : null}
-        {isInline("hosts") ? (
-          <SidebarHostPicker label={labels.hosts} onOpenHostSettings={handleOpenHostSettings} />
-        ) : null}
+        <ComputerPicker
+          hosts={hosts}
+          value=""
+          onSelect={handleOpenHostSettings}
+          open={open}
+          onOpenChange={setOpen}
+          anchorRef={triggerRef}
+          showActiveConnection
+          onOpenHostSettings={handleOpenHostSettings}
+          searchable
+          desktopPlacement="top-start"
+          desktopMinWidth={240}
+          hostOptionTestID={sidebarHostOptionTestID}
+        >
+          {isInline("hosts") &&
+            (platformIsNative && !overflow.length ? (
+              <Button
+                ref={triggerRef}
+                leftIcon={Server}
+                size="sm"
+                numberOfLines={1}
+                onPress={showComputers}
+                testID="sidebar-hosts-trigger"
+                accessibilityLabel={labels.hosts}
+                style={styles.computers}
+              >
+                {labels.hosts}
+              </Button>
+            ) : (
+              <FooterIconButton
+                buttonRef={triggerRef}
+                onPress={showComputers}
+                testID="sidebar-hosts-trigger"
+                label={labels.hosts}
+                icon={Server}
+                iconSizeAdjustment={-1}
+              />
+            ))}
+        </ComputerPicker>
         <View style={styles.footerSpacer} />
         {isInline("help") ? <SidebarHelpMenu /> : null}
         {overflow.length > 0 ? (
           <SidebarFooterOverflowMenu
             actions={overflow}
+            onComputers={!platformIsNative ? undefined : showComputers}
             labels={labels}
             onAddProject={handleOpenProject}
             onSettings={handleSettings}
@@ -1016,6 +1010,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing[1.5],
     gap: 2,
   },
+  computers: { minHeight: density.iconButton, flexShrink: 1 },
   footerIconButton: {
     width: density.iconButton,
     height: density.iconButton,

@@ -9,16 +9,26 @@ vi.mock("expo-secure-store", () => ({
 }));
 vi.mock("expo-auth-session", () => ({}));
 
-const { deleteAccount, KumoRefusedError, KumoSignedOutError } = await import("./api");
+const { stopComputer, deleteAccount, KumoRefusedError, KumoSignedOutError } = await import("./api");
 
 const answer = (status: number, body: unknown) =>
   vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
-describe("deleteAccount", () => {
+describe("Kumo account", () => {
   beforeEach(() => keychain.set("kumo.session", "sess-1"));
   afterEach(() => {
     keychain.clear();
     vi.unstubAllGlobals();
+  });
+
+  it("stops by box ID using the phone session", async () => {
+    const fetch = answer(200, { ok: true });
+    vi.stubGlobal("fetch", fetch);
+    await stopComputer("box-1");
+    expect(fetch).toHaveBeenCalledWith("https://kumo.computer/boxes/box-1/stop", {
+      method: "POST",
+      headers: { authorization: "Bearer sess-1" },
+    });
   });
 
   it("asks Kumo to delete the account, then forgets the session", async () => {

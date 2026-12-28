@@ -948,6 +948,16 @@ export class HostRuntimeController {
     await this.switchToConnection(input);
   }
 
+  retryConnection(): Promise<void> {
+    if (this.activeClient) {
+      this.ensureConnected({ verify: true });
+      return Promise.resolve();
+    }
+    // A user retry should not wait for the next scheduled probe.
+    this.connectionLastProbedAt.clear();
+    return this.runProbeCycleNow();
+  }
+
   async runProbeCycleNow(): Promise<void> {
     if (this.probeCycleInFlight) {
       return this.probeCycleInFlight;
@@ -3005,6 +3015,10 @@ export class HostRuntimeStore {
     }
 
     this.ensureConnectedAll({ verify: true });
+  }
+
+  retryConnection(serverId: string): Promise<void> {
+    return this.controllers.get(serverId)?.retryConnection() ?? Promise.resolve();
   }
 
   runProbeCycleNow(serverId?: string): Promise<void> {
