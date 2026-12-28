@@ -35,7 +35,7 @@ vi.mock("./api", () => ({
 vi.mock("./wake", () => ({
   useKumoHost: () => ({ computer: queryClient.getQueryData<(typeof box)[]>(["boxes"])?.[0] }),
 }));
-vi.mock("./computer-mark", () => ({}));
+vi.mock("@/components/icons/kumo-logo", () => ({}));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: confirm }));
 vi.mock("@/utils/open-external-url", () => ({}));
 vi.mock("expo-router", () => ({ useRouter: () => ({ canGoBack: () => true, back }) }));

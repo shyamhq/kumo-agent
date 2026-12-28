@@ -73,7 +73,11 @@ function WakeStatus({
     if (!store.getSnapshot(serverId)?.client) void store.retryConnection(serverId);
   }, [asleep, connected, serverId]);
   useEffect(() => {
-    if (connected || slow) return;
+    if (connected) {
+      setSlow(false);
+      return;
+    }
+    if (slow) return;
     const timer = setTimeout(() => setSlow(true), 8000);
     return () => clearTimeout(timer);
   }, [connected, slow]);
@@ -92,8 +96,9 @@ function WakeStatus({
       <View accessibilityLiveRegion="polite" style={inline ? styles.copy : styles.center}>
         <Text style={inline ? styles.title : styles.heading}>{title}</Text>
         {!connected && slow ? <Text style={styles.detail}>{t("kumo.slowWake")}</Text> : null}
-        {inline ? <Text style={styles.detail}>{t("kumo.savedChat")}</Text> : null}
-        {!inline ? <Text style={styles.description}>{t("kumo.status.loadingChats")}</Text> : null}
+        <Text style={inline ? styles.detail : styles.description}>
+          {inline ? t("kumo.savedChat") : t("kumo.status.loadingChats")}
+        </Text>
       </View>
       {!connected && slow ? (
         <Button variant="secondary" size="sm" onPress={retry}>

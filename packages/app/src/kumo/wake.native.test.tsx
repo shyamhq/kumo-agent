@@ -86,3 +86,19 @@ it("retries a sleeping computer and only allows sending after the chat catches u
   view.rerender(chat({ status: "idle" }));
   expect(send.hasAttribute("disabled")).toBe(false);
 });
+
+it("gives a new disconnect its own recovery delay while messages catch up", () => {
+  vi.useFakeTimers();
+  status = "offline";
+  const view = render(chat({ status: "reconnecting" }));
+  act(() => vi.advanceTimersByTime(8000));
+  expect(view.getByText(i18n.t("kumo.slowWake"))).toBeDefined();
+  status = "online";
+  view.rerender(chat({ status: "catching_up", ui: "status" }));
+  status = "offline";
+  view.rerender(chat({ status: "reconnecting" }));
+  act(() => vi.advanceTimersByTime(7999));
+  expect(view.queryByText(i18n.t("kumo.slowWake"))).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
+  expect(view.getByText(i18n.t("kumo.slowWake"))).toBeDefined();
+});

@@ -23,7 +23,7 @@ import {
   stopComputer,
 } from "./api";
 import { kumo } from "./config";
-import { WelcomeComputer } from "./computer-mark";
+import { KumoLogo } from "@/components/icons/kumo-logo";
 import { useKumoHost } from "./wake";
 import { useNavigation } from "expo-router/react-navigation";
 import { Redirect, useRouter } from "expo-router";
@@ -203,15 +203,13 @@ export function ComputerHome({ children }: { children: ReactNode }) {
       anchorRef={anchorRef}
     >
       <View style={styles.home}>
-        <WelcomeComputer />
+        <KumoLogo size={76} />
         <Text accessibilityLiveRegion="polite" style={styles.groupTitle}>
           {title}
         </Text>
-        <View ref={anchorRef} style={styles.trigger}>
-          <Button variant="default" size="md" style={styles.open} onPress={show}>
-            {t("kumo.viewComputers")}
-          </Button>
-        </View>
+        <Button ref={anchorRef} variant="default" style={styles.open} onPress={show}>
+          {t("kumo.viewComputers")}
+        </Button>
       </View>
     </ComputerPicker>
   );
@@ -241,18 +239,9 @@ function SignedOut() {
 }
 
 export function KumoSection({ welcome = false }: { welcome?: boolean } = {}) {
-  const { t } = useTranslation();
   const signedIn = useFetchQuery(signedInQuery).data;
-  if (signedIn === undefined) return null;
-  if (signedIn) return welcome ? <Redirect href={buildOpenProjectRoute()} /> : null;
-  if (!welcome) return <SignedOut />;
-  return (
-    <View style={styles.feature}>
-      <WelcomeComputer />
-      <Text style={styles.groupTitle}>{t("onboarding.title")}</Text>
-      <SignedOut />
-    </View>
-  );
+  if (signedIn === false) return <SignedOut />;
+  return signedIn && welcome ? <Redirect href={buildOpenProjectRoute()} /> : null;
 }
 
 function DeleteAccountRow() {
@@ -342,9 +331,7 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[6],
     paddingBottom: theme.spacing[12],
   },
-  trigger: { width: "100%", maxWidth: 380 },
-  open: { minHeight: 52, borderRadius: theme.borderRadius["2xl"] },
-  feature: { alignItems: "center", gap: theme.spacing[6] },
+  open: { width: "100%", maxWidth: 380, minHeight: 52, borderRadius: theme.borderRadius["2xl"] },
   groupTitle: {
     textAlign: "center",
     color: theme.colors.foreground,

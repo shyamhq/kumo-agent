@@ -98,16 +98,9 @@ function AccountPicker(props: HostPickerProps) {
   const footer = useMemo(
     () =>
       error ? (
-        <View>
-          {options.length > 0 ? (
-            <Text style={styles.error} accessibilityRole="alert">
-              {t("kumo.errors.generic")}
-            </Text>
-          ) : null}
-          <Button variant="secondary" onPress={retry}>
-            {t("common.actions.retry")}
-          </Button>
-        </View>
+        <Button variant="secondary" onPress={retry}>
+          {options.length ? t("kumo.errors.generic") : t("common.actions.retry")}
+        </Button>
       ) : undefined,
     [error, retry, t, options.length],
   );
