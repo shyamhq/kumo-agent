@@ -1,7 +1,6 @@
 import type { PluginSessionOpenRequest } from "@getpaseo/plugin/server";
 import { readKumoInstructions } from "./files.js";
 import { DOC_INSTRUCTIONS } from "./docs.js";
-import { THREAD_INSTRUCTIONS } from "./thread.js";
 
 // The stock agents the image gives the `kumo-chrome` MCP entry, so the instructions' tools exist.
 // Profiles that extend them have their own ids and are skipped.
@@ -18,6 +17,6 @@ export async function withKumo(
   const instructions = await readKumoInstructions(home);
   const prompt = request.appendSystemPrompt ?? [];
   const computer = instructions === null ? [] : [instructions];
-  const appendSystemPrompt = [...prompt, ...computer, THREAD_INSTRUCTIONS, DOC_INSTRUCTIONS];
+  const appendSystemPrompt = [...prompt, ...computer, DOC_INSTRUCTIONS];
   return { ...request, appendSystemPrompt };
 }

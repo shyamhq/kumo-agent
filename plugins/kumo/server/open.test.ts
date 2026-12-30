@@ -5,7 +5,6 @@ import type { PluginSessionOpenRequest } from "@getpaseo/plugin/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { withKumo } from "./open.js";
 import { DOC_INSTRUCTIONS } from "./docs.js";
-import { THREAD_INSTRUCTIONS } from "./thread.js";
 
 let home: string;
 
@@ -45,7 +44,7 @@ describe("withKumo", () => {
   it.each(["claude", "codex", "opencode"])("gives stock %s the instructions", async (provider) => {
     expect(await withKumo(request(provider), home)).toEqual(
       request(provider, {
-        appendSystemPrompt: ["COMPUTER", THREAD_INSTRUCTIONS, DOC_INSTRUCTIONS],
+        appendSystemPrompt: ["COMPUTER", DOC_INSTRUCTIONS],
       }),
     );
   });
@@ -59,7 +58,7 @@ describe("withKumo", () => {
 
     expect(await withKumo(opened, home)).toEqual(
       request("claude", {
-        appendSystemPrompt: ["EARLIER", "COMPUTER", THREAD_INSTRUCTIONS, DOC_INSTRUCTIONS],
+        appendSystemPrompt: ["EARLIER", "COMPUTER", DOC_INSTRUCTIONS],
       }),
     );
   });
