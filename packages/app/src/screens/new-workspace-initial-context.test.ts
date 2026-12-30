@@ -4,6 +4,8 @@ import type { HostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import {
   resolveNewWorkspaceAutomaticServerId,
   resolveNewWorkspaceInitialServerId,
+  reduceWorkspaceHost,
+  resolveWorkspaceHostSelection,
 } from "./new-workspace-initial-context";
 
 function projectFor(serverId: string, key = "project"): HostProjectListItem {
@@ -287,5 +289,79 @@ describe("resolveNewWorkspaceAutomaticServerId", () => {
         nextServerId: "offline-project",
       }),
     ).toBe("online-empty");
+  });
+});
+
+describe("mobile workspace destination", () => {
+  const input = {
+    allServerIds: ["atlas", "beta"],
+    routeServerId: "",
+    lastActiveProject: null,
+    projects: [],
+    hostConnectionStatusByServerId: statuses({ atlas: "offline", beta: "connecting" }),
+    workspaceMultiplicityByServerId: multiplicity(),
+  };
+  const draft = { input, isNative: true, selection: null };
+  const online = { ...input, hostConnectionStatusByServerId: statuses({ beta: "online" }) };
+
+  it("waits for a real online destination on cold launch", () => {
+    const selection = resolveWorkspaceHostSelection(draft);
+    expect(selection.serverId).toBe("");
+    expect(resolveWorkspaceHostSelection({ ...draft, input: online, selection }).serverId).toBe(
+      "beta",
+    );
+  });
+
+  it("does not adopt a computer started and dismissed in the picker", () => {
+    const initial = { selection: resolveWorkspaceHostSelection(draft), open: false };
+    const opened = reduceWorkspaceHost(initial, { type: "picker", open: true, isNative: true });
+    const closed = reduceWorkspaceHost(opened, { type: "picker", open: false, isNative: true });
+    const dismissed = resolveWorkspaceHostSelection({
+      ...draft,
+      input: online,
+      selection: closed.selection,
+    });
+    expect(dismissed.serverId).toBe("");
+    const chosen = reduceWorkspaceHost(opened, { type: "select", serverId: "beta" });
+    expect(chosen.open).toBe(false);
+    expect(chosen.selection?.serverId).toBe("beta");
+  });
+
+  it("keeps a disconnected destination and clears a removed one without retargeting", () => {
+    const selection = resolveWorkspaceHostSelection({ ...draft, input: online });
+    const atlas = {
+      ...input,
+      hostConnectionStatusByServerId: statuses({ atlas: "online", beta: "offline" }),
+    };
+    expect(resolveWorkspaceHostSelection({ ...draft, input: atlas, selection }).serverId).toBe(
+      "beta",
+    );
+    const removed = { ...atlas, allServerIds: ["atlas"] };
+    expect(resolveWorkspaceHostSelection({ ...draft, input: removed, selection }).serverId).toBe(
+      "",
+    );
+  });
+
+  it("waits for the routed computer even when another is online", () => {
+    const routed = { ...online, routeServerId: "atlas", allServerIds: ["beta"] };
+    const waiting = resolveWorkspaceHostSelection({ ...draft, input: routed });
+    expect(waiting.serverId).toBe("");
+    const connected = {
+      ...input,
+      routeServerId: "atlas",
+      hostConnectionStatusByServerId: statuses({ atlas: "online" }),
+    };
+    expect(
+      resolveWorkspaceHostSelection({ ...draft, input: connected, selection: waiting }).serverId,
+    ).toBe("atlas");
+  });
+
+  it("keeps automatic fallback on web", () => {
+    const web = { ...draft, isNative: false };
+    const selection = resolveWorkspaceHostSelection(web);
+    expect(selection.serverId).toBe("atlas");
+    expect(resolveWorkspaceHostSelection({ ...web, input: online, selection }).serverId).toBe(
+      "beta",
+    );
   });
 });

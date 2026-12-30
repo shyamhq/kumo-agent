@@ -15,6 +15,85 @@ export interface NewWorkspaceInitialServerInput {
   workspaceMultiplicityByServerId: ReadonlyMap<string, boolean>;
 }
 
+interface WorkspaceHostSelection {
+  routeServerId: string;
+  serverId: string;
+  source: "automatic" | "fixed";
+}
+
+interface WorkspaceHostState {
+  selection: WorkspaceHostSelection | null;
+  open: boolean;
+}
+
+type WorkspaceHostAction =
+  | { type: "picker"; open: boolean; isNative: boolean }
+  | { type: "select"; serverId: string }
+  | { type: "sync"; selection: WorkspaceHostSelection };
+
+export function reduceWorkspaceHost(
+  state: WorkspaceHostState,
+  action: WorkspaceHostAction,
+): WorkspaceHostState {
+  const { selection } = state;
+  switch (action.type) {
+    case "picker":
+      // Starting a computer in the picker must not choose it for an untargeted draft.
+      if (action.open && action.isNative && selection) {
+        return { open: true, selection: { ...selection, source: "fixed" } };
+      }
+      return { ...state, open: action.open };
+    case "select":
+      if (!selection) return state;
+      return {
+        open: false,
+        selection: { ...selection, serverId: action.serverId, source: "fixed" },
+      };
+    case "sync":
+      return { ...state, selection: action.selection };
+  }
+}
+
+interface WorkspaceHostChoice {
+  input: NewWorkspaceInitialServerInput;
+  selection: WorkspaceHostSelection | null;
+  isNative: boolean;
+}
+
+export function resolveWorkspaceHostSelection({
+  input,
+  selection,
+  isNative,
+}: WorkspaceHostChoice): WorkspaceHostSelection {
+  const routeServerId = input.routeServerId?.trim() ?? "";
+  const current = selection?.routeServerId === routeServerId ? selection : null;
+  if (current?.source === "fixed") {
+    if (!current.serverId || input.allServerIds.includes(current.serverId)) return current;
+    if (isNative) return { ...current, serverId: "" };
+  }
+
+  // A route can arrive before its host. Do not redirect that draft to another computer.
+  const routedPhone = isNative && routeServerId !== "";
+  const nextServerId = routedPhone ? routeServerId : resolveNewWorkspaceInitialServerId(input);
+  if (isNative) {
+    if (isOnline(input.hostConnectionStatusByServerId, nextServerId)) {
+      return { routeServerId, serverId: nextServerId, source: "fixed" };
+    }
+    return current ?? { routeServerId, serverId: "", source: "automatic" };
+  }
+
+  let serverId = nextServerId;
+  if (current) {
+    serverId = resolveNewWorkspaceAutomaticServerId({
+      ...input,
+      currentServerId: current.serverId,
+      nextServerId,
+    });
+    if (current.serverId === serverId) return current;
+  }
+  return { routeServerId, serverId, source: "automatic" };
+}
+
 function knownServerId(serverIds: ReadonlySet<string>, serverId: string | null | undefined) {
   const normalized = serverId?.trim() ?? "";
   return normalized && serverIds.has(normalized) ? normalized : null;

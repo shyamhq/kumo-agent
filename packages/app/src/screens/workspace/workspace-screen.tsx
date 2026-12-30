@@ -694,7 +694,7 @@ function useWorkspaceRouteActions(normalizedServerId: string): {
     if (!normalizedServerId) {
       return;
     }
-    void getHostRuntimeStore().runProbeCycleNow(normalizedServerId);
+    void getHostRuntimeStore().retryConnection(normalizedServerId);
   }, [normalizedServerId]);
   const handleManageHost = useCallback(() => {
     if (!normalizedServerId) {

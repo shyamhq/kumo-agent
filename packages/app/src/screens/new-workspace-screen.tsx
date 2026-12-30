@@ -4,7 +4,16 @@ import type { CreateWorkspaceRequestOptions } from "@getpaseo/client/internal/da
 import type { AgentSnapshotPayload, CreationSnapshot } from "@getpaseo/protocol/messages";
 import { encodeImages } from "@/utils/encode-images";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
@@ -43,7 +52,6 @@ import {
   useHostRuntimeConnectionStatuses,
   useHostRuntimeIsConnected,
   useHosts,
-  type HostRuntimeConnectionStatus,
 } from "@/runtime/host-runtime";
 import { useHostFeature, useHostFeatureMap } from "@/runtime/host-features";
 import type { HostProfile } from "@/types/host-connection";
@@ -117,8 +125,9 @@ import {
 import type { IsolationChoice } from "./new-workspace/form";
 import { shortenPath } from "@/utils/shorten-path";
 import {
-  resolveNewWorkspaceAutomaticServerId,
-  resolveNewWorkspaceInitialServerId,
+  type NewWorkspaceInitialServerInput,
+  reduceWorkspaceHost,
+  resolveWorkspaceHostSelection,
 } from "./new-workspace-initial-context";
 import { buildNewWorkspaceProjectIconTargets } from "./new-workspace/project-icon-targets";
 import { useNewWorkspaceProjectPicker } from "./new-workspace/project-picker";
@@ -718,110 +727,29 @@ function submitWorkspaceDraft(input: SubmitDraftInput): SubmitOutcome {
   return "navigated";
 }
 
-function useNewWorkspaceHostSelector(input: {
-  initialServerId: string;
-  allServerIds: string[];
-  projects: HostProjectListItem[];
-  lastActiveProject: HostProjectListItem | null;
-  hostConnectionStatusByServerId: ReadonlyMap<string, HostRuntimeConnectionStatus>;
-  workspaceMultiplicityByServerId: ReadonlyMap<string, boolean>;
-}) {
-  const routeServerId = input.initialServerId.trim();
-  const defaultServerId = useMemo(
-    () =>
-      resolveNewWorkspaceInitialServerId({
-        allServerIds: input.allServerIds,
-        routeServerId: input.initialServerId,
-        lastActiveProject: input.lastActiveProject,
-        projects: input.projects,
-        hostConnectionStatusByServerId: input.hostConnectionStatusByServerId,
-        workspaceMultiplicityByServerId: input.workspaceMultiplicityByServerId,
-      }),
-    [
-      input.allServerIds,
-      input.hostConnectionStatusByServerId,
-      input.initialServerId,
-      input.lastActiveProject,
-      input.projects,
-      input.workspaceMultiplicityByServerId,
-    ],
-  );
-  const [automaticSelection, setAutomaticSelection] = useState(() => ({
-    routeServerId,
-    serverId: defaultServerId,
-  }));
-  const [manualSelection, setManualSelection] = useState<{
-    routeServerId: string;
-    serverId: string;
-  } | null>(null);
-  const [hostPickerOpen, setHostPickerOpen] = useState(false);
-
-  useEffect(() => {
-    // Starting a computer inside the picker shouldn't change the draft's destination.
-    if (isNative && hostPickerOpen) return;
-    setAutomaticSelection((current) => {
-      const nextServerId =
-        current.routeServerId === routeServerId
-          ? resolveNewWorkspaceAutomaticServerId({
-              allServerIds: input.allServerIds,
-              routeServerId: input.initialServerId,
-              lastActiveProject: input.lastActiveProject,
-              projects: input.projects,
-              hostConnectionStatusByServerId: input.hostConnectionStatusByServerId,
-              workspaceMultiplicityByServerId: input.workspaceMultiplicityByServerId,
-              currentServerId: current.serverId,
-              nextServerId: defaultServerId,
-            })
-          : defaultServerId;
-
-      if (current.routeServerId === routeServerId && current.serverId === nextServerId) {
-        return current;
-      }
-
-      return { routeServerId, serverId: nextServerId };
-    });
-  }, [
-    hostPickerOpen,
-    defaultServerId,
-    input.allServerIds,
-    input.hostConnectionStatusByServerId,
-    input.initialServerId,
-    input.lastActiveProject,
-    input.projects,
-    input.workspaceMultiplicityByServerId,
-    routeServerId,
-  ]);
-
-  const automaticServerId =
-    automaticSelection.routeServerId === routeServerId &&
-    (input.allServerIds.includes(automaticSelection.serverId) ||
-      (isNative && hostPickerOpen && !automaticSelection.serverId))
-      ? automaticSelection.serverId
-      : defaultServerId;
-  const selectedServerId =
-    manualSelection?.routeServerId === routeServerId &&
-    input.allServerIds.includes(manualSelection.serverId)
-      ? manualSelection.serverId
-      : automaticServerId;
+function useNewWorkspaceHostSelector(input: NewWorkspaceInitialServerInput) {
+  const [{ selection, open: hostPickerOpen }, dispatch] = useReducer(reduceWorkspaceHost, {
+    selection: null,
+    open: false,
+  });
+  const current = resolveWorkspaceHostSelection({ input, selection, isNative });
+  if (current !== selection) dispatch({ type: "sync", selection: current });
 
   const handleSelectHost = useCallback(
-    (id: string) => {
-      setManualSelection({ routeServerId, serverId: id });
-      setHostPickerOpen(false);
-    },
-    [routeServerId],
+    (serverId: string) => dispatch({ type: "select", serverId }),
+    [],
+  );
+  const handleHostPickerOpenChange = useCallback(
+    (open: boolean) => dispatch({ type: "picker", open, isNative }),
+    [],
+  );
+  const openHostPicker = useCallback(
+    () => handleHostPickerOpenChange(true),
+    [handleHostPickerOpenChange],
   );
 
-  const handleHostPickerOpenChange = useCallback((open: boolean) => {
-    setHostPickerOpen(open);
-  }, []);
-
-  const openHostPicker = useCallback(() => {
-    setHostPickerOpen(true);
-  }, []);
-
   return {
-    selectedServerId,
+    selectedServerId: current.serverId,
     hostPickerOpen,
     handleSelectHost,
     handleHostPickerOpenChange,
@@ -898,7 +826,7 @@ function useNewWorkspaceInitialContext({
     handleHostPickerOpenChange,
     openHostPicker,
   } = useNewWorkspaceHostSelector({
-    initialServerId: serverId,
+    routeServerId: serverId,
     allServerIds,
     projects,
     lastActiveProject,

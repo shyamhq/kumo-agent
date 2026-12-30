@@ -6,7 +6,8 @@ import { KumoWake } from "@/kumo/wake";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatConnectionStatus } from "@/utils/daemons";
+import { isNative } from "@/constants/platform";
+import { formatConnectionStatus, showHostRecovery } from "@/utils/daemons";
 import type { WorkspaceRouteState } from "@/screens/workspace/workspace-route-state";
 import type { Theme } from "@/styles/theme";
 
@@ -217,7 +218,7 @@ function WorkspaceUnreachable({
   onManageHost: () => void;
 }) {
   const { t } = useTranslation();
-  const canRetry = state.connectionStatus === "offline" || state.connectionStatus === "error";
+  const canRetry = showHostRecovery({ status: state.connectionStatus, isNative });
 
   return (
     <View style={styles.emptyState}>

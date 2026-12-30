@@ -36,3 +36,13 @@ export function getConnectionStatusTone(status: HostRuntimeConnectionStatus): Co
       return assertUnreachable(status);
   }
 }
+
+interface HostRecovery {
+  status: Exclude<HostRuntimeConnectionStatus, "online">;
+  isNative: boolean;
+}
+
+// KumoWake already waits before revealing the route. A stalled probe can still be connecting.
+export function showHostRecovery({ status, isNative }: HostRecovery): boolean {
+  return isNative || status === "offline" || status === "error";
+}
