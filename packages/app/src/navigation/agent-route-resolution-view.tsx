@@ -5,7 +5,8 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import type { AgentRouteResolution } from "@/navigation/agent-route-resolution";
-import { formatConnectionStatus } from "@/utils/daemons";
+import { isNative } from "@/constants/platform";
+import { formatConnectionStatus, showHostRecovery } from "@/utils/daemons";
 import type { Theme } from "@/styles/theme";
 
 type VisibleAgentRouteResolution = Extract<
@@ -70,6 +71,7 @@ export function AgentRouteResolutionView({
 
   const isConnecting =
     resolution.connectionStatus === "connecting" || resolution.connectionStatus === "idle";
+  const canRetry = showHostRecovery({ status: resolution.connectionStatus, isNative });
   let title = t("workspace.route.cannotReachHost", { hostName });
   if (isConnecting) {
     title = t("agentPanel.unavailable.connecting", { serverLabel: hostName });
@@ -93,7 +95,7 @@ export function AgentRouteResolutionView({
         </Text>
         {lastHostError ? <Text style={styles.error}>{lastHostError}</Text> : null}
       </View>
-      {!isConnecting ? (
+      {canRetry ? (
         <View style={styles.actions}>
           <Button variant="default" leftIcon={RotateCw} onPress={onRetry}>
             {t("common.actions.retry")}

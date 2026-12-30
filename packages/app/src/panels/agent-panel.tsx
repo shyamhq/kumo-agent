@@ -70,6 +70,7 @@ import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import { reconcileMissingAgentStateWithPresentAgent } from "@/panels/agent-panel-load-state";
+import { KumoWake, useKumoChatSync } from "@/kumo/wake";
 import { TimelineSyncStatus } from "@/timeline/sync-status";
 import { usePaneContext, usePaneFocus } from "@/panels/pane-context";
 import { useAgentFactsLine } from "@/panels/agent-facts-line";
@@ -242,6 +243,7 @@ function AgentLoadErrorView({ message, onRetry }: { message: string; onRetry: ()
 
 /** A draft has no agent to wait for; an agent shows its loading and error states until ready. */
 function renderConversationNonReadyView(args: {
+  serverId: string;
   draft: DraftConversation | null;
   agentId: string | undefined;
   cwd: string | null;
@@ -255,6 +257,8 @@ function renderConversationNonReadyView(args: {
   }
   const nonReadyView = renderChatAgentNonReadyView(args);
   if (nonReadyView) {
+    if (args.viewState.tag === "boot")
+      return <KumoWake serverId={args.serverId}>{nonReadyView}</KumoWake>;
     return nonReadyView;
   }
   invariant(args.agentId, "agent id is defined when agent content is ready");
@@ -489,13 +493,15 @@ function AgentPanelContent({
 
   if (target.kind === "agent" && (!resolvedServerId || (!runtimeClient && !hasCachedAgent))) {
     return (
-      <AgentSessionUnavailableState
-        serverLabel={serverLabel}
-        connectionStatus={connectionStatus}
-        lastError={lastConnectionError}
-        isUnknownDaemon={isUnknownDaemon}
-        t={t}
-      />
+      <KumoWake serverId={runtimeServerId}>
+        <AgentSessionUnavailableState
+          serverLabel={serverLabel}
+          connectionStatus={connectionStatus}
+          lastError={lastConnectionError}
+          isUnknownDaemon={isUnknownDaemon}
+          t={t}
+        />
+      </KumoWake>
     );
   }
 
@@ -648,11 +654,13 @@ function AgentPanelBody({
 
   if (target.kind === "agent" && !agent) {
     return (
-      <View style={styles.container} testID="agent-loading">
-        <View style={styles.errorContainer}>
-          <ThemedLoadingSpinner size="large" uniProps={foregroundMutedColorMapping} />
+      <KumoWake serverId={serverId}>
+        <View style={styles.container} testID="agent-loading">
+          <View style={styles.errorContainer}>
+            <ThemedLoadingSpinner size="large" uniProps={foregroundMutedColorMapping} />
+          </View>
         </View>
-      </View>
+      </KumoWake>
     );
   }
 
@@ -991,6 +999,7 @@ function ChatAgentContent({
     [tabId, target, workspaceId],
   );
   const nonReadyView = renderConversationNonReadyView({
+    serverId,
     draft,
     agentId,
     cwd: agentState.cwd,
@@ -1101,6 +1110,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
   const { t } = useTranslation();
   // The workspace sheet is for looking; Open as tab brings the agent back with its composer.
   const paneHost = usePaneContext().host;
+  const { notice, toastSync, submitDisabled } = useKumoChatSync(serverId, timelineSync);
   const showsComposer = draft !== null || paneHost !== "sheet";
   // The dock lays out fullscreen for the same session the composer edits in.
   const composerEditingSession = useComposerEditingSession("chat");
@@ -1183,7 +1193,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         isArchivingCurrentAgent={isArchivingCurrentAgent}
         archivedAt={agentState.archivedAt}
         cwd={cwd}
-        isSubmitLoading={false}
+        submitDisabled={submitDisabled}
         agentInputDraft={agentInputDraft}
         editingSession={composerEditingSession}
         onAttentionInputFocus={onAttentionInputFocus}
@@ -1252,7 +1262,9 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
 
       {showHistorySyncError ? (
         <TimelineSyncErrorCallout isRetrying={isRetryingHistorySync} onRetry={retryTimelineSync} />
-      ) : null}
+      ) : (
+        notice
+      )}
     </View>
   );
 
@@ -1264,7 +1276,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         </View>
       ) : null}
 
-      <TimelineSyncStatus sync={timelineSync} toast={toast} onDismiss={dismiss} />
+      <TimelineSyncStatus sync={toastSync} toast={toast} onDismiss={dismiss} />
     </>
   );
 
@@ -1574,7 +1586,7 @@ const AgentComposerSection = memo(function AgentComposerSection({
   isArchivingCurrentAgent,
   archivedAt,
   cwd,
-  isSubmitLoading,
+  submitDisabled,
   agentInputDraft,
   editingSession,
   onAttentionInputFocus,
@@ -1588,7 +1600,7 @@ const AgentComposerSection = memo(function AgentComposerSection({
   isArchivingCurrentAgent: boolean;
   archivedAt: Date | null;
   cwd: string;
-  isSubmitLoading: boolean;
+  submitDisabled: boolean;
   agentInputDraft: AgentInputDraft;
   editingSession: ComposerEditingSession;
   onAttentionInputFocus: () => void;
@@ -1612,7 +1624,7 @@ const AgentComposerSection = memo(function AgentComposerSection({
       serverId={serverId}
       isPaneFocused={isPaneFocused}
       cwd={cwd}
-      isSubmitLoading={isSubmitLoading}
+      submitDisabled={submitDisabled}
       agentInputDraft={agentInputDraft}
       editingSession={editingSession}
       onAttentionInputFocus={onAttentionInputFocus}
@@ -1628,7 +1640,7 @@ function ActiveAgentComposer({
   serverId,
   isPaneFocused,
   cwd,
-  isSubmitLoading,
+  submitDisabled,
   agentInputDraft,
   editingSession,
   onAttentionInputFocus,
@@ -1640,7 +1652,7 @@ function ActiveAgentComposer({
   serverId: string;
   isPaneFocused: boolean;
   cwd: string;
-  isSubmitLoading: boolean;
+  submitDisabled: boolean;
   agentInputDraft: AgentInputDraft;
   editingSession: ComposerEditingSession;
   onAttentionInputFocus: () => void;
@@ -1743,7 +1755,7 @@ function ActiveAgentComposer({
         editingSession={editingSession}
         autoFocus
         autoFocusKey={String(agentInputDraft.attachmentFocusRequestId)}
-        isSubmitLoading={isSubmitLoading}
+        submitDisabled={submitDisabled}
         onAttentionInputFocus={onAttentionInputFocus}
         onAttentionPromptSend={onAttentionPromptSend}
         onComposerHeightChange={onComposerHeightChange}

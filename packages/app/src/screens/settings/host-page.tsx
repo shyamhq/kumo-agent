@@ -1,3 +1,4 @@
+import { ComputerPower, useComputerStopping } from "@/kumo/section";
 import {
   ArrowDown,
   ArrowUp,
@@ -172,7 +173,7 @@ function HostNotFound() {
   );
 }
 
-function HostStatusBadges({ serverId }: { serverId: string }) {
+function HostStatusBadges({ serverId, stopping }: { serverId: string; stopping: boolean }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const snapshot = useHostRuntimeSnapshot(serverId);
@@ -206,7 +207,11 @@ function HostStatusBadges({ serverId }: { serverId: string }) {
 
   return (
     <View style={styles.identityBadges} testID="host-page-identity">
-      <StatusBadge label={statusLabel} variant={statusVariant} leading={statusLeading} />
+      {stopping ? (
+        <StatusBadge label={t("message.backgroundWork.stopping")} variant="muted" />
+      ) : (
+        <StatusBadge label={statusLabel} variant={statusVariant} leading={statusLeading} />
+      )}
       {connectionBadge ? (
         <View style={styles.badgePill}>
           {connectionBadge.icon}
@@ -340,6 +345,7 @@ export function HostSettingsPage({
   serverId: string;
   onHostRemoved?: () => void;
 }) {
+  const stopping = useComputerStopping(serverId);
   const host = useHostProfile(serverId);
   const isLocalDaemon = useIsLocalDaemon(serverId);
 
@@ -349,8 +355,8 @@ export function HostSettingsPage({
 
   return (
     <View>
-      <HostStatusBadges serverId={serverId} />
-      <HostConnectionError serverId={serverId} />
+      <HostStatusBadges serverId={serverId} stopping={stopping} />
+      {!stopping && <HostConnectionError serverId={serverId} />}
 
       <HostAppearanceSection host={host} />
 
@@ -358,6 +364,7 @@ export function HostSettingsPage({
 
       {!isLocalDaemon ? <UpdateDaemonCard key={host.serverId} host={host} /> : null}
 
+      <ComputerPower serverId={serverId} />
       <RemoveHostSection host={host} isLocalDaemon={isLocalDaemon} onRemoved={onHostRemoved} />
     </View>
   );

@@ -37,6 +37,7 @@ export interface SidebarFooterOverflowMenuProps {
   /** The footer actions that did not fit in the row, in row order. */
   actions: readonly SidebarFooterAction[];
   labels: { addProject: string; hosts: string; settings: string };
+  onComputers?: () => void;
   onAddProject: () => void;
   onSettings: () => void;
   onOpenHostSettings: (serverId: string) => void;
@@ -50,6 +51,7 @@ export interface SidebarFooterOverflowMenuProps {
 export function SidebarFooterOverflowMenu({
   actions,
   labels,
+  onComputers,
   onAddProject,
   onSettings,
   onOpenHostSettings,
@@ -70,7 +72,7 @@ export function SidebarFooterOverflowMenu({
 
   const pages = useMemo((): MenuPageDefinition[] => {
     const result: MenuPageDefinition[] = [];
-    if (actions.includes("hosts")) {
+    if (!onComputers && actions.includes("hosts")) {
       result.push({
         id: HOSTS_PAGE_ID,
         title: labels.hosts,
@@ -81,7 +83,7 @@ export function SidebarFooterOverflowMenu({
       result.push({ id: HELP_PAGE_ID, title: helpLabel, content: <SidebarHelpMenuItems /> });
     }
     return result;
-  }, [actions, helpLabel, labels.hosts, onOpenHostSettings]);
+  }, [onComputers, actions, helpLabel, labels.hosts, onOpenHostSettings]);
 
   function renderAction(action: SidebarFooterAction): ReactElement {
     switch (action) {
@@ -98,6 +100,17 @@ export function SidebarFooterOverflowMenu({
           </DropdownMenuItem>
         );
       case "hosts":
+        if (onComputers)
+          return (
+            <DropdownMenuItem
+              key={action}
+              testID="sidebar-hosts-trigger"
+              leading={hostsLeading}
+              onSelect={onComputers}
+            >
+              {labels.hosts}
+            </DropdownMenuItem>
+          );
         return (
           <DropdownMenuSubTrigger
             key={action}

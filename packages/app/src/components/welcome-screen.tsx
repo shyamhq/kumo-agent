@@ -163,7 +163,7 @@ export function WelcomeScreen() {
             </Button>
           ) : null}
 
-          <KumoSection />
+          <KumoSection welcome />
 
           <Button
             variant="ghost"

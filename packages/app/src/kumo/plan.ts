@@ -1,11 +1,12 @@
 import { z } from "zod";
-import type { HostRuntimeConnectionStatus } from "@/runtime/host-runtime";
-import type { DirectTcpHostConnection, HostProfile } from "@/types/host-connection";
+import type { HostConnection, HostProfile } from "@/types/host-connection";
 import { kumo } from "./config";
 
 export const computerSchema = z.object({
   id: z.string(),
   handle: z.string(),
+  role: z.enum(["owner", "member"]).optional(),
+  asleep: z.boolean().optional(),
   status: z.enum(["provisioning", "ready", "stopped", "failed"]),
 });
 
@@ -33,7 +34,8 @@ export function kumoEndpoint(handle: string): string {
  * The computer a host connection reaches, or null when it isn't one of Kumo's. TLS is part of the
  * rule: a Kumo connection carries a port grant, which must never go over plain ws://.
  */
-export function kumoHandleOf(connection: DirectTcpHostConnection): string | null {
+export function kumoHandleOf(connection: HostConnection): string | null {
+  if (connection.type !== "directTcp") return null;
   const prefix = `${kumo.label}--`;
   const suffix = `.${kumo.zone}:443`;
   const { endpoint } = connection;
@@ -44,16 +46,16 @@ export function kumoHandleOf(connection: DirectTcpHostConnection): string | null
   return /^[a-z0-9-]+$/.test(handle) ? handle : null;
 }
 
-/** The server id of each Kumo computer's host, by the computer's handle. */
-export function kumoHostsByHandle(hosts: readonly HostProfile[]): Map<string, string> {
-  const serverIdByHandle = new Map<string, string>();
+/** The saved profile of each Kumo computer's host, by the computer's handle. */
+export function kumoHostsByHandle(hosts: readonly HostProfile[]): Map<string, HostProfile> {
+  const byHandle = new Map<string, HostProfile>();
   for (const host of hosts) {
     for (const connection of host.connections) {
-      const handle = connection.type === "directTcp" ? kumoHandleOf(connection) : null;
-      if (handle) serverIdByHandle.set(handle, host.serverId);
+      const handle = kumoHandleOf(connection);
+      if (handle) byHandle.set(handle, host);
     }
   }
-  return serverIdByHandle;
+  return byHandle;
 }
 
 /**
@@ -72,25 +74,41 @@ export function planSync(computers: readonly Computer[], hosts: readonly HostPro
       const status = statusByHandle.get(handle);
       return status !== "ready" && status !== "provisioning";
     })
-    .map(([, serverId]) => serverId);
+    .map(([, host]) => host.serverId);
   return { add, remove };
 }
 
-/**
- * The computers the Kumo section lists: any that isn't ready (Start, Starting), and a ready one
- * whose host failed to connect (kumo-agent isn't answering). A ready computer whose host is
- * connected or still trying is in the host list instead.
- */
-export function computersNeedingRows(
+interface ComputerOption {
+  id: string;
+  label: string;
+  serverId?: string;
+  computer?: Computer;
+}
+
+/** Account membership comes from /boxes even when no daemon has answered. */
+export function computerOptions(
   computers: readonly Computer[],
   hosts: readonly HostProfile[],
-  statuses: ReadonlyMap<string, HostRuntimeConnectionStatus>,
-): Computer[] {
-  const serverIdByHandle = kumoHostsByHandle(hosts);
-  return computers.filter((computer) => {
-    if (computer.status !== "ready") return true;
-    const serverId = serverIdByHandle.get(computer.handle);
-    const status = serverId ? statuses.get(serverId) : undefined;
-    return status === "offline" || status === "error";
+): ComputerOption[] {
+  const byHandle = kumoHostsByHandle(hosts);
+  const options: ComputerOption[] = computers.map((computer) => {
+    const host = computer.status === "ready" ? byHandle.get(computer.handle) : undefined;
+    return {
+      id: "box:" + computer.id,
+      label: host?.label || computer.handle,
+      computer,
+      serverId: host?.serverId,
+    };
   });
+  for (const host of hosts) {
+    if (!host.connections.some(kumoHandleOf)) {
+      options.push({ id: "host:" + host.serverId, serverId: host.serverId, label: host.label });
+    }
+  }
+  return options;
+}
+
+// The placeholder lets the runtime probe a booting box. It cannot own a workspace.
+export function workspaceHostIds(hosts: readonly HostProfile[]): string[] {
+  return hosts.map((h) => h.serverId).filter((id) => !id.startsWith(KUMO_PLACEHOLDER_PREFIX));
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
+import { KumoWake } from "@/kumo/wake";
 import { useFetchQuery } from "@/data/query";
 import { resolveAgentRoute, type AgentRouteLookup } from "@/navigation/agent-route-resolution";
 import { AgentRouteResolutionView } from "@/navigation/agent-route-resolution-view";
@@ -126,7 +127,7 @@ function HostAgentReadyRouteContent() {
       return;
     }
     if (serverId) {
-      void getHostRuntimeStore().runProbeCycleNow(serverId);
+      void getHostRuntimeStore().retryConnection(serverId);
     }
   }, [lookupQuery, resolution.kind, serverId]);
   const handleManageHost = useCallback(() => {
@@ -150,14 +151,16 @@ function HostAgentReadyRouteContent() {
     // Agent URLs intentionally omit workspaceId. Keep this route mounted while the target host
     // reconnects, then resolve the workspace from the authoritative agent record.
     return (
-      <AgentRouteResolutionView
-        resolution={resolution}
-        hostName={hostName}
-        lastHostError={runtimeSnapshot?.lastError ?? null}
-        onRetry={handleRetry}
-        onManageHost={handleManageHost}
-        onBack={handleBack}
-      />
+      <KumoWake serverId={serverId} recovery>
+        <AgentRouteResolutionView
+          resolution={resolution}
+          hostName={hostName}
+          lastHostError={runtimeSnapshot?.lastError ?? null}
+          onRetry={handleRetry}
+          onManageHost={handleManageHost}
+          onBack={handleBack}
+        />
+      </KumoWake>
     );
   }
 

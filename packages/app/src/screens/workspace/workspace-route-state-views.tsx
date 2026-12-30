@@ -2,10 +2,12 @@ import { Text, View } from "react-native";
 import { ArrowLeftToLine, RotateCw, Settings } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { KumoWake } from "@/kumo/wake";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatConnectionStatus } from "@/utils/daemons";
+import { isNative } from "@/constants/platform";
+import { formatConnectionStatus, showHostRecovery } from "@/utils/daemons";
 import type { WorkspaceRouteState } from "@/screens/workspace/workspace-route-state";
 import type { Theme } from "@/styles/theme";
 
@@ -23,6 +25,7 @@ interface WorkspaceRouteStateActions {
 }
 
 export function renderWorkspaceRouteGate(input: {
+  serverId: string;
   state: WorkspaceRouteState;
   actions: WorkspaceRouteStateActions;
 }): React.ReactNode {
@@ -54,11 +57,13 @@ export function renderWorkspaceRouteGate(input: {
       );
     case "unreachable":
       return (
-        <WorkspaceUnreachable
-          state={input.state}
-          onRetry={input.actions.onRetryHost}
-          onManageHost={input.actions.onManageHost}
-        />
+        <KumoWake serverId={input.serverId} recovery>
+          <WorkspaceUnreachable
+            state={input.state}
+            onRetry={input.actions.onRetryHost}
+            onManageHost={input.actions.onManageHost}
+          />
+        </KumoWake>
       );
     case "recoveryUnavailable":
       return (
@@ -213,7 +218,7 @@ function WorkspaceUnreachable({
   onManageHost: () => void;
 }) {
   const { t } = useTranslation();
-  const canRetry = state.connectionStatus === "offline" || state.connectionStatus === "error";
+  const canRetry = showHostRecovery({ status: state.connectionStatus, isNative });
 
   return (
     <View style={styles.emptyState}>
