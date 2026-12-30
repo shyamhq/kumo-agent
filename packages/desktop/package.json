@@ -1,6 +1,6 @@
 {
   "name": "@getpaseo/desktop",
-  "version": "0.17.5-kumo.1",
+  "version": "0.17.5-kumo.2",
   "private": true,
   "description": "Kumo Code desktop app (Electron wrapper)",
   "homepage": "https://kumo.computer",
