@@ -19,6 +19,10 @@ export function KumoSection() {
   return null;
 }
 
+export function KumoSessionSettings() {
+  return null;
+}
+
 export function KumoAccountSection() {
   return null;
 }

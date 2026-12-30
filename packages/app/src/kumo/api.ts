@@ -12,6 +12,7 @@ const TOKEN_KEY = "kumo.session";
 
 export const signedInQuery = {
   queryKey: ["kumo", "signed-in"],
+  networkMode: "always" as const,
   queryFn: async () => (await SecureStore.getItemAsync(TOKEN_KEY)) !== null,
   dataShape: "value" as const,
   staleTimeMs: 60_000,
