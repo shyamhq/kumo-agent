@@ -89,7 +89,7 @@ export default {
     },
     android: {
       adaptiveIcon: {
-        backgroundColor: "#C2562F",
+        backgroundColor: "#3B67E0",
         foregroundImage: "./assets/images/android-icon-foreground.png",
       },
       edgeToEdgeEnabled: true,
@@ -136,7 +136,7 @@ export default {
         "expo-notifications",
         {
           icon: "./assets/images/notification-icon.png",
-          color: "#C2562F",
+          color: "#3B67E0",
         },
       ],
       // Nothing plays while the app is in the background, and App Review rejects unused modes.
