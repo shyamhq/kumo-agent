@@ -3,8 +3,8 @@
 ## kumo-agent runs on Kumo
 
 This repo is **kumo-agent**, a fork of [Paseo](https://github.com/getpaseo/paseo) that runs on
-**Kumo** ([kumo.computer](https://kumo.computer)), a computer in the cloud for you, your team and
-your AI agents. It is a hard fork: no git merges from upstream. Every few months an agent reads the
+**Kumo** ([kumo.computer](https://kumo.computer)), a cloud computer for you and your AI agents.
+You can share individual app ports with reviewers. It is a hard fork: no git merges from upstream. Every few months an agent reads the
 PRs Paseo merged since the last pass and re-implements what we want. Everything below this section
 is Paseo's own guidance and still applies, except release, deploy and store publishing: those steps
 are Paseo's and don't apply here.
@@ -62,14 +62,15 @@ How it runs under Kumo:
   native only). After a Kumo sign-in, each ready computer is saved as a host at once, under a
   `kumo:` placeholder id that becomes the daemon's own id when kumo-agent first answers. It is
   reached through Kumo's gate with a fresh port grant on every connection attempt (the client's
-  `connectHeaders`), only over TLS. The phone lists owned and shared computers
-  from the control plane even without a connected host. Computers and New workspace offer Start.
-  Only owners can stop a computer in host settings. Sign out is on the main Settings screen
+  `connectHeaders`), only over TLS. The phone lists the owner's computers
+  even without a connected host. An app guest gets a URL and no computer entry. Computers and New workspace offer Start.
+  The owner can stop a computer in host settings. Sign out is on the main Settings screen
   and below View computers when no host is available. Settings › About holds Kumo's
   Privacy Policy, Terms and Support links and Delete account (`KumoAccountSection`): App Store
   guideline 5.1.1 requires them inside the app, so an upstream port must keep them.
 - Only the computer owner can use Kumo Code. Chat messages go straight to the agent.
-  Keep Kumo's gate identity for session isolation and document comments.
+  Guests and public visitors can access shared app ports only. Kumo Code, its chats, published
+  documents and Terminal remain private. Keep gate identity for sessions and document comments.
 - Agents publish docs (plans, reports) with the always-on `publish_doc` tool; the chat shows a
   card that opens the doc in a tab beside it, and on Kumo each doc also opens at
   `${PUBLIC_URL}/docs/<id>`, behind the gate, where the owner comments (storage: `docs/data-model.md`).
