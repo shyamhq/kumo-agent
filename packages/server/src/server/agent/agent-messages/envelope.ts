@@ -20,8 +20,7 @@ const sourceSchema = z.discriminatedUnion("kind", [
     serverId: z.string().min(1).optional(),
     title: z.string().min(1).optional(),
   }),
-  // A person writing in a shared chat, named by Kumo's gate (MessageAuthor), never by the text:
-  // to the agent, or (a post) to the people in the chat, carried ahead of the next prompt.
+  // Older provider histories contain attributed messages and posts.
   z.object({ kind: z.literal("person-message"), author: messageAuthorSchema }),
   z.object({ kind: z.literal("person-post"), author: messageAuthorSchema }),
   // A doc's "Send to agent": comments wait on the doc this agent published.

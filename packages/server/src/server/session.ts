@@ -86,9 +86,7 @@ import {
   sendPromptToAgent,
   waitForAgentRunStartWithTimeout,
   unarchiveAgentState,
-  type SendDirectPromptParams,
 } from "./agent/agent-prompt.js";
-import { joinThread, PostAttachmentsError, sendFromPerson } from "./agent/agent-messages/index.js";
 import type { MessageAuthor } from "@getpaseo/protocol/agent-types";
 import type { Doc } from "@getpaseo/protocol/docs/types";
 import {
@@ -802,7 +800,6 @@ export class Session {
   );
   private readonly browserToolsBroker: SessionOptions["browserToolsBroker"];
   private readonly clientId: string;
-  private readonly person: MessageAuthor | undefined;
   private readonly authorization: SessionAuthorization;
   private appVersion: string | null;
   private clientCapabilities: ReadonlySet<ClientCapability>;
@@ -1022,7 +1019,6 @@ export class Session {
     });
     this.agentManager = agentManager;
     this.agentStorage = agentStorage;
-    this.person = options.person;
     this.projectRegistry = projectRegistry;
     this.workspaceRegistry = workspaceRegistry;
     this.directorySync = resolveDirectorySync(directorySync);
@@ -5078,10 +5074,6 @@ export class Session {
         },
       );
       createdAgentId = snapshot.id;
-      // Whoever creates a chat is its first writer, prompt or not.
-      if (this.person && !msg.callerAgentId) {
-        await joinThread(this.agentStorage, snapshot.id, this.person);
-      }
       // `snapshot` predates the initial prompt; subscribers keep the last state they receive.
       await this.agentUpdates.forwardLiveAgent(
         this.agentManager.getAgent(snapshot.id) ?? liveSnapshot,
@@ -9258,7 +9250,7 @@ export class Session {
           await receipt.dispatched;
           return;
         }
-        const params: SendDirectPromptParams = {
+        const result = await sendPromptToAgent({
           agentMessages: this.agentMessages,
           agentManager: this.agentManager,
           agentStorage: this.agentStorage,
@@ -9270,12 +9262,8 @@ export class Session {
           clearPendingPermissions: true,
           beforeDispatch,
           logger: this.sessionLogger,
-        };
-        const hasAttachments = Boolean(msg.images?.length || msg.attachments?.length);
-        const result = this.person
-          ? await sendFromPerson({ ...params, person: this.person, text: msg.text, hasAttachments })
-          : await sendPromptToAgent(params);
-        if (result?.disposition === "turn_started") {
+        });
+        if (result.disposition === "turn_started") {
           await waitForAgentRunStartWithTimeout(
             this.agentManager,
             agentId,
@@ -9327,10 +9315,7 @@ export class Session {
       });
     } catch (error) {
       if (this.delivery.requestSignal.aborted) return;
-      // A refused post is the person's to fix, not the agent's failure.
-      if (!(error instanceof PostAttachmentsError)) {
-        this.handleAgentRunError(resolved.agentId, error, "Failed to send agent message");
-      }
+      this.handleAgentRunError(resolved.agentId, error, "Failed to send agent message");
       this.emit({
         type: "send_agent_message_response",
         payload: {

@@ -58,7 +58,7 @@ Workspace-scoped grants require every resource-bearing operation and outbound ob
 
 The Hub authenticates as a service principal. Its locally selected grants decide whether it may execute agents, manage the daemon, manage tunnels, or manage access.
 
-A person Kumo's gate names on a connection (`readKumoPerson`) is attribution, not a principal: it labels who wrote a message in a shared chat and grants nothing. Everyone through the gate is the owner principal.
+Kumo’s gate admits the owner. The gate identity isolates sessions and attributes document comments.
 
 Hub user and role identifiers remain opaque external subjects. The Hub may create and revoke linked daemon principals when granted `access.manage`; the daemon does not interpret accounts, organizations, or roles.
 

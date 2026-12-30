@@ -68,16 +68,11 @@ How it runs under Kumo:
   and below View computers when no host is available. Settings › About holds Kumo's
   Privacy Policy, Terms and Support links and Delete account (`KumoAccountSection`): App Store
   guideline 5.1.1 requires them inside the app, so an upstream port must keep them.
-- Several people can share a computer. Kumo's gate names the visitor on every request with
-  `X-Kumo-User` and a percent-encoded `X-Kumo-Name`; the daemon keeps that person on the
-  connection (`packages/server/src/server/kumo-person.ts`), with no peer check because only the gate
-  reaches a box port. Once two people have written in a chat it is shared: each message carries its
-  author in an envelope, and only `@kumo` asks the agent; the rest are posts, kept on the agent
-  record and carried ahead of the next prompt (`agent-messages/thread.ts`). The `kumo` plugin tells
-  every stock Claude, Codex and OpenCode agent about shared chats on open.
+- Only the computer owner can use Kumo Code. Chat messages go straight to the agent.
+  Keep Kumo's gate identity for session isolation and document comments.
 - Agents publish docs (plans, reports) with the always-on `publish_doc` tool; the chat shows a
   card that opens the doc in a tab beside it, and on Kumo each doc also opens at
-  `${PUBLIC_URL}/docs/<id>`, behind the gate, where members comment (storage: `docs/data-model.md`).
+  `${PUBLIC_URL}/docs/<id>`, behind the gate, where the owner comments (storage: `docs/data-model.md`).
   Agents read those comments with `read_doc` and answer in a thread with `reply_doc_comment`.
 - Kumo itself lives in a separate repo, `shyamhq/kumo-computer`.
 - Push and open PRs against `shyamhq/kumo-agent` only, never `getpaseo/paseo` (`upstream`).
