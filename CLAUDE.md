@@ -64,7 +64,8 @@ How it runs under Kumo:
   reached through Kumo's gate with a fresh port grant on every connection attempt (the client's
   `connectHeaders`), only over TLS. The phone lists owned and shared computers
   from the control plane even without a connected host. Computers and New workspace offer Start.
-  Only owners can stop a computer in host settings. Settings › About holds Sign out and Kumo's
+  Only owners can stop a computer in host settings. Sign out is on the main Settings screen
+  and below View computers when no host is available. Settings › About holds Kumo's
   Privacy Policy, Terms and Support links and Delete account (`KumoAccountSection`): App Store
   guideline 5.1.1 requires them inside the app, so an upstream port must keep them.
 - Several people can share a computer. Kumo's gate names the visitor on every request with

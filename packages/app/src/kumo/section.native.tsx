@@ -77,26 +77,6 @@ export function KumoSync() {
   return null;
 }
 
-function SignOutRow() {
-  const { t } = useTranslation();
-  const { mutate, isPending, error } = useMutation({ mutationFn: signOut });
-  const leave = useCallback(() => mutate(), [mutate]);
-  return (
-    <SettingsRow label={t("kumo.title")} error={failureSentence(error, t)}>
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={LogOut}
-        loading={isPending}
-        onPress={leave}
-        testID="kumo-sign-out"
-      >
-        {t("kumo.signOut")}
-      </Button>
-    </SettingsRow>
-  );
-}
-
 const stopKey = (serverId: string) => ["kumo", "stop", serverId];
 
 export function useComputerStopping(serverId: string) {
@@ -181,7 +161,7 @@ export function ComputerHome({ children }: { children: ReactNode }) {
   if (!signedIn)
     return signedIn === false ? (
       <View style={styles.home}>
-        <SignedOut />
+        <SessionButton signedIn={false} />
       </View>
     ) : null;
   let title = t("common.loading");
@@ -210,37 +190,50 @@ export function ComputerHome({ children }: { children: ReactNode }) {
         <Button ref={anchorRef} variant="default" style={styles.open} onPress={show}>
           {t("kumo.viewComputers")}
         </Button>
+        <SessionButton signedIn />
       </View>
     </ComputerPicker>
   );
 }
 
-function SignedOut() {
+function SessionButton({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation();
-  const enter = useMutation({ mutationFn: signIn });
-  const failure = failureSentence(enter.error, t);
-  const { mutate: mutateSignIn } = enter;
-  const handleSignIn = useCallback(() => mutateSignIn(), [mutateSignIn]);
-
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: signedIn ? signOut : signIn,
+    // Signing out removes the local session even when Kumo is unreachable.
+    networkMode: signedIn ? "always" : "online",
+  });
+  const press = useCallback(() => mutate(), [mutate]);
+  const failure = failureSentence(error, t);
   return (
     <View style={styles.section}>
       <Button
-        variant="default"
-        leftIcon={LogIn}
-        loading={enter.isPending}
-        onPress={handleSignIn}
-        testID="kumo-sign-in"
+        variant={signedIn ? "ghost" : "default"}
+        leftIcon={signedIn ? LogOut : LogIn}
+        loading={isPending}
+        onPress={press}
+        testID={signedIn ? "kumo-sign-out" : "kumo-sign-in"}
       >
-        {t("kumo.signIn")}
+        {signedIn ? t("kumo.signOut") : t("kumo.signIn")}
       </Button>
-      {failure ? <Text style={styles.error}>{failure}</Text> : null}
+      {failure ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {failure}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
+export function KumoSessionSettings() {
+  const signedIn = useFetchQuery(signedInQuery).data;
+  if (signedIn === undefined) return null;
+  return <SessionButton key={String(signedIn)} signedIn={signedIn} />;
+}
+
 export function KumoSection({ welcome = false }: { welcome?: boolean } = {}) {
   const signedIn = useFetchQuery(signedInQuery).data;
-  if (signedIn === false) return <SignedOut />;
+  if (signedIn === false) return <SessionButton signedIn={false} />;
   return signedIn && welcome ? <Redirect href={buildOpenProjectRoute()} /> : null;
 }
 
@@ -311,12 +304,7 @@ export function KumoAccountSection() {
           onPress={openSupport}
           external
         />
-        {signedIn ? (
-          <>
-            <SignOutRow />
-            <DeleteAccountRow />
-          </>
-        ) : null}
+        {signedIn ? <DeleteAccountRow /> : null}
       </SettingsCard>
     </SettingsSection>
   );
