@@ -48,14 +48,18 @@ export function showHostRecovery({ status, isNative }: HostRecovery): boolean {
 }
 
 // Let the saved conversation load from disk before showing connection trouble.
-export function showWakeLoading({
+export function resolveWakeScreen({
   status,
   asleep,
   slow,
+  recovery,
 }: {
   status: HostRuntimeConnectionStatus;
   asleep: boolean;
   slow: boolean;
-}): boolean {
-  return !asleep && !slow && (status === "idle" || status === "connecting");
+  recovery?: boolean;
+}): "content" | "loading" | "notice" {
+  if (status === "online" || (slow && recovery)) return "content";
+  if (!asleep && !slow && (status === "idle" || status === "connecting")) return "loading";
+  return "notice";
 }

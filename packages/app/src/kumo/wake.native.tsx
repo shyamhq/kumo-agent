@@ -3,8 +3,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { showWakeLoading } from "@/utils/daemons";
 import { Button } from "@/components/ui/button";
 import { useFetchQuery } from "@/data/query";
 import {
@@ -15,10 +13,10 @@ import {
 import type { AgentScreenReadySyncState } from "@/hooks/use-agent-screen-state-machine";
 import { StartupSplashScreen } from "@/screens/startup-splash-screen";
 import type { Theme } from "@/styles/theme";
+import { resolveWakeScreen } from "@/utils/daemons";
 import { computersQuery } from "./api";
 import { kumoHandleOf } from "./plan";
 
-const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const WakeIcon = withUnistyles(Sunrise);
 const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
@@ -90,22 +88,15 @@ function WakeStatus({
     setSlow(false);
     void getHostRuntimeStore().retryConnection(serverId);
   }, [serverId]);
+  const inline = children === undefined;
+  if (!inline) {
+    const screen = resolveWakeScreen({ status, asleep, slow, recovery });
+    if (screen === "content") return children;
+    if (screen === "loading") return <StartupSplashScreen />;
+  }
   let title = t("agentPanel.unavailable.reconnectingTo", { serverLabel: handle });
   if (asleep) title = t("kumo.waking", { handle });
   if (connected) title = t("agentPanel.states.updating");
-  const inline = children === undefined;
-  if (!inline) {
-    if (connected || (slow && recovery)) return children;
-    if (showWakeLoading({ status, asleep, slow })) {
-      return recovery ? (
-        <StartupSplashScreen />
-      ) : (
-        <View style={styles.screen}>
-          <ThemedLoadingSpinner uniProps={iconColor} />
-        </View>
-      );
-    }
-  }
   return (
     <View style={inline ? styles.banner : styles.screen}>
       <WakeIcon size={inline ? 16 : 44} uniProps={iconColor} />

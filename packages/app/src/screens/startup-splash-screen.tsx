@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Image, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 import { Copy, RotateCw } from "lucide-react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { KUMO_MARK_PATH, KUMO_MARK_VIEWBOX, KumoLogo } from "@/components/icons/kumo-logo";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { getDesktopDaemonLogs, type DesktopDaemonLogs } from "@/desktop/daemon/desktop-daemon";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
@@ -82,6 +83,18 @@ function WebLogoShimmer({ color }: { color: string }) {
 
   return <View style={shimmerStyle as never} />;
 }
+
+const ThemedWebLogo = withUnistyles(WebLogoShimmer, (theme) => ({
+  color: theme.colors.foreground,
+}));
+const StartupSpinner = withUnistyles(LoadingSpinner, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+const CopyIcon = withUnistyles(Copy, (theme) => ({ color: theme.colors.foreground }));
+const RetryIcon = withUnistyles(RotateCw, (theme) => ({ color: theme.colors.palette.white }));
+
+const copyIcon = <CopyIcon size={16} />;
+const retryIcon = <RetryIcon size={16} />;
 
 const styles = StyleSheet.create((theme) => ({
   container: {
@@ -181,7 +194,6 @@ const styles = StyleSheet.create((theme) => ({
 
 export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps) {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const [daemonLogs, setDaemonLogs] = useState<DesktopDaemonLogs | null>(null);
   const [logsError, setLogsError] = useState<string | null>(null);
   const [isLoadingLogs, setIsLoadingLogs] = useState(false);
@@ -247,24 +259,11 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
     void Clipboard.setStringAsync(payload);
   }, [daemonLogs?.logPath, daemonLogs?.contents, logsText]);
 
-  const copyIcon = useMemo(
-    () => <Copy size={16} color={theme.colors.foreground} />,
-    [theme.colors.foreground],
-  );
-  const retryIcon = useMemo(
-    () => <RotateCw size={16} color={theme.colors.palette.white} />,
-    [theme.colors.palette.white],
-  );
-
   if (!isError) {
     return (
       <View testID="startup-splash" style={styles.container}>
         <TitlebarDragRegion />
-        {isNative ? (
-          <Image source={require("../../assets/images/splash-icon.png")} />
-        ) : (
-          <WebLogoShimmer color={theme.colors.foreground} />
-        )}
+        {isNative ? <StartupSpinner /> : <ThemedWebLogo />}
       </View>
     );
   }

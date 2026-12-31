@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { showHostRecovery, showWakeLoading } from "./daemons";
+import { showHostRecovery, resolveWakeScreen } from "./daemons";
 
 it.each(["idle", "connecting", "offline", "error"] as const)(
   "keeps mobile route actions available after wake stalls in %s",
@@ -12,15 +12,17 @@ it.each(["idle", "connecting", "offline", "error"] as const)(
 );
 
 it.each([
-  ["idle", false, false, true],
-  ["connecting", false, false, true],
-  ["connecting", true, false, false],
-  ["connecting", false, true, false],
-  ["offline", false, false, false],
-  ["error", false, false, false],
+  ["idle", false, false, true, "loading"],
+  ["connecting", false, false, false, "loading"],
+  ["connecting", true, false, false, "notice"],
+  ["connecting", false, true, false, "notice"],
+  ["connecting", false, true, true, "content"],
+  ["offline", false, false, true, "notice"],
+  ["error", false, false, false, "notice"],
+  ["online", false, false, false, "content"],
 ] as const)(
-  "shows neutral loading for %s (asleep=%s, slow=%s) only during initial connection",
-  (status, asleep, slow, expected) => {
-    expect(showWakeLoading({ status, asleep, slow })).toBe(expected);
+  "selects the wake screen for %s (asleep=%s, slow=%s, recovery=%s)",
+  (status, asleep, slow, recovery, expected) => {
+    expect(resolveWakeScreen({ status, asleep, slow, recovery })).toBe(expected);
   },
 );

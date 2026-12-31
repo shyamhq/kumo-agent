@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCallback, useMemo, useState, type ReactElement } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -353,9 +353,10 @@ export function AgentList({
   const isActionSheetVisible = actionAgent !== null;
   const isActionDaemonUnavailable = Boolean(actionAgent?.serverId && !actionClient);
 
+  const dismissingKeyboard = useRef(false);
   const handleAgentPress = useCallback(
     async (agent: AggregatedAgent) => {
-      if (isActionSheetVisible) {
+      if (isActionSheetVisible || dismissingKeyboard.current) {
         return;
       }
 
@@ -363,7 +364,14 @@ export function AgentList({
       const agentId = agent.id;
 
       // Unmounting History mid-dismiss can leave the chat lifted above an invisible keyboard.
-      if (KeyboardController.isVisible()) await KeyboardController.dismiss();
+      if (KeyboardController.isVisible()) {
+        dismissingKeyboard.current = true;
+        try {
+          await KeyboardController.dismiss();
+        } finally {
+          dismissingKeyboard.current = false;
+        }
+      }
       navigateToAgent({
         serverId,
         agentId,
