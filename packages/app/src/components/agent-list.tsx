@@ -8,6 +8,7 @@ import {
   type ListRenderItem,
   type PressableStateCallbackType,
 } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -32,7 +33,6 @@ interface AgentListProps {
   isRefreshing?: boolean;
   onRefresh?: () => void;
   selectedAgentId?: string;
-  onAgentSelect?: () => void;
   listFooterComponent?: ReactElement | null;
   showAttentionIndicator?: boolean;
   showHostColumn?: boolean;
@@ -334,7 +334,6 @@ export function AgentList({
   isRefreshing = false,
   onRefresh,
   selectedAgentId,
-  onAgentSelect,
   listFooterComponent,
   showAttentionIndicator = true,
   showHostColumn = false,
@@ -355,7 +354,7 @@ export function AgentList({
   const isActionDaemonUnavailable = Boolean(actionAgent?.serverId && !actionClient);
 
   const handleAgentPress = useCallback(
-    (agent: AggregatedAgent) => {
+    async (agent: AggregatedAgent) => {
       if (isActionSheetVisible) {
         return;
       }
@@ -363,7 +362,8 @@ export function AgentList({
       const serverId = agent.serverId;
       const agentId = agent.id;
 
-      onAgentSelect?.();
+      // Unmounting History mid-dismiss can leave the chat lifted above an invisible keyboard.
+      if (KeyboardController.isVisible()) await KeyboardController.dismiss();
       navigateToAgent({
         serverId,
         agentId,
@@ -371,7 +371,7 @@ export function AgentList({
         pin: true,
       });
     },
-    [isActionSheetVisible, onAgentSelect],
+    [isActionSheetVisible],
   );
 
   const handleAgentLongPress = useCallback(
