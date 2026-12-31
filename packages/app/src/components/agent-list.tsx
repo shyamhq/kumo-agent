@@ -8,9 +8,8 @@ import {
   type ListRenderItem,
   type PressableStateCallbackType,
 } from "react-native";
-import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCallback, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -20,7 +19,6 @@ import { type AggregatedAgent } from "@/hooks/use-aggregated-agents";
 import { useSessionStore } from "@/stores/session-store";
 import { ChevronRight } from "lucide-react-native";
 import { useProviderIcon } from "@/components/provider-icons";
-import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { HighlightedText } from "@/components/ui/highlighted-text";
 import { ArchivedBadge } from "@/components/archived-badge";
@@ -28,6 +26,7 @@ import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-bad
 import { findHighlightRanges } from "@/components/ui/highlighted-text-segments";
 
 interface AgentListProps {
+  onAgentSelect: (agent: AggregatedAgent) => void;
   agents: AggregatedAgent[];
   showCheckoutInfo?: boolean;
   isRefreshing?: boolean;
@@ -330,6 +329,7 @@ function AgentActivityTime({ date, isMobile }: { date: Date; isMobile: boolean }
 }
 
 export function AgentList({
+  onAgentSelect,
   agents,
   isRefreshing = false,
   onRefresh,
@@ -353,33 +353,11 @@ export function AgentList({
   const isActionSheetVisible = actionAgent !== null;
   const isActionDaemonUnavailable = Boolean(actionAgent?.serverId && !actionClient);
 
-  const dismissingKeyboard = useRef(false);
   const handleAgentPress = useCallback(
-    async (agent: AggregatedAgent) => {
-      if (isActionSheetVisible || dismissingKeyboard.current) {
-        return;
-      }
-
-      const serverId = agent.serverId;
-      const agentId = agent.id;
-
-      // Unmounting History mid-dismiss can leave the chat lifted above an invisible keyboard.
-      if (KeyboardController.isVisible()) {
-        dismissingKeyboard.current = true;
-        try {
-          await KeyboardController.dismiss();
-        } finally {
-          dismissingKeyboard.current = false;
-        }
-      }
-      navigateToAgent({
-        serverId,
-        agentId,
-        workspaceId: agent.workspaceId,
-        pin: true,
-      });
+    (agent: AggregatedAgent) => {
+      if (!isActionSheetVisible) onAgentSelect(agent);
     },
-    [isActionSheetVisible],
+    [isActionSheetVisible, onAgentSelect],
   );
 
   const handleAgentLongPress = useCallback(

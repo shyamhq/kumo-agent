@@ -90,11 +90,6 @@ const ThemedWebLogo = withUnistyles(WebLogoShimmer, (theme) => ({
 const StartupSpinner = withUnistyles(LoadingSpinner, (theme) => ({
   color: theme.colors.foregroundMuted,
 }));
-const CopyIcon = withUnistyles(Copy, (theme) => ({ color: theme.colors.foreground }));
-const RetryIcon = withUnistyles(RotateCw, (theme) => ({ color: theme.colors.palette.white }));
-
-const copyIcon = <CopyIcon size={16} />;
-const retryIcon = <RetryIcon size={16} />;
 
 const styles = StyleSheet.create((theme) => ({
   container: {
@@ -303,10 +298,10 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
           </View>
 
           <View style={styles.actionRow}>
-            <Button variant="secondary" leftIcon={copyIcon} onPress={handleCopyLogs}>
+            <Button variant="secondary" leftIcon={Copy} onPress={handleCopyLogs}>
               Copy logs
             </Button>
-            <Button variant="default" leftIcon={retryIcon} onPress={bootstrapState.retry}>
+            <Button variant="default" leftIcon={RotateCw} onPress={bootstrapState.retry}>
               Retry
             </Button>
           </View>

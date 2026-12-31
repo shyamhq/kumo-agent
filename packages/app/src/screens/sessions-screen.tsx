@@ -1,5 +1,13 @@
-import { useMemo, useState, useCallback, useEffect, type ReactElement } from "react";
-import { View, Text } from "react-native";
+import {
+  useMemo,
+  useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  type ReactElement,
+} from "react";
+import { KeyboardController, KeyboardEvents } from "react-native-keyboard-controller";
+import { Keyboard, View, Text } from "react-native";
 import { useIsFocused } from "expo-router/react-navigation";
 import { router } from "expo-router";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -17,6 +25,8 @@ import { type AgentHistoryHostError, useAgentHistory } from "@/hooks/use-agent-h
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useImportSession } from "@/hooks/use-import-session";
 import { useHosts } from "@/runtime/host-runtime";
+import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { createHistorySelection } from "./history-selection";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
 
 /** Long enough that a typed word is one request, short enough to feel live. */
@@ -76,6 +86,22 @@ function SessionsScreenContent() {
   const importSession = useImportSession();
   const hosts = useHosts();
   const [selectedHost, setSelectedHost] = useState(ALL_HOSTS_OPTION_ID);
+  const [selection] = useState(() =>
+    createHistorySelection(navigateToAgent, {
+      isVisible: KeyboardController.isVisible,
+      dismiss: Keyboard.dismiss,
+    }),
+  );
+  useLayoutEffect(() => {
+    const hide = KeyboardEvents.addListener("keyboardDidHide", selection.keyboardDidHide);
+    const show = KeyboardEvents.addListener("keyboardWillShow", selection.cancel);
+    return () => {
+      selection.cancel();
+      hide.remove();
+      show.remove();
+    };
+  }, [selection]);
+
   const [searchInput, setSearchInput] = useState("");
   const search = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS).trim();
   const historyServerId = selectedHost === ALL_HOSTS_OPTION_ID ? null : selectedHost;
@@ -209,6 +235,7 @@ function SessionsScreenContent() {
       ) : null}
       {!isInitialLoad && !showLoadError && agents.length > 0 ? (
         <AgentList
+          onAgentSelect={selection.select}
           agents={agents}
           showCheckoutInfo={false}
           isRefreshing={isManualRefresh}
