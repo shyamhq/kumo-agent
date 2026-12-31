@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { showWakeLoading } from "@/utils/daemons";
 import { Button } from "@/components/ui/button";
 import { useFetchQuery } from "@/data/query";
 import {
@@ -11,10 +13,12 @@ import {
   useHosts,
 } from "@/runtime/host-runtime";
 import type { AgentScreenReadySyncState } from "@/hooks/use-agent-screen-state-machine";
+import { StartupSplashScreen } from "@/screens/startup-splash-screen";
 import type { Theme } from "@/styles/theme";
 import { computersQuery } from "./api";
 import { kumoHandleOf } from "./plan";
 
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const WakeIcon = withUnistyles(Sunrise);
 const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
@@ -64,7 +68,8 @@ function WakeStatus({
   recovery,
 }: WakeProps & { host: NonNullable<ReturnType<typeof useKumoHost>> }) {
   const { t } = useTranslation();
-  const connected = useHostRuntimeConnectionStatus(serverId) === "online";
+  const status = useHostRuntimeConnectionStatus(serverId);
+  const connected = status === "online";
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     // An existing host without a socket may still be waiting for its next scheduled probe.
@@ -89,7 +94,18 @@ function WakeStatus({
   if (asleep) title = t("kumo.waking", { handle });
   if (connected) title = t("agentPanel.states.updating");
   const inline = children === undefined;
-  if (!inline && (connected || (slow && recovery))) return children;
+  if (!inline) {
+    if (connected || (slow && recovery)) return children;
+    if (showWakeLoading({ status, asleep, slow })) {
+      return recovery ? (
+        <StartupSplashScreen />
+      ) : (
+        <View style={styles.screen}>
+          <ThemedLoadingSpinner uniProps={iconColor} />
+        </View>
+      );
+    }
+  }
   return (
     <View style={inline ? styles.banner : styles.screen}>
       <WakeIcon size={inline ? 16 : 44} uniProps={iconColor} />

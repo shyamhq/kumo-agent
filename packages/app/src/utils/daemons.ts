@@ -46,3 +46,16 @@ interface HostRecovery {
 export function showHostRecovery({ status, isNative }: HostRecovery): boolean {
   return isNative || status === "offline" || status === "error";
 }
+
+// Let the saved conversation load from disk before showing connection trouble.
+export function showWakeLoading({
+  status,
+  asleep,
+  slow,
+}: {
+  status: HostRuntimeConnectionStatus;
+  asleep: boolean;
+  slow: boolean;
+}): boolean {
+  return !asleep && !slow && (status === "idle" || status === "connecting");
+}
