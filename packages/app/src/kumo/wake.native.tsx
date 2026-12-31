@@ -16,7 +16,7 @@ import { computersQuery } from "./api";
 import { kumoHandleOf } from "./plan";
 
 const WakeIcon = withUnistyles(Sunrise);
-const iconColor = (theme: Theme) => ({ color: theme.colors.statusSuccess });
+const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 // KumoSync owns polling. Identify a Kumo host by its TLS endpoint, never its editable label.
 export function useKumoHost(serverId: string) {
@@ -92,13 +92,16 @@ function WakeStatus({
   if (!inline && (connected || (slow && recovery))) return children;
   return (
     <View style={inline ? styles.banner : styles.screen}>
-      <WakeIcon size={inline ? 24 : 44} uniProps={iconColor} />
+      <WakeIcon size={inline ? 16 : 44} uniProps={iconColor} />
       <View accessibilityLiveRegion="polite" style={inline ? styles.copy : styles.center}>
-        <Text style={inline ? styles.title : styles.heading}>{title}</Text>
-        {!connected && slow ? <Text style={styles.detail}>{t("kumo.slowWake")}</Text> : null}
-        <Text style={inline ? styles.detail : styles.description}>
-          {inline ? t("kumo.savedChat") : t("kumo.status.loadingChats")}
+        <Text
+          style={inline ? styles.title : styles.heading}
+          accessibilityHint={inline ? t("kumo.savedChat") : undefined}
+        >
+          {title}
         </Text>
+        {!connected && slow ? <Text style={styles.detail}>{t("kumo.slowWake")}</Text> : null}
+        {!inline ? <Text style={styles.description}>{t("kumo.status.loadingChats")}</Text> : null}
       </View>
       {!connected && slow ? (
         <Button variant="secondary" size="sm" onPress={retry}>
@@ -122,18 +125,11 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
-    padding: theme.spacing[3],
-    marginHorizontal: theme.spacing[2],
-    marginBottom: theme.spacing[2],
-    backgroundColor: theme.colors.statusSuccessTint,
-    borderRadius: theme.borderRadius.lg,
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[1],
   },
   copy: { flex: 1, gap: theme.spacing[1] },
-  title: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
-  },
+  title: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   heading: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.lg,
