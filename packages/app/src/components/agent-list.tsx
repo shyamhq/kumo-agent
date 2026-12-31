@@ -19,7 +19,6 @@ import { type AggregatedAgent } from "@/hooks/use-aggregated-agents";
 import { useSessionStore } from "@/stores/session-store";
 import { ChevronRight } from "lucide-react-native";
 import { useProviderIcon } from "@/components/provider-icons";
-import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { HighlightedText } from "@/components/ui/highlighted-text";
 import { ArchivedBadge } from "@/components/archived-badge";
@@ -27,12 +26,12 @@ import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-bad
 import { findHighlightRanges } from "@/components/ui/highlighted-text-segments";
 
 interface AgentListProps {
+  onAgentSelect: (agent: AggregatedAgent) => void;
   agents: AggregatedAgent[];
   showCheckoutInfo?: boolean;
   isRefreshing?: boolean;
   onRefresh?: () => void;
   selectedAgentId?: string;
-  onAgentSelect?: () => void;
   listFooterComponent?: ReactElement | null;
   showAttentionIndicator?: boolean;
   showHostColumn?: boolean;
@@ -330,11 +329,11 @@ function AgentActivityTime({ date, isMobile }: { date: Date; isMobile: boolean }
 }
 
 export function AgentList({
+  onAgentSelect,
   agents,
   isRefreshing = false,
   onRefresh,
   selectedAgentId,
-  onAgentSelect,
   listFooterComponent,
   showAttentionIndicator = true,
   showHostColumn = false,
@@ -356,20 +355,7 @@ export function AgentList({
 
   const handleAgentPress = useCallback(
     (agent: AggregatedAgent) => {
-      if (isActionSheetVisible) {
-        return;
-      }
-
-      const serverId = agent.serverId;
-      const agentId = agent.id;
-
-      onAgentSelect?.();
-      navigateToAgent({
-        serverId,
-        agentId,
-        workspaceId: agent.workspaceId,
-        pin: true,
-      });
+      if (!isActionSheetVisible) onAgentSelect(agent);
     },
     [isActionSheetVisible, onAgentSelect],
   );
